@@ -1,0 +1,2 @@
+# Code standards
+Строгая типизация, явные контракты, отсутствие неиспользуемых импортов. UI использует shared UI и API client, домен — чистые функции. Код разбивается по ответственности, без копий между фронтами. Проверка scripts/check-boundaries.mjs запрещает прямые UI→DB/Core API импорты, cross-front импорты, обратные зависимости домена и циклы. Обязательные команды: node scripts/check-boundaries.mjs; npx tsc --noEmit; npm run lint; node --import tsx --test tests/*.test.ts; npm run build.

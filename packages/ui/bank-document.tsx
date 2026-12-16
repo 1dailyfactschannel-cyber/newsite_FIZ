@@ -1,0 +1,72 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import type { Document } from "../contracts";
+import type { Core } from "../api-client";
+import { currentFormStep, bankFormActivity } from "../contracts/banking";
+import { Modal, Field, Button, Badge, Feedback } from "./index";
+import { DocumentReader } from "./document-reader";
+import { WordExport } from "./word-export";
+const date = (v: string) => new Date(v).toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
+export function BankDocument({ doc, core, onClose, admin = false }: { doc: Document; core: Core; onClose: () => void; admin?: boolean }) {
+  const f = doc.form!, order = core.data?.orders.find(o => o.id === doc.orderId);
+  const step = currentFormStep(f), field = f.fields[step], paid = order?.payment === "Оплачено";
+  const [value, setValue] = useState(field?.value || ""), [comment, setComment] = useState("");
+  const opened = useRef(false);
+  const canEdit = !admin && paid && !f.signedAt && doc.status !== "Принят" && doc.status !== "На проверке";
+  const ref = { id: doc.id, revision: f.revision };
+  useEffect(() => {
+    if (canEdit && !f.generated && !f.startedAt && !opened.current) {
+      opened.current = true; void core.mutate({ type: "openBankForm", id: doc.id, revision: f.revision });
+    }
+  }, [canEdit, f.generated, f.startedAt, core, doc.id, f.revision]);
+  const fieldValues: Record<string, string> = {
+    "Организация": order?.customer || doc.customer, "Город": order?.city || "",
+    "Email": order?.email || "", "Заказ": doc.orderId, "Банк": f.bank.name,
+    ...Object.fromEntries(f.fields.map((x, i) => [x.label, !admin && i === step ? value : x.value])),
+  };
+  const signedText = f.generated + (f.signedAt ? "\n\nДЕМО-ПОДПИСЬ: " + (f.signatureId || f.signer) + "\nПодписано: " + date(f.signedAt) + "\nДемо-подпись не имеет юридической силы." : "");
+  return <Modal title={doc.title} onClose={onClose} wide><Feedback core={core} />
+    <div className="stack">
+      <div className="row between wrap"><span>{f.bank.name} · {doc.orderId} · шаблон v{f.template.version}</span><Badge>{doc.status}</Badge></div>
+      <div className="banner-note">Тестовый документооборот. Подпись демонстрационная, без юридической силы. Отправка идёт оператору в CRM, не в банк. Не вводите реальные реквизиты.</div>
+      {!paid && <div className="notice">Заполнение и подписание доступны после подтверждения оплаты.</div>}
+      {doc.notes && <div className="notice">{doc.notes}</div>}
+      {admin && <div className="document-operator-progress"><strong>{bankFormActivity(f)}</strong><p>Заполнено {f.fields.filter(x => x.value.trim()).length} из {f.fields.length} полей. {f.lastActivityAt ? "Последнее действие: " + date(f.lastActivityAt) : "Пока нет сохранённых отметок активности."}</p></div>}
+      {f.generated ? <DocumentReader title={doc.title} body={f.generated} literal /> :
+        <div className={"document-fill-layout " + (!canEdit ? "reader-only" : "")}>
+          <div className="stack"><h3>Текст только для чтения</h3><DocumentReader title={doc.title} body={f.template.body} values={fieldValues} /></div>
+          {canEdit && <section className="document-fields stack" aria-label="Пошаговое заполнение">
+            {field ? <form className="stack" onSubmit={async e => {
+              e.preventDefault(); await core.mutate({ type: "saveBankField", ...ref, value, direction: "next" });
+            }}>
+              <span className="small muted">Шаг {step + 1} из {f.fields.length}</span>
+              <progress value={step} max={f.fields.length} aria-label="Прогресс заполнения" />
+              <h3>Заполните поле «{field.label}»</h3>
+              <Field label={field.label}><input key={field.label} required disabled={core.busy} maxLength={500} value={value} onChange={e => setValue(e.target.value)} /></Field>
+              <p className="small muted">Нажмите «Далее», чтобы сохранить ответ и перейти к следующему полю.</p>
+              <div className="row between wrap"><Button variant="secondary" disabled={core.busy || step === 0} onClick={() => void core.mutate({ type: "saveBankField", ...ref, value, direction: "back" })}>Назад</Button><Button type="submit" disabled={core.busy || !value.trim()}>Далее</Button></div>
+              <Button variant="secondary" disabled={core.busy} onClick={() => void core.mutate({ type: "saveBankField", ...ref, value, direction: "stay" })}>Сохранить и продолжить позже</Button>
+            </form> : <div className="stack">
+              <h3>Все поля заполнены</h3>
+              <dl className="wizard-summary">{f.fields.map(x => <div key={x.label}><dt>{x.label}</dt><dd>{x.value}</dd></div>)}</dl>
+              <Button disabled={core.busy} onClick={() => void core.mutate({ type: "fillBankForm", ...ref, values: f.fields.map(x => x.value), generate: true })}>Сформировать документ</Button>
+              <Button variant="secondary" disabled={core.busy} onClick={() => void core.mutate({ type: "setBankFormStep", ...ref, step: Math.max(0, f.fields.length - 1) })}>Вернуться к полям</Button>
+            </div>}
+          </section>}
+        </div>}
+      {!admin && paid && f.generated && !f.signedAt && <div className="stack document-sign">
+        <h3>Ознакомьтесь с документом и подпишите</h3><p className="small muted">После подписания текст и заполненные поля будут заблокированы.</p>
+        <div className="row wrap"><Button disabled={core.busy} onClick={() => void core.mutate({ type: "signBankForm", ...ref, signer: "Демо-клиент", confirmed: true })}>Подписать документ (демо)</Button><Button variant="secondary" disabled={core.busy} onClick={() => void core.mutate({ type: "setBankFormStep", ...ref, step: 0 })}>Изменить поля</Button></div>
+      </div>}
+      {f.signedAt && <div className="notice success" role="status"><strong>Документ успешно подписан (демо)</strong><p>{f.signatureId || f.signer} · {date(f.signedAt)}</p></div>}
+      {!admin && paid && f.signedAt && !f.submittedAt && <Button disabled={core.busy} onClick={() => void core.mutate({ type: "submitBankForm", ...ref })}>Отправить документ на проверку</Button>}
+      {f.submittedAt && <div className="notice success" role="status">Документ отправлен на проверку · {date(f.submittedAt)}</div>}
+      {f.generated && <WordExport body={signedText} name={doc.id} label="Скачать готовый DOCX" />}
+      {admin && paid && doc.status === "На проверке" && <div className="stack">
+        <Field label="Комментарий проверки / причина возврата"><textarea value={comment} onChange={e => setComment(e.target.value)} maxLength={2000} /></Field>
+        <div className="row wrap"><Button disabled={core.busy} onClick={() => void core.mutate({ type: "reviewBankForm", ...ref, accept: true, comment })}>Принять документ</Button><Button variant="secondary" disabled={core.busy || !comment.trim()} onClick={() => void core.mutate({ type: "reviewBankForm", ...ref, accept: false, comment })}>Вернуть на доработку</Button></div>
+      </div>}
+      {admin && <details open><summary>История действий клиента и оператора</summary><ol className="document-events">{f.events?.map((e, i) => <li key={i}><strong>{e.action}</strong><time>{date(e.at)}</time></li>)}</ol>{!f.events?.length && <p className="muted">Для этого документа ещё нет сохранённых действий.</p>}</details>}
+      {f.previous.length > 0 && <details><summary>Предыдущие подписанные версии ({f.previous.length})</summary>{f.previous.map((v, i) => <div key={i}><p>{v.signer} · {date(v.signedAt)} · {v.comment}</p><WordExport body={v.text} name={doc.id + "-revision-" + i} /><DocumentReader title="Предыдущая версия" body={v.text} literal /></div>)}</details>}
+    </div></Modal>;
+}
