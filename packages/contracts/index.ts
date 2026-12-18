@@ -29,6 +29,11 @@ export const ticketKinds = [
 ] as const;
 export type TicketKind = (typeof ticketKinds)[number];
 export type Order = {
+  monthlyPrice?: number;
+  nextBillingOn?: string;
+  fiscalExpiresOn?: string;
+  reminderDays?: number;
+  reminderDismissedFor?: string;
   bank?: Bank;
   bankTemplates?: BankTemplate[];
   bankDocumentsIssued?: boolean;
@@ -56,7 +61,13 @@ export type Engineer = {
   schedule: string;
   active: boolean;
 };
+export type ChatMessage = { id: string; text: string; created: string; author: string; attachment?: string };
+export type CustomerProfile = { fullName: string; birthDate: string; phone: string; email: string; telegram: string; max: string; company: string; notifyEmail: boolean; notifyReplies?: boolean; notifyFiscal?: boolean };
 export type Ticket = {
+  messages?: ChatMessage[];
+  customerReadCount?: number;
+  rating?: number;
+  ratingComment?: string;
   engineerId?: string;
   id: string;
   customer: string;
@@ -114,6 +125,7 @@ export type Device = {
   warranty: string;
 };
 export type Document = {
+  finalFile?: { url: string; name: string; kind: "receipt" | "contract" };
   form?: BankForm;
   id: string;
   orderId: string;
@@ -137,6 +149,10 @@ export type Customer = {
   city: string;
 };
 export type Snapshot = {
+  ops?: import("./operations").Ops;
+  crm?: import("./crm").CRM;
+  fiscalReminderIds?: string[];
+  profile?: CustomerProfile;
   documentSets: BankDocumentSet[];
   banks: Bank[];
   bankTemplates: BankTemplate[];
@@ -154,27 +170,28 @@ export type Snapshot = {
 export const products = [
   {
     id: "pos3",
-    name: "POS-касса 3 в 1",
+    name: "ПЭЙМОБ-Ф",
+    title: "Онлайн-касса 3 в 1",
+    photo: "/pos3.webp",
     price: 34900,
-    description: "Касса, терминал и кассовое ПО в едином устройстве.",
+    description: "Мобильная онлайн-касса на Android со встроенным терминалом для банковских карт.",
   },
   {
     id: "softpos",
-    name: "SoftPOS",
-    price: 0,
-    description: "Приём бесконтактных платежей на совместимом смартфоне.",
-  },
-  {
-    id: "software",
-    name: "Кассовое ПО",
+    name: "PayMob для Android",
+    title: "Облачная касса",
+    photo: "/softpos.webp",
     price: 4900,
-    description: "Программное обеспечение для вашей торговой точки.",
+    description: "Приложение для приёма платежей на Android-смартфоне с фискализацией в облаке.",
   },
 ] as const;
 export const extras = [
-  { id: "fn", name: "Фискальный накопитель", price: 13900 },
-  { id: "registration", name: "Регистрация ККТ", price: 2500 },
+  { id: "fn", name: "ФН на 15 месяцев", price: 13900 },
+  { id: "fn36", name: "ФН на 36 месяцев", price: 19900 },
+  { id: "setup", name: "Подключение и настройка", price: 2000 },
+  { id: "registration", name: "Регистрация ККТ в ФНС", price: 2500 },
   { id: "ofd", name: "Подключение ОФД", price: 3000 },
+  { id: "training", name: "Обучение кассиров", price: 1500 },
   { id: "delivery", name: "Доставка", price: 900 },
 ] as const;
 export const money = (n: number) =>
@@ -190,10 +207,21 @@ export const shortDate = (s: string) =>
     year: "numeric",
   }).format(new Date(s));
 export type Command =
+ | import("./operations").Operation
+  | import("./crm").CrmCommand
+  | { type: "setOrderDates"; id: string; nextBillingOn: string; fiscalExpiresOn: string }
+  | { type: "setFiscalReminder"; id: string; days: number }
+  | { type: "dismissFiscalReminder"; id: string }
+  | { type: "publishFinalDocument"; orderId: string; title: string; file: NonNullable<Document["finalFile"]> }
+  | { type: "readTicket"; id: string }
+  | { type: "saveProfile"; profile: CustomerProfile }
+  | { type: "sendTicketMessage"; id: string; text: string; attachment: string }
+  | { type: "rateTicket"; id: string; rating: number; comment: string }
   | BankCommand
   | { type: "saveEngineer"; engineer: Engineer }
   | {
     type: "createOrder";
+    source?: "CRM"; initialColumn?:string;
     bankId: string; bankVersion: number;
     customer: string;
     email: string;
@@ -207,6 +235,7 @@ export type Command =
   | { type: "updatePayment"; id: string; payment: string }
   | {
     type: "createTicket";
+    partner?: string;
     customer: string;
     orderId: string;
     subject: string;

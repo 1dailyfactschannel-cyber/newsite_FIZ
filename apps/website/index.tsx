@@ -1,17 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import {
-  Check,
-  MonitorSmartphone,
-  Smartphone,
-  CreditCard,
-  Wrench,
-  BookOpen,
-  ShieldCheck,
-  Newspaper,
-  Package,
-} from "lucide-react";
+import "./store.css";
 import { useCore } from "../../packages/api-client";
 import {
   Brand,
@@ -25,21 +15,18 @@ import {
 } from "../../packages/ui";
 import { Checkout } from "../../packages/ui/order-tools";
 import {
-  money,
-  products,
   shortDate,
   type Article,
 } from "../../packages/contracts";
-function SiteNav() {
+export function SiteNav() {
   return (
     <>
       <Switcher active="/" />
       <header className="site-nav">
         <Brand />
         <nav>
-          <PageLink href="/#products">Решения</PageLink>
-          <PageLink href="/#banks">Банки</PageLink>
-          <PageLink href="/#tariffs">Тарифы</PageLink>
+          <PageLink href="/catalog">Каталог</PageLink>
+          <PageLink href="/#configure">Конфигуратор</PageLink>
           <PageLink href="/news">Новости</PageLink>
           <PageLink href="/docs">Документация</PageLink>
           <PageLink href="/#service">Сервис</PageLink>
@@ -51,31 +38,30 @@ function SiteNav() {
     </>
   );
 }
-function Footer() {
+export function Footer() {
   return (
     <footer className="site-footer">
       <div className="site-container">
         <Brand light />
         <div className="row wrap">
-          <PageLink href="/#products">Продукты</PageLink>
+          <PageLink href="/catalog">Каталог</PageLink>
           <PageLink href="/news">Новости</PageLink>
           <PageLink href="/docs">Документация</PageLink>
           <PageLink href="/lk#support">Поддержка</PageLink>
         </div>
-        <span className="small">Демонстрационная версия · POSCORE</span>
+        <span className="small">Демо-контакты · +7 (000) 000-00-00 · demo@example.test</span>
       </div>
     </footer>
   );
+}
+function coverFor(article: Article) {
+  return article.cover || (article.id === "news2" ? "/store/softpos.webp" : "/terminal-hero.webp");
 }
 function NewsTile({ a }: { a: Article }) {
   return (
     <PageLink className="news-card" href={"/news?article=" + encodeURIComponent(a.id)}>
       <div className="news-cover">
-        {a.cover ? (
-          <Image unoptimized width={1500} height={1000} src={a.cover} alt="" />
-        ) : (
-          <Newspaper size={42} strokeWidth={1.2} />
-        )}
+        <Image unoptimized width={780} height={480} src={coverFor(a)} alt="" />
       </div>
       <span className="small muted">
         {a.category} · {shortDate(a.updated)}
@@ -97,7 +83,6 @@ export default function Website({
   initialCheckout?: Selection | null;
 }) {
   const core = useCore("website"),
-    [checkout, setCheckout] = useState<Selection | null>(initialCheckout),
     [search, setSearch] = useState(""),
     [articleId, setArticleId] = useState(initialArticle),
     [category, setCategory] = useState("Все"),
@@ -146,49 +131,21 @@ export default function Website({
           <>
             <section className="hero">
               <div>
-                <span className="eyebrow">Кассовые и платёжные технологии</span>
-                <h1>
-                  Платежи.
-                  <br />
-                  Касса.
-                  <br />
-                  <em>Ваш бизнес.</em>
-                </h1>
-                <p>
-                  Оборудование, кассовое ПО и подключение платёжных сервисов —
-                  всё в одной платформе. От первого заказа до ежедневной работы.
-                </p>
+                <span className="eyebrow">PayMob / Эквайринг</span>
+                <h1>Приём платежей<br /><em>на кассе или<br />смартфоне</em></h1>
+                <p>ПЭЙМОБ-Ф принимает карты и печатает чеки. Для работы с телефона выберите приложение Android с облачной фискализацией.</p>
                 <div className="hero-buttons">
-                  <Button
-                    onClick={() =>
-                      setCheckout({ product: "pos3", plan: "business" })
-                    }
-                  >
-                    Подобрать решение
-                  </Button>
-                  <PageLink className="btn secondary" href="/docs">
-                    Как начать работу
+                  <a className="btn primary" href="#configure">Собрать комплект</a>
+                  <PageLink className="btn secondary" href="/catalog">
+                    Смотреть каталог
                   </PageLink>
                 </div>
               </div>
-              <div className="hero-image">
-                <Image
-                  unoptimized
-                  width={1500}
-                  height={1000}
-                  src="/terminal-hero.webp"
-                  alt="Концепция рабочего места с платёжным терминалом"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
-                <MonitorSmartphone
-                  size={165}
-                  strokeWidth={0.8}
-                  color="#2f826d"
-                />
-                <div className="image-caption">Концепция POS-кассы 3 в 1</div>
-              </div>
+              <PageLink className="hero-image" href="/catalog/pos3">
+                <Image unoptimized priority width={1254} height={1254}
+                  src="/store/pos3.webp" alt="Мобильная касса ПЭЙМОБ-Ф с принтером чеков" />
+                <span className="photo-label">ПЭЙМОБ-Ф · Характеристики</span>
+              </PageLink>
             </section>
           </>
         ) : mode === "news" ? (
@@ -207,16 +164,14 @@ export default function Website({
                   </span>
                   <h1>{selected.title}</h1>
                   <p className="subtitle">{selected.summary}</p>
-                  {selected.cover && (
-                    <Image
+                  <Image
                       unoptimized
                       width={1500}
                       height={1000}
-                      src={selected.cover}
+                      src={coverFor(selected)}
                       alt=""
-                      style={{ width: "100%", borderRadius: 14, marginTop: 20 }}
-                    />
-                  )}
+                      className="story-photo"
+                  />
                   <div
                     className="article-body"
                     dangerouslySetInnerHTML={{ __html: html }}
@@ -366,97 +321,12 @@ export default function Website({
       </div>
       {mode === "home" && (
         <>
-          <div className="feature-strip">
-            <div className="site-container">
-              {[
-                { i: CreditCard, t: "Приём платежей" },
-                { i: ShieldCheck, t: "Фискализация" },
-                { i: Wrench, t: "Сервисная поддержка" },
-                { i: BookOpen, t: "Единая документация" },
-              ].map(({ i: I, t }) => (
-                <div className="row" key={t}>
-                  <I size={20} />
-                  {t}
-                </div>
-              ))}
-            </div>
-          </div>
-          <section id="products" className="marketing-section site-container">
-            <h2>Решения для вашей точки</h2>
-            <p className="sub">Выберите подходящий формат работы</p>
-            <div className="three-col">
-              {products.map((p, i) => (
-                <article className="product-card" key={p.id}>
-                  <div className="icon-tile">
-                    {i === 0 ? (
-                      <MonitorSmartphone />
-                    ) : i === 1 ? (
-                      <Smartphone />
-                    ) : (
-                      <Package />
-                    )}
-                  </div>
-                  <h3>{p.name}</h3>
-                  <p className="grow">{p.description}</p>
-                  <strong>{p.price ? money(p.price) : "По тарифу"}</strong>
-                  <Button
-                    variant="secondary"
-                    onClick={() =>
-                      setCheckout({ product: p.id, plan: "business" })
-                    }
-                  >
-                    Выбрать решение
-                  </Button>
-                </article>
-              ))}
-            </div>
-          </section>
-          <section id="banks" className="marketing-section"><div className="site-container"><div className="bank-heading"><h2>Банк для вашего бизнеса</h2><p>Сравните условия и выберите банк при оформлении заявки. Ниже — вымышленные примеры, не банковские оферты.</p></div><div className="three-col">{core.data?.banks.map(b=><div className="card stack" key={b.id}><h3>{b.name}</h3><strong style={{fontSize:32}}>{b.rate}</strong><p>{b.settlement}</p><p>{b.terms}</p><p className="small muted">Документы: {core.data?.bankTemplates.filter(t=>t.bankId===b.id).map(t=>t.title).join(", ")}</p><Button onClick={()=>setCheckout({product:"pos3",plan:"business",bankId:b.id})}>Выбрать банк</Button></div>)}</div></div></section>
-          <section
-            id="tariffs"
-            className="marketing-section"
-            style={{ background: "#f3f8f4" }}
-          >
-            <div className="site-container">
-              <h2>Тарифы без сложностей</h2>
-              <p className="sub">
-                Демонстрационные цены и наполнение, подлежат согласованию
-              </p>
-              <div className="three-col">
-                {core.data?.plans
-                  .slice()
-                  .sort((a, b) => a.price - b.price)
-                  .map((p, i) => (
-                    <article
-                      className={"plan-card " + (i === 1 ? "featured" : "")}
-                      key={p.id}
-                    >
-                      <h3>{p.name}</h3>
-                      <p>{p.description}</p>
-                      <strong>
-                        {money(p.price)}{" "}
-                        <small className="small muted">/ мес.</small>
-                      </strong>
-                      <ul className="grow">
-                        {p.features.split("\n").map((f, i) => (
-                          <li key={i}>
-                            <Check size={16} color="#087264" />
-                            {f}
-                          </li>
-                        ))}
-                      </ul>
-                      <Button
-                        variant={i === 1 ? "primary" : "secondary"}
-                        onClick={() =>
-                          setCheckout({ product: "pos3", plan: p.id })
-                        }
-                      >
-                        Выбрать тариф
-                      </Button>
-                    </article>
-                  ))}
-              </div>
-            </div>
+          <section id="configure" className="site-container marketing-section">
+            <h2>Соберите свой комплект</h2>
+            <p className="sub">Выберите способ фискализации, тариф и услуги. Цены демонстрационные.</p>
+            <Checkout photoDirectory="/store" core={core} initialBank={initialCheckout?.bankId}
+              initialProduct={initialCheckout?.product} initialPlan={initialCheckout?.plan}
+              initialQuantity={initialCheckout?.quantity} initialExtras={initialCheckout?.selected} />
           </section>
           <section className="marketing-section site-container">
             <div className="row between wrap">
@@ -499,20 +369,6 @@ export default function Website({
         </>
       )}
       <Footer />
-      {checkout && (
-        <Checkout
-          core={core}
-          onClose={() => {
-            setCheckout(null);
-            if (initialCheckout) window.history.replaceState(null, "", "/");
-          }}
-          initialBank={checkout.bankId}
-          initialProduct={checkout.product}
-          initialPlan={checkout.plan}
-          initialQuantity={checkout.quantity}
-          initialExtras={checkout.selected}
-        />
-      )}
     </div>
   );
 }

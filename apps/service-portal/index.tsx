@@ -14,7 +14,7 @@ import {
   Table,
   type NavGroup,
 } from "../../packages/ui";
-import { Engineers } from "./engineers";
+import { Engineers } from "../../packages/ui/engineers";
 import { TicketDetail } from "../../packages/ui/order-tools";
 export default function ServicePortal() {
   const core = useCore(),

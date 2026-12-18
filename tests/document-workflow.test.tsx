@@ -13,7 +13,7 @@ const setup = () => {
   const { id } = applyCommand(data, { type: "createOrder", bankId: "north", bankVersion: 1, productId: "pos3", planId: "start", customer: "Тест", email: "test@example.test", city: "Омск", quantity: 1, extras: [] });
   applyCommand(data, { type: "updatePayment", id, payment: "Оплачено" });
   const doc = data.documents[0];
-  const core: Core = { data, busy: false, error: "", notice: "", signedIn: true, refresh: async () => { }, mutate: async () => null };
+  const core: Core = { data, busy: false, error: "", notice: "", locked: false, signedIn: true, refresh: async () => { }, mutate: async () => null };
   return { data, doc, core, ref: () => ({ id: doc.id, revision: doc.form!.revision }) };
 };
 

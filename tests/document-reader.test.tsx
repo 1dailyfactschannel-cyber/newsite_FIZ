@@ -11,7 +11,7 @@ const state = () => {
   const data = structuredClone(seed);
   const order = applyCommand(data, { type: "createOrder", bankId: "north", bankVersion: 1, productId: "pos3", planId: "start", customer: "Тест", email: "test@example.test", city: "Омск", quantity: 1, extras: [] });
   applyCommand(data, { type: "updatePayment", id: order.id, payment: "Оплачено" });
-  const core: Core = { data, busy: false, error: "", notice: "", signedIn: true, refresh: async () => { }, mutate: async () => null };
+  const core: Core = { data, busy: false, error: "", notice: "", locked: false, signedIn: true, refresh: async () => { }, mutate: async () => null };
   return { core, doc: data.documents[0] };
 };
 test("read-only paper shows the whole document, placeholders and escaped values", () => {

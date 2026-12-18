@@ -1,0 +1,115 @@
+/* Public storefront only. The three portals keep their own shared palette. */
+div.marketing {
+  --navy:#142536;
+  --steel:#426078;
+  --steel-light:#96A6B5;
+  --ink:var(--navy);
+  --muted:#52677A;
+  --green:var(--steel);
+  --green-light:#E4EBF0;
+  --line:#D4DDE4;
+  --bg:#EEF1F4;
+  --surface:#FFFFFF;
+  --accent:var(--steel);
+  color-scheme:light;
+  background:var(--bg);
+  color:var(--ink);
+  font-size:16px;
+}
+.marketing :focus-visible { outline-color:var(--steel); }
+.marketing .switcher,.marketing .site-footer {
+  background:var(--navy);
+  border-color:var(--steel);
+  color:#DCE4EB;
+}
+.marketing .switcher :is(.demo-label,.front-tabs a,.demo-version),
+.marketing .site-footer .brand small { color:#C2CFDA; }
+.marketing .switcher .front-tabs a:is(:hover,[aria-current=page]) {
+  background:var(--steel);
+  color:white;
+  box-shadow:none;
+  border-radius:4px;
+}
+.marketing .switcher :focus-visible,.marketing .site-footer :focus-visible { outline-color:var(--steel-light); }
+.marketing :is(.site-nav nav,.brand small,.hero p,.sub,.muted,.product-card p,.news-card p,.docs-article .subtitle,.docs-sidebar button,.docs-toc,.solution label span,.fn-options small,.storefront dt,.storefront h1 + p) { color:var(--muted); }
+.marketing .docs-sidebar button:is(:hover,.active) { background:var(--green-light); color:var(--ink); }
+.marketing .brand-mark { background:var(--navy); transform:none; border-radius:4px; }
+.marketing .brand-mark span { background:white; }
+.marketing .brand-mark span:last-child,.marketing .live-dot { background:var(--steel-light); }
+.marketing :is(.brand-accent,.text-button,.eyebrow,.site-nav nav a:hover,.spec-link) { color:var(--steel); }
+.marketing .site-footer .brand-mark { background:var(--steel); }
+.marketing .site-footer :is(.brand-accent,a:hover) { color:#C2CFDA; }
+.marketing .site-nav { border-bottom:1px solid var(--line); }
+.marketing .btn { border-radius:5px; box-shadow:none; }
+.marketing .btn.primary { background:var(--navy); color:white; border-color:var(--navy); }
+.marketing .btn.primary:hover { background:#29425A; border-color:#29425A; }
+.marketing .btn.secondary { background:transparent; color:var(--navy); border-color:var(--steel-light); }
+.marketing .btn.secondary:hover { background:var(--green-light); border-color:var(--steel); }
+.marketing .hero { padding-block:clamp(28px,5vw,72px); gap:5%; grid-template-columns:1fr 1fr; }
+.marketing .hero h1 { font-size:clamp(36px,4.65vw,68px); line-height:1.04; letter-spacing:-.045em; font-weight:700; }
+.marketing .hero p { max-width:47ch; font-size:clamp(16px,1.35vw,19px); }
+.marketing .hero-image { min-height:0; aspect-ratio:1.1; background:var(--green-light); border:1px solid var(--line); border-radius:6px; }
+.marketing .photo-label { position:absolute; inset:auto auto 16px 16px; background:var(--navy); color:white; font-size:14px; padding:8px 12px; border-radius:4px; }
+.marketing .hero-image:hover .photo-label { text-decoration:underline; }
+.marketing .site-container.marketing-section { border-top:1px solid var(--line); padding:48px 40px 64px; }
+.marketing .marketing-section h2 { letter-spacing:-.035em; font-weight:700; }
+.marketing :is(.product-card,.news-card,.storefront article,.order-summary,.solution label,.fn-options label) {
+  background:var(--surface);
+  border-color:var(--line);
+  border-radius:6px;
+  box-shadow:none;
+}
+.marketing :is(input,select,textarea,.searchbox) { background-color:var(--surface); color:var(--ink); border-color:var(--steel-light); border-radius:5px; }
+.marketing .searchbox input { background:transparent; }
+.marketing input::placeholder { color:var(--muted); }
+.marketing .searchbox:focus-within { outline:2px solid var(--steel); }
+.marketing .field,.marketing .article-body { color:var(--ink); }
+.marketing .field,.marketing .banner-note,.marketing .site-nav nav { font-size:14px; }
+.marketing .field :is(input,select),.marketing .kit .check-row { font-size:16px; }
+.marketing .banner-note { background:var(--green-light); color:var(--ink); border:1px solid var(--line); border-radius:5px; margin:0; }
+.marketing :is(.kit .check-row,.docs-sidebar,.docs-article .subtitle,.storefront dl div) { border-color:var(--line); }
+.marketing .kit :is(.solution,.fn-options) label:has(:checked) { background:var(--green-light); border-color:var(--steel); box-shadow:inset 0 0 0 1px var(--steel); }
+.marketing .kit input[role=switch] { background:#738899; }
+.marketing .kit input[role=switch]:checked { background:var(--steel); }
+.marketing .kit input[role=switch]:checked::before { background:white; }
+.marketing .solution-photo { border-radius:5px; }
+.marketing #configure .order-summary { background:var(--surface); border-color:var(--line); border-radius:6px; }
+.marketing .order-summary h3 { font-size:24px; letter-spacing:-.025em; }
+.marketing .order-summary strong { color:var(--navy); }
+.marketing .order-summary small { color:var(--muted); }
+.marketing .order-summary .btn { white-space:normal; }
+.marketing #configure .mobile-cart { background:var(--navy); color:white; font-weight:600; box-shadow:none; border-radius:5px; }
+.marketing .storefront :is(.catalog-photo img,.other-view img) { display:block; object-fit:cover; aspect-ratio:1; border-radius:5px; background:var(--bg); }
+.marketing .catalog-photo { display:block; }
+.marketing .other-view { display:flex; gap:14px; align-items:center; color:var(--steel); margin-top:16px; font-size:14px; }
+.marketing .storefront h2 a:hover,.marketing .other-view:hover { text-decoration:underline; }
+.marketing .catalog-grid article { padding:12px; }
+.marketing .news-card { padding:16px; }
+.marketing .news-card .news-cover { height:auto; aspect-ratio:2; background:var(--bg); border-radius:4px; }
+.marketing .news-cover img { min-height:0; }
+.marketing .story-photo { width:100%; height:auto; max-height:440px; object-fit:cover; margin-top:24px; border-radius:6px; }
+.marketing .three-col:has(> :nth-child(2):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.marketing .news-card .text-button,.marketing .product-card .btn { margin-top:auto; }
+.marketing .news-card:hover { border-color:var(--steel); box-shadow:none; color:var(--ink); }
+@media(max-width:1000px) {
+  .marketing .site-nav { flex-wrap:wrap; gap:14px; }
+  .marketing .site-nav nav { order:3; width:100%; overflow:auto; white-space:nowrap; }
+  .marketing .site-container.marketing-section { padding:36px 18px; }
+}
+@media(max-width:760px) {
+  .marketing .hero,.marketing .three-col:has(> :nth-child(2):last-child) { grid-template-columns:minmax(0,1fr); gap:24px; }
+  .marketing .hero h1 { font-size:clamp(33px,9.5vw,48px); }
+  .marketing .hero-image { aspect-ratio:1.14; }
+  .marketing .hero-buttons .btn { font-size:14px; padding:10px 12px; flex:1; }
+  .marketing .site-nav .brand { font-size:17px; gap:6px; }
+  .marketing .brand-mark { width:30px; height:30px; }
+  .marketing .site-nav .btn { font-size:13px; }
+  .marketing .docs-article h1 { font-size:30px; overflow-wrap:anywhere; }
+  .marketing .catalog-grid article .btn { white-space:normal; }
+}
+@media(max-width:760px) {
+  .marketing .switcher { display:block; height:auto; padding:5px 12px; }
+  .marketing .switcher .front-tabs { display:flex; overflow-x:auto; gap:6px; }
+  .marketing .front-tabs a { flex:none; padding:8px; }
+  .marketing .switcher .demo-label { margin-left:8px; }
+}

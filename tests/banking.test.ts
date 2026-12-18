@@ -107,3 +107,15 @@ test("only values are accepted from the customer; body and fields are server-own
   assert.ok(!doc.form!.generated?.includes("Подмена"));
   assert.ok(!doc.form!.generated?.includes("{{"));
 });
+
+test("full configuration reaches CRM with all five extras and selected plan", () => {
+  const snapshot = structuredClone(seed);
+  const request = { ...order, planId: "pro", extras: ["fn", "ofd", "registration", "training", "delivery"] };
+  commandSchema.parse(request);
+  applyCommand(snapshot, request);
+  const saved = snapshot.orders[0];
+  assert.equal(saved.amount, 56700);
+  assert.match(saved.plan, /Профи/);
+  assert.equal(saved.services.split(", ").length, 5);
+  assert.match(saved.services, /Обучение кассиров/);
+});

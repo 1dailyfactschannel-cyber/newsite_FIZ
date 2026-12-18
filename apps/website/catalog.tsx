@@ -1,0 +1,67 @@
+import { PageLink } from "../../packages/ui/navigation";
+import Image from "next/image";
+import { SiteNav, Footer } from "./index";
+import { products, money } from "../../packages/contracts";
+import { configure } from "../../packages/contracts/configuration";
+
+const specs = {
+  pos3: [
+    ["Формат", "Касса, терминал и кассовое ПО в одном корпусе"],
+    ["Платформа", "Android"],
+    ["Фискализация", "На устройстве, ФН на 15 или 36 месяцев"],
+    ["Сценарии", "Торговая точка, кафе, выездная продажа"],
+  ],
+  softpos: [
+    ["Формат", "Лицензия на приложение, телефон в комплект не входит"],
+    ["Платформа", "Совместимый Android-смартфон с NFC"],
+    ["Фискализация", "Чек формируется на облачной кассе"],
+    ["Сценарии", "Курьерская доставка, услуги на выезде"],
+  ],
+};
+function cartUrl(id: string, selection: string) {
+  const query = new URLSearchParams(selection);
+  const same = query.get("product") === id;
+  const options = query.get("extras")?.split(",");
+  query.set("product",id);
+  query.set("plan",query.get("plan") || "business");
+  query.set("extras", configure(id, same ? options : undefined).join(","));
+  return "/?" + query + "#configure";
+}
+export function Catalog({focus,selection=""}:{focus?:string;selection?:string}) {
+  return <div className="marketing">
+    <SiteNav/>
+    <main className="site-container storefront">
+      {focus && <PageLink className="text-button" href="/catalog">Весь каталог</PageLink>}
+      <h1>{focus ? products.find(p=>p.id===focus)?.name : "Каталог"}</h1>
+      <p>Демонстрационные изображения и цены</p>
+      <div className={focus ? "detail-grid" : "catalog-grid"}>
+        {products.filter(p=>!focus || p.id===focus).map(p=>
+          <article key={p.id}>
+            <div className="catalog-media">
+            <a href={focus ? "/store"+p.photo : "/catalog/"+p.id} className="catalog-photo">
+              <Image unoptimized width={720} height={720} src={"/store"+p.photo} alt={p.name}/>
+            </a>
+            {focus && <a className="other-view" href={p.photo}>
+              <Image unoptimized width={64} height={64} src={p.photo} alt="" />
+              Посмотреть другой ракурс
+            </a>}
+            </div>
+            <div className="stack">
+              <span className="eyebrow">{p.title}</span>
+              {!focus && <h2><a href={"/catalog/"+p.id}>{p.name}</a></h2>}
+              <p>{p.description}</p>
+              {focus ? <dl>{specs[p.id].map(([label,value])=>
+                <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                : <a className="text-button" href={"/catalog/"+p.id}>Характеристики</a>}
+              <div className="row between wrap">
+                <strong>{money(p.price)}</strong>
+                <a className="btn primary" href={cartUrl(p.id,selection)}>Добавить в корзину</a>
+              </div>
+              {selection && <a className="text-button" href={"/?"+selection+"#configure"}>Вернуться к комплекту</a>}
+            </div>
+          </article>)}
+      </div>
+    </main>
+    <Footer/>
+  </div>;
+}

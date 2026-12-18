@@ -1,140 +1,187 @@
 "use client";
+import "./crm/admin.css";
+import "./operations/operations.css";
+import { Tasks } from "./operations/tasks";
+import { Customers } from "./operations/customers";
+import { Stock, Finance, Reports } from "./operations/business";
+import { Dashboard } from "./operations/desk";
+import { ops, defaultDesk, tasks } from "../../packages/contracts/operations";
+import type { CSSProperties } from "react";
+import { Engineers } from "../../packages/ui/engineers";
+import { PasswordPanel } from "../../packages/ui/password";
+import { getCRM, rowFor, timedEvents } from "../../packages/contracts/crm-view";
+import { defaults } from "../../packages/contracts/crm";
+import { Deal } from "./crm/detail";
+import { Board, ServiceBoard, filters } from "./crm/board";
+import { Settings } from "./crm/settings";
+import {
+  groups,
+  Profile,
+  pages,
+  SearchAll,
+  Inbox,
+  notifications,
+} from "./crm/menu";
 import { DocumentsWorkspace } from "./documents";
 import { BanksManager } from "./banks";
-import { useState } from "react";
-import { Kanban, LayoutList, Plus, Clock3 } from "lucide-react";
+import { useState, useEffect, useRef, useCallback } from "react";
+import { Kanban, LayoutList, Plus, ArrowLeft } from "lucide-react";
 import { useSection } from "../../packages/ui/use-section";
 import { useCore } from "../../packages/api-client";
-import {
-  money,
-  stages,
-  type Order,
-  type Ticket,
-  type Customer,
-} from "../../packages/contracts";
+import { money, products, extras, type Ticket } from "../../packages/contracts";
 import {
   Badge,
   Button,
   Card,
   LinkButton,
-  Modal,
   SearchBox,
   Shell,
-  Stat,
   Table,
-  Timeline,
   type NavGroup,
 } from "../../packages/ui";
 import {
   Checkout,
-  OrderDetail,
   TicketCreate,
   TicketDetail,
 } from "../../packages/ui/order-tools";
 import { ContentManager, PlansManager, PartnersManager } from "./content";
 export default function Admin() {
   const core = useCore(),
+    sync = core.sync,
     d = core.data;
   const [search, setSearch] = useState(""),
     [filter, setFilter] = useState("Все"),
-    [view, setView] = useState("kanban"),
-    [order, setOrder] = useState<Order | null>(null),
-    [ticket, setTicket] = useState<Ticket | null>(null),
-    [client, setClient] = useState<Customer | null>(null),
-    [checkout, setCheckout] = useState(false),
+    [view, setView] = useState("board"),
+    [serviceView, setServiceView] = useState(false),
+    [selected, setSelected] = useState("all"),
+    [center, setCenter] = useState(""),
+    [time, tick] = useState(() => Date.now()),
     [newTicket, setNewTicket] = useState(false);
+  const [route, setPage] = useSection(pages, true);
+  const [base, id, initialColumn] = route.split("/");
+  const page = base === "orders" ? "deals" : base;
+  const crm = d
+      ? getCRM(d)
+      : {
+          config: defaults(),
+          records: {},
+          version: 0,
+          alerts: [],
+          previous: [],
+        },
+    c = crm.config;
+  const rows = d?.orders.map((o) => rowFor(d, o, crm, time)) || [];
+  const row = page === "deals" ? rows.find((x) => x.o.id === id) : undefined;
+  const ticket = ["support", "repairs"].includes(page)
+    ? d?.tickets.find((x) => x.id === id)
+    : undefined;
+  const group = groups.find((g) =>
+    g.links.includes(page === "documents" ? "banks" : page),
+  );
+  const items = notifications(crm, rows, time);
+  const unread = items.filter((x) => !x.read).length;
   const nav: NavGroup[] = [
     {
       label: "Рабочее пространство",
-      items: [{ id: "dashboard", label: "Обзор", icon: "LayoutDashboard" }],
+      items: [{ id: "dashboard", label: "Главная", icon: "LayoutDashboard" }],
     },
     {
-      label: "Продажи",
+      label: "",
       items: [
         {
           id: "deals",
-          label: "Заявки и сделки",
+          label: "Заявки",
           icon: "ClipboardList",
-          count: d?.orders.filter((o) => o.stage === "Новая заявка").length,
+          count: rows.filter((r) => r.belongs("new")).length,
         },
-        { id: "orders", label: "Заказы", icon: "ShoppingCart" },
-        { id: "clients", label: "Клиенты", icon: "Users" },
-        { id: "documents", label: "Документы", icon: "FileText" },
       ],
     },
     {
-      label: "Продукты",
-      items: [
-        { id: "devices", label: "Устройства", icon: "Monitor" },
-        { id: "banks", label: "Банки и условия", icon: "Building2" },
-        { id: "plans", label: "Тарифы и подписки", icon: "Wallet" },
-      ],
-    },
-    {
-      label: "Сервис",
+      label: "",
       items: [
         {
+          id: "tasks",
+          label: "Задачи",
+          icon: "FileText",
+          count: d
+            ? tasks(d).filter((t) => !t.done && t.who === "me").length
+            : 0,
+        },
+        { id: "clients", label: "Клиенты", icon: "Users" },
+        { id: "devices", label: "Продукты", icon: "Package" },
+        { id: "warehouse", label: "Склад", icon: "Store" },
+        {
           id: "support",
-          label: "Обращения",
+          label: "Сервис",
           icon: "Headphones",
           count: d?.tickets.filter((t) => t.status === "Новая").length,
         },
-        { id: "repairs", label: "Ремонт", icon: "Wrench" },
-        { id: "partners", label: "Сервисные центры", icon: "Building2" },
-      ],
-    },
-    {
-      label: "Управление",
-      items: [
-        { id: "news", label: "Новости сайта", icon: "Newspaper" },
-        { id: "docs", label: "Документация", icon: "BookOpen" },
-        { id: "roles", label: "Роли и права", icon: "ShieldCheck" },
-        { id: "audit", label: "Журнал действий", icon: "History" },
+        { id: "finance", label: "Финансы", icon: "Wallet" },
+        { id: "reports", label: "Аналитика", icon: "Activity" },
+        { id: "layout", label: "Управление", icon: "Settings" },
       ],
     },
   ];
-  const titles: Record<string, [string, string]> = {
-    dashboard: [
-      "Обзор бизнеса",
-      "Продажи, оборудование и сервис в одном пространстве",
-    ],
-    deals: [
-      "Заявки и сделки",
-      "Воронка продаж · управление процессом от заявки до подключения",
-    ],
-    orders: ["Заказы", "Комплектация, оплата и этапы исполнения"],
-    clients: ["Клиенты", "Организации и история взаимодействия"],
-    documents: ["Документы", "Библиотека банковских комплектов и проверка документов клиентов"],
-    devices: ["Устройства", "Реестр оборудования и демонстрационные паспорта"],
-    plans: ["Тарифы и подписки", "Управление предложениями публичного сайта"],
-    support: ["Обращения", "Единая очередь поддержки клиентов"],
-    repairs: ["Ремонт", "Диагностика, обслуживание и эскалация"],
-    banks: ["Банки и шаблоны", "Условия эквайринга и пакеты документов"],
-    partners: ["Сервисные центры", "Аккредитация, услуги, заявки и география"],
-    news: ["Новости сайта", "Публикации и визуальный редактор"],
-    docs: ["Документация", "Категории, инструкции и публикации"],
-    roles: [
-      "Роли и права",
-      "Проектная модель доступа",
-    ],
-    audit: ["Журнал действий", "История операций в Core API"],
-  };
-  const [page, setPage] = useSection(titles);
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 30000);
+    return () => clearInterval(timer);
+  }, []);
   function navigate(p: string) {
-    if (Object.hasOwn(titles, p)) {
-      setPage(p);
-      setSearch("");
-      setFilter("Все");
-    }
+    setNewTicket(false);
+    setPage(p);
+    setSearch("");
+    setFilter("Все");
   }
-  const orders =
-    d?.orders.filter(
-      (o) =>
-        (o.customer + o.id + o.product + o.city)
-          .toLowerCase()
-          .includes(search.toLowerCase()) &&
-        (filter === "Все" || o.stage === filter),
-    ) || [];
+  const currentFilter = filters(c).some((f) => f.id === selected)
+    ? selected
+    : "all";
+  const subnav =
+    page === "deals" && d ? (
+      <div className="crm-filters">
+        {filters(c)
+          .filter((f) => f.pin)
+          .map((f) => (
+            <button
+              className={currentFilter === f.id ? "chosen" : ""}
+              key={f.id}
+              onClick={() => {
+                setSelected(f.id);
+                setPage("deals");
+              }}
+            >
+              <span style={{ color: f.color || undefined }}>{f.icon}</span>
+              {f.name}
+              {f.counter && <b>{rows.filter((r) => r.belongs(f.id)).length}</b>}
+            </button>
+          ))}
+        <a href="#filters">Настроить фильтры</a>
+      </div>
+    ) : null;
+  const second =
+    group && !ticket && page !== "documents" ? (
+      <nav className="crm-secondary">
+        <h3>{group.name}</h3>
+        {group.links.map((k) => (
+          <div key={k}>
+            {["staff", "news", "prefs"].includes(k) && (
+              <small>
+                {k === "staff"
+                  ? "Команда"
+                  : k === "news"
+                    ? "Клиентский сайт"
+                    : "Система"}
+              </small>
+            )}
+            <button
+              className={k === page ? "chosen" : ""}
+              onClick={() => navigate(k)}
+            >
+              {pages[k]}
+            </button>
+          </div>
+        ))}
+      </nav>
+    ) : null;
   const tickets =
     d?.tickets.filter(
       (t) =>
@@ -144,480 +191,430 @@ export default function Admin() {
         (page !== "repairs" || t.kind === "Ремонт") &&
         (filter === "Все" || t.status === filter),
     ) || [];
-  const amount = d?.orders.reduce((a, b) => a + b.amount, 0) || 0;
-  const paid =
-    d?.orders
-      .filter((o) => o.payment === "Оплачено")
-      .reduce((a, b) => a + b.amount, 0) || 0;
-  const orderTable = (rows: Order[]) => (
-    <Table
-      columns={[
-        "Заказ / клиент",
-        "Решение",
-        "Сумма",
-        "Этап",
-        "Оплата",
-        "Менеджер",
-      ]}
-      rows={rows.map((o) => [
-        <>
-          <LinkButton onClick={() => setOrder(o)}>{o.id}</LinkButton>
-          <small>{o.customer}</small>
-        </>,
-        o.product,
-        money(o.amount),
-        <Badge key="s">{o.stage}</Badge>,
-        <Badge key="p">{o.payment}</Badge>,
-        o.manager,
-      ])}
-    />
-  );
+  const creating = page === "deals" && id === "create";
+  const detailTitle =
+    page === "tasks" && id
+      ? id === "new"
+        ? "Новая задача"
+        : "Карточка задачи"
+      : page === "clients" && id
+        ? d?.customers.find((x) => x.id === id)?.name
+        : creating
+          ? "Новая заявка"
+          : row
+            ? row.o.id + " · " + row.o.customer
+            : ticket?.subject;
+  const closeDetail = () => setPage(page);
+  const openTicket = (t: Ticket) => {
+    setPage((page === "repairs" ? "repairs" : "support") + "/" + t.id);
+  };
+  const desk = d ? ops(d).desk : defaultDesk;
+  const [tabs, updateTabs] = useState<string[]>([]),
+    [recent, remember] = useState<string[]>([]);
+  const dirtyDeals=useRef(new Set<string>());
+  const onDirty=useCallback((id:string,dirty:boolean)=>{if(dirty)dirtyDeals.current.add(id);else dirtyDeals.current.delete(id)},[]);
+  const visibleTabs =
+    row && !tabs.includes(row.o.id) ? [...tabs, row.o.id] : tabs;
+  const current = row?.o.id;
+  useEffect(() => {
+    if (!current) return;
+    const t = setTimeout(() => {
+      updateTabs((v) => (v.includes(current) ? v : [...v, current]));
+      remember((v) => [current, ...v.filter((x) => x !== current)].slice(0, 8));
+    }, 0);
+    return () => clearTimeout(t);
+  }, [current]);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        document.querySelector<HTMLInputElement>(".crm-search input")?.focus();
+      } else if (e.altKey && e.code === "KeyN") {
+        e.preventDefault();
+        setPage("deals/create");
+      }
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [setPage]);
+  useEffect(() => {
+    if (page !== "deals" || id || core.busy || core.error) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) void sync();
+    }, 20000);
+    return () => clearInterval(timer);
+  }, [page, id, core.busy, core.error, sync]);
+  useEffect(() => {
+    if (!d || core.busy || core.error || !timedEvents(d, time).length) return;
+    const t = setTimeout(() => void core.mutate({ type: "runTimers" }), 500);
+    return () => clearTimeout(t);
+  }, [core, d, time]);
+  const starred = desk.favorites.includes(page);
   return (
-    <Shell
-      active="/admin"
-      nav={nav}
-      page={page}
-      onPage={navigate}
-      title={titles[page][0]}
-      subtitle={titles[page][1]}
-      core={core}
-      identity="Главная админка"
-      actions={
-        ["dashboard", "deals", "orders"].includes(page) ? (
-          <Button onClick={() => setCheckout(true)}>
-            <Plus size={17} /> Новая заявка
-          </Button>
-        ) : ["support", "repairs"].includes(page) ? (
-          <Button onClick={() => setNewTicket(true)}>
-            <Plus size={17} /> Обращение
-          </Button>
-        ) : undefined
+    <div
+      style={
+        {
+          "--op-left": desk.left + "px",
+          "--op-right": desk.right + "px",
+          "--op-second": desk.second + "px",
+        } as CSSProperties
+      }
+      className={
+        "admin-crm" +
+        (desk.density ? " op-tight" : "") +
+        (c.theme ? " crm-dark" : "")
       }
     >
-      {!d ? null : page === "dashboard" ? (
-        <>
-          <div className="stat-grid">
-            <Stat
-              label="Объём заказов"
-              value={money(amount)}
-              detail={d.orders.length + " заказов всего"}
-              icon="Wallet"
-            />
-            <Stat
-              label="Оплачено"
-              value={money(paid)}
-              detail={
-                d.orders.filter((x) => x.payment === "Оплачено").length +
-                " подтверждённых оплат"
-              }
-              icon="CreditCard"
-            />
-            <Stat
-              label="Клиенты"
-              value={d.customers.length}
-              detail={d.devices.length + " устройств в реестре"}
-              icon="Users"
-            />
-            <Stat
-              label="Активные обращения"
-              value={d.tickets.filter((t) => t.status !== "Закрыта").length}
-              detail={
-                d.partners.filter((p) => p.status === "Аккредитован").length +
-                " аккредитованных центра"
-              }
-              icon="Headphones"
-            />
-          </div>
-          <div className="two-col">
-            <Card
-              title="Воронка продаж"
-              extra={
-                <LinkButton onClick={() => navigate("deals")}>
-                  Открыть CRM
-                </LinkButton>
-              }
-            >
-              {stages.slice(0, -1).map((s) => (
-                <div key={s} className="bar-row">
-                  <span>{s}</span>
-                  <div className="bar">
-                    <span
-                      style={{
-                        width:
-                          (d.orders.filter((o) => o.stage === s).length /
-                            Math.max(1, d.orders.length)) *
-                          100 +
-                          "%",
-                      }}
-                    />
-                  </div>
-                  <b>{d.orders.filter((o) => o.stage === s).length}</b>
-                </div>
-              ))}
-            </Card>
-            <Card
-              title="Последние события"
-              extra={
-                <LinkButton onClick={() => navigate("audit")}>
-                  Весь журнал
-                </LinkButton>
-              }
-            >
-              <Timeline
-                history={JSON.stringify(
-                  d.audit
-                    .slice()
-                    .sort((a, b) => a.created.localeCompare(b.created))
-                    .slice(-5)
-                    .map((a) => ({
-                      text: a.action + " · " + a.entity,
-                      at: a.created,
-                    })),
-                )}
-              />
-            </Card>
-          </div>
-          <Card
-            title="Последние заказы"
-            extra={
-              <LinkButton onClick={() => navigate("orders")}>
-                Все заказы
-              </LinkButton>
-            }
-          >
-            {orderTable(
-              d.orders
-                .slice()
-                .sort((a, b) => b.created.localeCompare(a.created))
-                .slice(0, 6),
-            )}
-          </Card>
-          <Card
-            title="Внимание требуется"
-            extra={
-              <LinkButton onClick={() => navigate("support")}>
-                Поддержка
-              </LinkButton>
-            }
-          >
-            {d.tickets
-              .filter((t) => t.status !== "Закрыта")
-              .map((t) => (
-                <div className="list-item row" key={t.id}>
-                  <div className="icon-tile">
-                    <Clock3 size={18} />
-                  </div>
-                  <div className="grow">
-                    <LinkButton onClick={() => setTicket(t)}>
-                      {t.subject}
-                    </LinkButton>
-                    <div className="small muted">
-                      {t.customer} · {t.id}
-                    </div>
-                  </div>
-                  <Badge>{t.status}</Badge>
-                </div>
-              ))}
-          </Card>
-        </>
-      ) : page === "deals" || page === "orders" ? (
-        <>
-          <div className="toolbar">
-            <SearchBox
-              value={search}
-              onChange={setSearch}
-              placeholder="Клиент, номер, решение"
-            />
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {["Все", ...stages].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-            <div className="grow" />
-            {page === "deals" && (
-              <div className="segmented">
-                <button
-                  className={view === "kanban" ? "active" : ""}
-                  onClick={() => setView("kanban")}
-                >
-                  <Kanban size={16} /> Доска
-                </button>
-                <button
-                  className={view === "list" ? "active" : ""}
-                  onClick={() => setView("list")}
-                >
-                  <LayoutList size={16} /> Список
-                </button>
-              </div>
-            )}
-          </div>
-          {page === "deals" && view === "kanban" ? (
-            <div className="kanban">
-              {stages.map((s) => {
-                const list = orders.filter((o) => o.stage === s);
-                return (
-                  <div
-                    key={s}
-                    className="kanban-column"
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const id = e.dataTransfer.getData("text/plain");
-                      if (d.orders.some((o) => o.id === id))
-                        void core.mutate({ type: "moveOrder", id, stage: s });
-                    }}
-                  >
-                    <div className="kanban-heading">
-                      <span />
-                      {s}
-                      <b>{list.length}</b>
-                    </div>
-                    <div className="kanban-sum">
-                      {money(list.reduce((a, b) => a + b.amount, 0))}
-                    </div>
-                    {list.map((o) => (
-                      <div
-                        key={o.id}
-                        tabIndex={0}
-                        role="button"
-                        draggable
-                        onDragStart={(e) =>
-                          e.dataTransfer.setData("text/plain", o.id)
-                        }
-                        onClick={() => setOrder(o)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter") setOrder(o);
-                        }}
-                        className="kanban-card"
-                      >
-                        <small>
-                          {o.id} · {o.city}
-                        </small>
-                        <h3>{o.customer}</h3>
-                        <p>
-                          {o.product} · {o.quantity} шт.
-                        </p>
-                        <strong>{money(o.amount)}</strong>
-                        <div className="card-footer">
-                          <small>{o.manager}</small>
-                          <Badge>{o.payment}</Badge>
-                        </div>
-                      </div>
+      <Shell
+        active="/admin"
+        nav={nav}
+        page={page}
+        onPage={navigate}
+        selectedPage={group?.root || page}
+        secondMenu={second}
+        subnav={subnav}
+        sidebarFooter={
+          d ? (
+            <>
+              <div className="op-shortcuts">
+                {desk.favorites.map((x) => (
+                  <a href={"#" + x} key={x}>
+                    ★ {pages[x]}
+                  </a>
+                ))}
+                {recent.length > 0 && (
+                  <details>
+                    <summary>Недавние заявки</summary>
+                    {recent.map((x) => (
+                      <a href={"#deals/" + x} key={x}>
+                        {x} · {d.orders.find((o) => o.id === x)?.customer}
+                      </a>
                     ))}
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <Card>{orderTable(orders)}</Card>
-          )}
-        </>
-      ) : page === "clients" ? (
-        <Card>
-          <div className="toolbar">
-            <SearchBox
-              value={search}
-              onChange={setSearch}
-              placeholder="Поиск клиентов"
-            />
-          </div>
-          <Table
-            columns={["Организация", "Email", "Город", "Заказы", "Устройства"]}
-            rows={d.customers
-              .filter((c) =>
-                (c.name + c.email + c.city)
-                  .toLowerCase()
-                  .includes(search.toLowerCase()),
-              )
-              .map((c) => [
-                <LinkButton key="name" onClick={() => setClient(c)}>
-                  {c.name}
-                </LinkButton>,
-                c.email,
-                c.city,
-                d.orders.filter((o) => o.customer === c.name).length,
-                d.devices.filter((o) => o.customer === c.name).length,
-              ])}
-          />
-        </Card>
-      ) : page === "devices" ? (
-        <Card>
-          <Table
-            columns={[
-              "Устройство",
-              "Серийный номер",
-              "Владелец",
-              "Точка",
-              "ПО",
-              "Состояние",
-            ]}
-            rows={d.devices.map((dev) => [
-              dev.model,
-              dev.serial,
-              dev.customer,
-              dev.location,
-              dev.version,
-              <Badge key="s">{dev.status}</Badge>,
-            ])}
-          />
-          <div className="banner-note">
-            Состояние устройств демонстрационное. Телеметрия оборудования не
-            подключена.
-          </div>
-        </Card>
-      ) : page === "documents" ? (
-        <DocumentsWorkspace core={core} />
-      ) : page === "support" || page === "repairs" ? (
-        <Card>
-          <div className="toolbar">
-            <SearchBox
-              value={search}
-              onChange={setSearch}
-              placeholder="Тема, клиент, номер"
-            />
-            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-              {[
-                "Все",
-                "Новая",
-                "В работе",
-                "Диагностика",
-                "Ожидает запчасти",
-                "Готова",
-                "Закрыта",
-              ].map((s) => (
-                <option key={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-          <Table
-            columns={[
-              "Обращение",
-              "Клиент",
-              "Категория",
-              "Статус",
-              "Исполнитель",
-            ]}
-            rows={tickets.map((t) => [
-              <>
-                <LinkButton onClick={() => setTicket(t)}>
-                  {t.subject}
-                </LinkButton>
-                <small>{t.id}</small>
-              </>,
-              t.customer,
-              t.kind,
-              <Badge key="s">{t.status}</Badge>,
-              d.partners.find((p) => p.id === t.partner)?.name || t.owner,
-            ])}
-          />
-        </Card>
-      ) : page === "banks" ? (<BanksManager core={core} />
-      ) : page === "partners" ? (
-        <PartnersManager core={core} />
-      ) : page === "plans" ? (
-        <PlansManager core={core} />
-      ) : page === "news" || page === "docs" ? (
-        <ContentManager key={page} core={core} kind={page} />
-      ) : page === "audit" ? (
-        <Card>
-          <Table
-            columns={["Дата", "Действие", "Объект"]}
-            rows={d.audit
-              .slice()
-              .sort((a, b) => b.created.localeCompare(a.created))
-              .map((a) => [
-                new Date(a.created).toLocaleString("ru-RU"),
-                a.action,
-                a.entity,
-              ])}
-          />
-        </Card>
-      ) : (
-        <Card title="Целевая матрица ролей">
-          <div className="banner-note">
-            У каждого пользователя своё демо-пространство. Роли ниже —
-            проектная матрица, а не активные правила авторизации. Реальная
-            изоляция организаций — следующий этап.
-          </div>
-          <Table
-            columns={["Роль", "Продажи", "Документы", "Сервис", "Управление"]}
-            rows={[
-              ["Администратор", "Полный", "Полный", "Полный", "Полный"],
-              ["Менеджер продаж", "Изменение", "Изменение", "Просмотр", "Нет"],
-              [
-                "Сервисный менеджер",
-                "Просмотр",
-                "Просмотр",
-                "Изменение",
-                "Нет",
-              ],
-              ["Контент-менеджер", "Нет", "Нет", "Нет", "Новости и docs"],
-              ["Аудитор", "Просмотр", "Просмотр", "Просмотр", "Просмотр"],
-            ]}
-          />
-        </Card>
-      )}
-      {checkout && <Checkout core={core} onClose={() => setCheckout(false)} />}
-      {order && (
-        <OrderDetail
-          order={order}
-          core={core}
-          onClose={() => setOrder(null)}
-          admin
-        />
-      )}
-      {ticket && (
-        <TicketDetail
-          ticket={ticket}
-          core={core}
-          onClose={() => setTicket(null)}
-          editable
-        />
-      )}
-      {newTicket && (
-        <TicketCreate
-          core={core}
-          repair={page === "repairs"}
-          customers={d?.customers.map((c) => c.name) || []}
-          onClose={() => setNewTicket(false)}
-        />
-      )}
-      {client && (
-        <Modal title={client.name} wide onClose={() => setClient(null)}>
-          <div className="meta-grid">
-            <div>
-              <small>Email</small>
-              <strong>{client.email}</strong>
-            </div>
-            <div>
-              <small>Город</small>
-              <strong>{client.city}</strong>
-            </div>
-          </div>
-          <div className="separator" />
-          <h3 className="section-title">Заказы клиента</h3>
-          {orderTable(
-            d?.orders.filter((o) => o.customer === client.name) || [],
-          )}
-          <div className="separator" />
-          <h3 className="section-title">Обращения</h3>
-          {d?.tickets
-            .filter((t) => t.customer === client.name)
-            .map((t) => (
-              <div className="row between list-item" key={t.id}>
-                <LinkButton
+                  </details>
+                )}
+              </div>
+              <Profile c={c} count={unread} />
+            </>
+          ) : null
+        }
+        notificationPage="inbox"
+        notificationCount={unread}
+        topSearch={
+          d ? (
+            <>
+              <SearchAll core={core} rows={rows} />
+              <button
+                title="Избранное"
+                className="icon-btn"
+                onClick={() =>
+                  void core.mutate({
+                    type: "desk",
+                    data: {
+                      ...desk,
+                      favorites: starred
+                        ? desk.favorites.filter((x) => x !== page)
+                        : [...desk.favorites, page],
+                    },
+                  })
+                }
+              >
+                {starred ? "★" : "☆"}
+              </button>
+            </>
+          ) : null
+        }
+        title={detailTitle || pages[page]}
+        subtitle={
+          row
+            ? "Заявка · " + row.col.name
+            : ticket
+              ? ticket.id
+              : page === "deals"
+                ? "Воронка продаж"
+                : page === "dashboard"
+                  ? "Продажи, оборудование и сервис"
+                  : ""
+        }
+        recordLayout={!!detailTitle}
+        core={core}
+        identity="Главная админка"
+        actions={
+          detailTitle ? (
+            <Button variant="secondary" onClick={closeDetail}>
+              <ArrowLeft size={17} /> Назад к списку
+            </Button>
+          ) : page === "tasks" ? (
+            <Button onClick={() => navigate("tasks/new")}>
+              + Новая задача
+            </Button>
+          ) : ["dashboard", "deals", "orders"].includes(page) ? (
+            <Button onClick={() => navigate("deals/create")}>
+              <Plus size={17} /> Новая заявка
+            </Button>
+          ) : ["support", "repairs"].includes(page) ? (
+            <Button onClick={() => setNewTicket(true)}>
+              <Plus size={17} /> Обращение
+            </Button>
+          ) : undefined
+        }
+      >
+        {d && visibleTabs.length > 0 && (
+          <nav className="op-tabs">
+            {visibleTabs.map((x) => (
+              <span key={x} className={current === x ? "on" : ""}>
+                <a href={"#deals/" + x}>
+                  {x} · {d.orders.find((o) => o.id === x)?.customer}
+                </a>
+                <button
+                  aria-label={"Закрыть " + x}
                   onClick={() => {
-                    setClient(null);
-                    setTicket(t);
+                    if(dirtyDeals.current.has(x)&&!confirm("Закрыть заявку и отменить несохранённые правки?"))return;
+                    updateTabs((v) => v.filter((y) => y !== x));
+                    if (current === x) setPage("deals");
                   }}
                 >
-                  {t.subject}
-                </LinkButton>
-                <Badge>{t.status}</Badge>
-              </div>
+                  ×
+                </button>
+              </span>
             ))}
-        </Modal>
-      )}
-    </Shell>
+          </nav>
+        )}
+        {d &&
+          visibleTabs.map((x) => {
+            const entry = rows.find((y) => y.o.id === x);
+            return entry ? (
+              <div key={x} hidden={x !== current}>
+                <Deal row={entry} core={core} c={c} active={x===current} onDirty={onDirty}/>
+              </div>
+            ) : null;
+          })}
+        {!d ? null : creating ? (
+          <Card>
+            <Checkout
+              operator
+              initialColumn={initialColumn}
+              core={core}
+              onCreated={(id) => navigate("deals/" + id)}
+            />
+          </Card>
+        ) : row ? null : ticket ? (
+          <TicketDetail
+            key={ticket.id}
+            ticket={ticket}
+            core={core}
+            onClose={closeDetail}
+            editable
+            page
+          />
+        ) : page === "dashboard" ? (
+          <Dashboard key="dashboard" core={core} rows={rows} time={time} />
+        ) : page === "tasks" ? (
+          <Tasks
+            key={route}
+            id={id} parentId={initialColumn}
+            core={core}
+            go={navigate}
+            time={time}
+          />
+        ) : page === "warehouse" ? (
+          <Stock core={core} />
+        ) : page === "finance" ? (
+          <Finance core={core} />
+        ) : page === "reports" ? (
+          <Reports rows={rows} core={core} />
+        ) : page === "deals" ? (
+          <Board
+            core={core}
+            c={c}
+            rows={rows}
+            open={(id) => setPage("deals/" + id)}
+            filter={currentFilter}
+            setFilter={setSelected}
+            go={navigate}
+            search={search}
+            setSearch={setSearch}
+            view={view}
+            setView={setView}
+          />
+        ) : page === "clients" ? (
+          <Customers key={id || "list"} id={id} core={core} rows={rows} />
+        ) : page === "devices" ? (
+          <Card>
+            <Table
+              columns={[
+                "Устройство",
+                "Серийный номер",
+                "Владелец",
+                "Точка",
+                "ПО",
+                "Состояние",
+              ]}
+              rows={d.devices
+                .filter((dev) => !id || dev.id === id)
+                .map((dev) => [
+                  dev.model,
+                  dev.serial,
+                  dev.customer,
+                  dev.location,
+                  dev.version,
+                  <Badge key="s">{dev.status}</Badge>,
+                ])}
+            />
+            <div className="banner-note">
+              Состояние устройств демонстрационное. Телеметрия оборудования не
+              подключена.
+            </div>
+          </Card>
+        ) : page === "documents" ? (
+          <DocumentsWorkspace
+            key={id}
+            bankId={id || d.banks[0]?.id}
+            core={core}
+          />
+        ) : page === "support" || page === "repairs" ? (
+          <Card>
+            <div className="toolbar">
+              <SearchBox
+                value={search}
+                onChange={setSearch}
+                placeholder="Тема, клиент, номер"
+              />
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value)}
+              >
+                {[
+                  "Все",
+                  "Новая",
+                  "В работе",
+                  "Диагностика",
+                  "Ожидает запчасти",
+                  "Готова",
+                  "Закрыта",
+                ].map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+            <div className="segmented">
+              <button
+                className={serviceView ? "active" : ""}
+                onClick={() => setServiceView(true)}
+              >
+                <Kanban size={16} /> Доска
+              </button>
+              <button
+                className={!serviceView ? "active" : ""}
+                onClick={() => setServiceView(false)}
+              >
+                <LayoutList size={16} /> Список
+              </button>
+            </div>
+            {serviceView ? (
+              <ServiceBoard
+                tickets={tickets}
+                open={openTicket}
+                core={core}
+                c={c}
+              />
+            ) : (
+              <Table
+                columns={[
+                  "Обращение",
+                  "Клиент",
+                  "Категория",
+                  "Статус",
+                  "Исполнитель",
+                ]}
+                rows={tickets.map((t) => [
+                  <>
+                    <LinkButton onClick={() => openTicket(t)}>
+                      {t.subject}
+                    </LinkButton>
+                    <small>{t.id}</small>
+                  </>,
+                  t.customer,
+                  t.kind,
+                  <Badge key="s">{t.status}</Badge>,
+                  d.partners.find((p) => p.id === t.partner)?.name || t.owner,
+                ])}
+              />
+            )}
+          </Card>
+        ) : page === "banks" ? (
+          <BanksManager core={core} />
+        ) : page === "partners" ? (
+          <PartnersManager core={core} />
+        ) : page === "plans" ? (
+          <PlansManager core={core} />
+        ) : page === "news" || page === "docs" ? (
+          <ContentManager key={page} core={core} kind={page} />
+        ) : page === "audit" ? (
+          <Card>
+            <Table
+              columns={["Дата", "Действие", "Объект"]}
+              rows={d.audit
+                .slice()
+                .sort((a, b) => b.created.localeCompare(a.created))
+                .map((a) => [
+                  new Date(a.created).toLocaleString("ru-RU"),
+                  a.action,
+                  a.entity,
+                ])}
+            />
+          </Card>
+        ) : page === "inbox" ? (
+          <Inbox items={items} core={core} />
+        ) : page === "engineers" ? (
+          <>
+            <select
+              aria-label="Центр"
+              value={center || d.partners[0]?.id || ""}
+              onChange={(e) => setCenter(e.target.value)}
+            >
+              {d.partners.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+            <Engineers
+              key={center}
+              core={core}
+              partner={center || d.partners[0]?.id || ""}
+            />
+          </>
+        ) : page === "security" ? (
+          <Card title="Дополнительный пароль">
+            <PasswordPanel onSuccess={() => void core.refresh()} />
+          </Card>
+        ) : page === "catalog" || page === "extras" ? (
+          <Card>
+            <Table
+              columns={["Наименование", "Стоимость"]}
+              rows={(page === "catalog" ? products : extras).map((x) => [
+                x.name,
+                money(x.price),
+              ])}
+            />
+          </Card>
+        ) : (
+          <Settings
+            key={page + crm.version}
+            core={core}
+            page={page}
+            crm={crm}
+          />
+        )}
+        {newTicket && (
+          <TicketCreate
+            core={core}
+            repair={page === "repairs"}
+            customers={d?.customers.map((c) => c.name) || []}
+            onClose={() => setNewTicket(false)}
+          />
+        )}
+      </Shell>
+    </div>
   );
 }

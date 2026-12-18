@@ -1,5 +1,6 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { PasswordPanel } from "./password";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PageLink, Switcher, SignInLink } from "./navigation";
 export { PageLink, Switcher } from "./navigation";
 import {
@@ -93,6 +94,72 @@ export type NavGroup = {
   label: string;
   items: { id: string; label: string; icon: IconName; count?: number }[];
 };
+function AccountMenu({
+  items,
+  page,
+  onPage,
+}: {
+  items: NavGroup["items"];
+  page: string;
+  onPage: (id: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    function outside(e: PointerEvent) {
+      if (e.target instanceof Node && !root.current?.contains(e.target))
+        setOpen(false);
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current?.focus();
+      }
+    }
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  return (
+    <div className="account-menu" ref={root}>
+      <button
+        ref={trigger}
+        type="button"
+        className="avatar mini account-trigger"
+        aria-label="Меню профиля"
+        aria-expanded={open}
+        title="Профиль и настройки"
+        onClick={() => setOpen((v) => !v)}
+      >
+        ПК
+      </button>
+      {open && (
+        <div className="account-dropdown" aria-label="Профиль и настройки">
+          {items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-current={page === item.id ? "page" : undefined}
+              onClick={() => {
+                setOpen(false);
+                onPage(item.id);
+                trigger.current?.focus();
+              }}
+            >
+              <Icon name={item.icon} />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 export function Shell({
   active,
   nav,
@@ -104,6 +171,15 @@ export function Shell({
   core,
   actions,
   identity,
+  notificationCount,
+  notificationPage,
+  accountItems,
+  recordLayout = false,
+  sidebarFooter,
+  subnav,
+  secondMenu,
+  topSearch,
+  selectedPage,
 }: {
   active: string;
   nav: NavGroup[];
@@ -115,10 +191,21 @@ export function Shell({
   core: Core;
   actions?: ReactNode;
   identity: string;
+  notificationCount?: number;
+  notificationPage?: string;
+  accountItems?: NavGroup["items"];
+  recordLayout?: boolean;
+  sidebarFooter?: ReactNode;
+  subnav?: ReactNode;
+  secondMenu?: ReactNode;
+  topSearch?: ReactNode;
+  selectedPage?: string;
 }) {
   const [collapsed, setCollapsed] = useState(false),
     [mobile, setMobile] = useState(false);
-  const item = nav.flatMap((g) => g.items).find((x) => x.id === page);
+  const item = [...nav.flatMap((g) => g.items), ...(accountItems ?? [])].find(
+    (x) => x.id === page,
+  );
   return (
     <>
       <Switcher active={active} />
@@ -149,29 +236,38 @@ export function Shell({
                 {g.items.map((n) => (
                   <button
                     title={n.label}
-                    aria-current={page === n.id ? "page" : undefined}
+                    aria-current={
+                      (selectedPage ?? page) === n.id ? "page" : undefined
+                    }
                     key={n.id}
                     onClick={() => {
                       onPage(n.id);
                       setMobile(false);
                     }}
-                    className={"nav-item " + (page === n.id ? "selected" : "")}
+                    className={
+                      "nav-item " +
+                      ((selectedPage ?? page) === n.id ? "selected" : "")
+                    }
                   >
                     <Icon name={n.icon} />
                     <span>{n.label}</span>
                     {!!n.count && <b>{n.count}</b>}
                   </button>
                 ))}
+                {g.items[0]?.id === "deals" && subnav}
               </div>
             ))}
           </nav>
-          <div className="sidebar-foot">
-            <div className="avatar">ПК</div>
-            <div>
-              <strong>{identity}</strong>
-              <small>Демо-профиль</small>
-            </div>
-          </div>
+          {sidebarFooter ??
+            (!accountItems && (
+              <div className="sidebar-foot">
+                <div className="avatar">ПК</div>
+                <div>
+                  <strong>{identity}</strong>
+                  <small>Демо-профиль</small>
+                </div>
+              </div>
+            ))}
         </aside>
         <div className="workspace">
           <header className="topbar">
@@ -187,6 +283,7 @@ export function Shell({
               <ChevronRight size={15} />
               <strong>{item?.label || title}</strong>
             </div>
+            {topSearch}
             <div className="top-actions">
               <button
                 title="Обновить данные"
@@ -196,40 +293,83 @@ export function Shell({
                 <RefreshCw size={17} />
               </button>
               <button
-                title={active === "/admin" ? "Журнал действий" : "Поддержка"}
+                title={
+                  notificationPage
+                    ? "Уведомления"
+                    : active === "/admin"
+                      ? "Журнал действий"
+                      : "Поддержка"
+                }
                 className="icon-btn"
                 onClick={() =>
                   onPage(
-                    nav.flatMap((g) => g.items).some((x) => x.id === "audit")
-                      ? "audit"
-                      : "support",
+                    notificationPage ||
+                      (nav.flatMap((g) => g.items).some((x) => x.id === "audit")
+                        ? "audit"
+                        : "support"),
                   )
                 }
               >
                 <Bell size={18} />
+                {!!notificationCount && (
+                  <b
+                    aria-label={`Непрочитанных уведомлений: ${notificationCount}`}
+                  >
+                    {notificationCount}
+                  </b>
+                )}
               </button>
-              <span className="avatar mini">ПК</span>
+              {accountItems ? (
+                <AccountMenu items={accountItems} page={page} onPage={onPage} />
+              ) : (
+                <span className="avatar mini">ПК</span>
+              )}
             </div>
           </header>
-          <main className="workspace-main">
-            <div className="page-heading">
-              <div>
-                <h1>{title}</h1>
-                <p>{subtitle}</p>
+          <div className={secondMenu && core.data ? "crm-columns" : ""}>
+            {core.data && secondMenu}
+            <main
+              className={
+                "workspace-main" + (recordLayout ? " record-layout" : "")
+              }
+            >
+              <div className="page-heading">
+                <div>
+                  <h1>{title}</h1>
+                  <p>{subtitle}</p>
+                </div>
+                {core.data && <div className="heading-actions">{actions}</div>}
               </div>
-              {core.data && <div className="heading-actions">{actions}</div>}
-            </div>
-            <Feedback core={core} />
-            {core.signedIn === false ? (
-              <section className="access-panel card">
-                <div className="icon-tile"><ShieldCheck size={24} /></div>
-                <h2>Войдите, чтобы открыть раздел «{item?.label || title}»</h2>
-                <p>В личном демо-пространстве можно проверить весь путь заявки: от заказа до ремонта. Используйте только тестовые данные.</p>
-                <SignInLink next={active + "#" + page} />
-                <PageLink className="text-button" href="/docs">Открыть документацию без входа</PageLink>
-              </section>
-            ) : core.data ? children : !core.error && <Loading />}
-          </main>
+              <Feedback core={core} />
+              {core.locked ? (
+                <section className="access-panel card">
+                  <h2>Дополнительная защита</h2>
+                  <PasswordPanel locked onSuccess={() => void core.refresh()} />
+                </section>
+              ) : core.signedIn === false ? (
+                <section className="access-panel card">
+                  <div className="icon-tile">
+                    <ShieldCheck size={24} />
+                  </div>
+                  <h2>
+                    Войдите, чтобы открыть раздел «{item?.label || title}»
+                  </h2>
+                  <p>
+                    В личном демо-пространстве можно проверить весь путь заявки:
+                    от заказа до ремонта. Используйте только тестовые данные.
+                  </p>
+                  <SignInLink next={active + "#" + page} />
+                  <PageLink className="text-button" href="/docs">
+                    Открыть документацию без входа
+                  </PageLink>
+                </section>
+              ) : core.data ? (
+                children
+              ) : (
+                !core.error && <Loading />
+              )}
+            </main>
+          </div>
         </div>
       </div>
     </>
@@ -241,7 +381,9 @@ export function Feedback({ core }: { core: Core }) {
       {core.error && (
         <div className="notice error" role="alert">
           {core.error}{" "}
-          <button type="button" onClick={() => void core.refresh()}>Повторить</button>
+          <button type="button" onClick={() => void core.refresh()}>
+            Повторить
+          </button>
         </div>
       )}
       {core.notice && (

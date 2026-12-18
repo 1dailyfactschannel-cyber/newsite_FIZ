@@ -12,8 +12,9 @@ function setSection(section: string) {
   window.location.hash = section;
   window.scrollTo({ top: 0 });
 }
-export function useSection(sections: Record<string, unknown>) {
+export function useSection(sections: Record<string, unknown>, nested = false) {
   const current = useSyncExternalStore(subscribe, getCurrent, () => "");
-  const section = Object.hasOwn(sections, current) ? current : "dashboard";
+  const base = nested ? current.split("/")[0] : current;
+  const section = Object.hasOwn(sections, base) ? current : "dashboard";
   return [section, setSection] as const;
 }

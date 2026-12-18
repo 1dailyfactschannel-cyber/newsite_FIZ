@@ -1,5 +1,7 @@
+import {operationCommands} from "../../../packages/contracts/operations";
+import { crmCommands } from "../../../packages/contracts/crm";
 import { z } from "zod";
-import { stages, ticketStages, ticketKinds } from "../../../packages/contracts";
+import { extras, stages, ticketStages, ticketKinds } from "../../../packages/contracts";
 const small = z.string().trim().min(1).max(200);
 const optional = z.string().max(2000);
 const id = z.string().max(100);
@@ -35,7 +37,17 @@ const partner = z.object({
 });
 const revision = z.number().int().nonnegative();
 const docRef = { id: small, revision };
+const date = z.string().refine(v => v === "" || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0,10) === v));
 export const commandSchema = z.discriminatedUnion("type", [
+  ...crmCommands,...operationCommands,
+  z.object({type:z.literal("setOrderDates"), id:small, nextBillingOn:date, fiscalExpiresOn:date}),
+  z.object({type:z.literal("setFiscalReminder"),id:small,days:z.union([z.literal(0),z.literal(7),z.literal(14),z.literal(30),z.literal(60),z.literal(90)])}),
+  z.object({type:z.literal("dismissFiscalReminder"),id:small}),
+  z.object({type:z.literal("publishFinalDocument"),orderId:small,title:small,file:z.object({url:z.string().regex(/^\/api\/media\/[a-f0-9-]+$/),name:small,kind:z.enum(["receipt","contract"])})}),
+  z.object({type: z.literal("readTicket"), id: small}),
+  z.object({type: z.literal("saveProfile"), profile: z.object({fullName: z.string().max(200), birthDate: z.string().max(10), phone: z.string().max(50), email: z.string().max(254), telegram: z.string().max(100), max: z.string().max(100), company: z.string().max(200), notifyEmail: z.boolean(), notifyReplies:z.boolean().optional(), notifyFiscal:z.boolean().optional()})}),
+  z.object({type: z.literal("sendTicketMessage"), id: small, text: z.string().trim().min(1).max(5000), attachment: z.string().regex(/^(|\/api\/media\/[a-f0-9-]+)$/)}),
+  z.object({type: z.literal("rateTicket"), id: small, rating: z.number().int().min(1).max(5), comment: z.string().trim().max(2000)}),
   z.object({ type: z.literal("saveDocumentSet"), folder: z.object({ id, bankId: small, name: small, active: z.boolean(), version: revision }) }),
   z.object({ type: z.literal("saveBank"), bank: z.object({ id, name: small, rate: small, settlement: small, terms: optional.trim().min(1), active: z.boolean(), version: revision }) }),
   z.object({ type: z.literal("saveTemplate"), template: z.object({ id, setId: small, bankId: small, title: small, body: z.string().trim().min(1).max(30000), active: z.boolean(), version: revision }) }),
@@ -53,6 +65,7 @@ export const commandSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("createOrder"),
+    source: z.literal("CRM").optional(),initialColumn:small.optional(),
     bankId: small, bankVersion: revision,
     customer: small,
     email: z.string().email().max(254),
@@ -60,7 +73,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     productId: small,
     planId: small,
     quantity: z.number().int().min(1).max(100),
-    extras: z.array(z.string()).max(4),
+    extras: z.array(z.string()).max(extras.length),
   }),
   z.object({ type: z.literal("moveOrder"), id, stage: z.enum(stages) }),
   z.object({
@@ -70,6 +83,7 @@ export const commandSchema = z.discriminatedUnion("type", [
   }),
   z.object({
     type: z.literal("createTicket"),
+    partner: id.optional(),
     customer: small,
     orderId: id,
     subject: small,

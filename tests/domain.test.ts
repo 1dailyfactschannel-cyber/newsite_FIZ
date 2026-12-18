@@ -7,7 +7,7 @@ import {
 } from "../apps/core-api/domain/rules";
 import { sanitizeHtml } from "../apps/core-api/domain/content";
 test("pricing computed server-side, extras deduplicated", () => {
-  assert.equal(quote("pos3", 2, ["fn", "fn"]).amount, 83700);
+  assert.equal(quote("pos3", 2, ["fn", "fn"]).amount, 97600);
   assert.throws(() => quote("pos3", 0, []));
   assert.throws(() => quote("pos3", 1, ["unknown"]));
 });
@@ -30,4 +30,14 @@ test("CMS sanitizes untrusted HTML and invalid image sources", () => {
     sanitizeHtml('<img src="/api/media/abcd-ef">'),
     '<img src="/api/media/abcd-ef" alt="Иллюстрация">',
   );
+});
+
+test("cloud orders reject local hardware and incompatible services", () => {
+  for (const id of ["fn", "fn36", "registration", "ofd", "delivery"])
+    assert.throws(() => quote("softpos", 1, [id]));
+  assert.equal(quote("softpos", 1, ["setup", "training"]).amount, 8400);
+});
+test("each register has one drive and setup is billed once", () => {
+  assert.throws(() => quote("pos3", 1, ["fn", "fn36"]));
+  assert.equal(quote("pos3", 2, ["fn36", "setup"]).amount, 111600);
 });

@@ -2,6 +2,8 @@ import { readWorkspace, saveWorkspace, newWorkspace } from "@/apps/core-api/infr
 import { applyCommand } from "@/apps/core-api/application/commands";
 import { catalog } from "@/apps/core-api/application/catalog";
 import { commandSchema } from "@/apps/core-api/presentation/validation";
+import { fiscalReminderDue } from "@/apps/core-api/domain/customer-finance";
+import { getChatGPTUser } from "@/app/chatgpt-auth";
 import { workspaceId } from "@/app/workspace";
 
 export const dynamic = "force-dynamic";
@@ -13,11 +15,11 @@ export async function GET(req: Request) {
   const url = new URL(req.url);
   const isSite = url.searchParams.get("surface") === "website";
   const user = await workspaceId();
-  if (!user && !isSite) return error("Требуется вход", 401);
+  if (!user && !isSite) return (await getChatGPTUser()) ? error("Требуется дополнительный пароль", 423) : error("Требуется вход", 401);
   try {
     const data = user ? (await readWorkspace(user)).data : newWorkspace();
     return Response.json({
-      data: isSite ? catalog(data) : data,
+      data: isSite ? catalog(data) : {...data, fiscalReminderIds:data.orders.filter(o=>fiscalReminderDue(o)).map(o=>o.id)},
       signedIn: !!user,
     }, { headers });
   } catch {
@@ -27,7 +29,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   const user = await workspaceId();
-  if (!user) return error("Требуется вход", 401);
+  if (!user) return (await getChatGPTUser()) ? error("Требуется дополнительный пароль", 423) : error("Требуется вход", 401);
   const origin = req.headers.get("origin");
   if (origin && origin !== new URL(req.url).origin)
     return error("Недопустимый источник", 403);
