@@ -54,6 +54,9 @@ function validateConfig(c: Config, s: Snapshot, crm: CRM) {
     "Сохраните владельца пространства",
   );
   c.people[0].name = c.name;
+  check(new Set(c.roles.map(r=>r.name)).size===c.roles.length && c.roles.some(r=>r.id==="admin"&&r.name==="Администратор"),"Проверьте уникальность ролей и роль администратора");
+  check(new Set(c.departments.map(d=>d.trim().toLowerCase())).size===c.departments.length && c.departments.every(d=>d.trim()),"Отделы должны быть уникальными");
+  check(c.people.every(p=>c.roles.some(r=>r.name===p.role)&&c.departments.includes(p.department)),"У каждого сотрудника должен быть существующий отдел и роль");
   check(
     c.priorities.some((x) => x.id === c.defaultPriority),
     "Выберите основной приоритет",

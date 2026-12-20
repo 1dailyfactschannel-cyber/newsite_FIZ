@@ -114,3 +114,57 @@ test("Rescheduling and reopening require a reason and keep history",()=>{
   assert.equal(tasks(s)[0].done,false);
   assert.equal(tasks(s)[0].changes?.length,2);
 });
+
+test("Partial receipts are bounded and replay safe; legacy payment cannot override settlement",()=>{
+  const {s,run}=setup(), o=s.orders[1], amount=o.amount;
+  const pay={type:"settleOrder",id:o.id,kind:"Приход",amount:100,reference:"a"};
+  run(pay);
+  assert.equal(o.payment,"Не оплачено");
+  assert.equal(ops(s).settlements?.[o.id],100);
+  assert.throws(()=>run(pay),/номером/);
+  assert.throws(()=>run({...pay,reference:"b",amount}),/превышает/);
+  assert.throws(()=>run({type:"updatePayment",id:o.id,payment:"Оплачено"}),/Финансы/);
+  run({...pay,reference:"b",amount:amount-100});
+  assert.equal(o.payment,"Оплачено");
+  run({...pay,reference:"r",kind:"Возврат",amount:100});
+  assert.equal(o.payment,"Не оплачено");
+  assert.equal(ops(s).settlements?.[o.id],amount-100);
+});
+test("Device passports enforce unique serial and known owner",()=>{
+  const {s,run}=setup(), data={customerId:s.customers[0].id,model:"Касса",serial:"TEST-UNIQUE",location:"Точка",version:"1",warranty:"2027-12-20",status:"Назначено"};
+  run({type:"saveDevice",id:"",data});
+  const d=s.devices[0];
+  assert.equal(d.customerId,data.customerId);
+  assert.throws(()=>run({type:"saveDevice",id:"",data}),/Серийный/);
+  assert.throws(()=>run({type:"saveDevice",id:d.id,data:{...data,serial:"OTHER"}}),/неизменяем/);
+  run({type:"saveDevice",id:d.id,data:{...data,status:"В ремонте"}});
+  assert.equal(d.history?.length,2);
+});
+test("Customer linking preserves source records and prevents cycles",()=>{
+  const {s,run}=setup(), [a,b]=s.customers;
+  run({type:"linkCustomer",id:a.id,target:b.id});
+  assert.equal(ops(s).customerAliases?.[a.id],b.id);
+  assert.ok(s.customers.some(c=>c.id===a.id));
+  assert.throws(()=>run({type:"linkCustomer",id:b.id,target:a.id}),/основные/);
+});
+test("Workflow supports AND and OR conditions",()=>{
+  const {s,run}=setup(),config=defaults(),o=s.orders[1];
+  config.rules.push({id:"multi",name:"Условия",event:"Этап изменён",field:"source",value:"",action:"Добавить задачу",target:"Позвонить",enabled:true,matchAll:true,conditions:[{field:"source",op:"=",value:"Сайт"},{field:"customer",op:"=",value:"Не существует"}]});
+  run({type:"configureCRM",version:0,config});
+  run({type:"moveCRM",id:o.id,column:"s1"});
+  assert.equal(tasks(s).filter(t=>t.link==="deals/"+o.id).length,0);
+});
+test("Staff configuration rejects missing roles and departments",()=>{
+  const {run}=setup(),config=defaults();
+  config.people[1].role="Нет роли";
+  assert.throws(()=>run({type:"configureCRM",version:0,config}),/отдел и роль/);
+});
+test("Staff transfer moves assigned deals and unfinished work",()=>{
+  const {s,run}=setup(), config=defaults(),o=s.orders[0];
+  run({type:"configureCRM",version:0,config});
+  s.crm!.records[o.id].details.owner="u1";
+  run({type:"taskSave",id:"",stamp:"",data:{...task,who:"u1",link:"deals/"+o.id}});
+  run({type:"transferStaff",source:"u1",target:"u2"});
+  assert.equal(s.crm!.records[o.id].details.owner,"u2");
+  assert.equal(tasks(s).find(t=>t.link==="deals/"+o.id)?.who,"u2");
+});

@@ -9,7 +9,7 @@ import {
 import {
   balances,
   monthlyPrice,
-  ops,
+  ops, paidAmount,
   type Movement,
 } from "../../../packages/contracts/operations";
 import type { Row } from "../../../packages/contracts/crm-view";
@@ -147,6 +147,8 @@ export function Finance({ core }: { core: Core }) {
     a = ops(s),
     [tab, pick] = useState("Все"),
     [id, show] = useState("");
+  const [paymentOrder,setPaymentOrder]=useState(""),[paymentKind,setPaymentKind]=useState<"Приход"|"Возврат">("Приход"),[paymentAmount,setPaymentAmount]=useState(""),[reference,setReference]=useState("");
+  const paymentTarget=s.orders.find(o=>o.id===paymentOrder);
   const invoice = a.invoices.find((x) => x.id === id),
     order = s.orders.find((o) => o.id === invoice?.order);
   const bill=invoice?.snapshot||order;
@@ -196,13 +198,13 @@ export function Finance({ core }: { core: Core }) {
       <div className="stat-grid">
         <Stat
           label="Оплачено"
-          value={sum(paid)}
+          value={money(s.orders.reduce((n,o)=>n+paidAmount(s,o),0))}
           detail="Текущие заказы"
           icon="Wallet"
         />
         <Stat
           label="К оплате"
-          value={sum(debt)}
+          value={money(s.orders.filter(o=>o.stage!=="Отменён").reduce((n,o)=>n+Math.max(0,o.amount-paidAmount(s,o)),0))}
           detail="Без отменённых"
           icon="CreditCard"
         />
@@ -214,7 +216,7 @@ export function Finance({ core }: { core: Core }) {
         />
       </div>
       <div className="row wrap">
-        {["Все", "Счета", "Платежи", "Подписки", "Задолженность", "Возвраты", "Журнал"].map(
+        {["Все", "Операции оплаты", "Счета", "Платежи", "Подписки", "Задолженность", "Возвраты", "Журнал"].map(
           (x) => (
             <Button
               key={x}
@@ -227,7 +229,16 @@ export function Finance({ core }: { core: Core }) {
         )}
       </div>
       <Card title={tab + " · деморежим"}>
-        {tab === "Подписки" ? (
+        {tab === "Операции оплаты" ? (
+          <div className="stack"><p>Ручной учёт тестовых поступлений и возвратов. Средства не переводятся.</p><div className="crm-grid">
+          <Input name="Заявка" v={paymentOrder} set={setPaymentOrder} list={s.orders.map(o=>({id:o.id,name:o.id+" · "+o.customer}))}/>
+          <Input name="Операция" v={paymentKind} set={v=>setPaymentKind(v==="Возврат"?"Возврат":"Приход")} list={["Приход","Возврат"]}/>
+          <Input name="Сумма, ₽" type="number" v={paymentAmount} set={setPaymentAmount}/>
+          <Input name="Уникальный номер операции" v={reference} set={setReference}/>
+          </div>{paymentTarget&&<p>Поступило {money(paidAmount(s,paymentTarget))} · Остаток {money(Math.max(0,paymentTarget.amount-paidAmount(s,paymentTarget)))}</p>}
+          <Button disabled={core.busy||!paymentTarget||!reference.trim()||!(Number(paymentAmount)>0)} onClick={async()=>{if(await core.mutate({type:"settleOrder",id:paymentOrder,amount:Number(paymentAmount),kind:paymentKind,reference:reference.trim()})){setPaymentAmount("");setReference("");}}}>Записать операцию</Button>
+          <Table columns={["Заявка","Сумма заказа","Получено","Остаток"]} rows={s.orders.map(o=>[orderLink(o),money(o.amount),money(paidAmount(s,o)),money(Math.max(0,o.amount-paidAmount(s,o)))])}/></div>
+        ) : tab === "Подписки" ? (
           <Table columns={["Заявка", "Тариф", "В месяц", "Продление", "Действие"]}
             rows={s.orders.filter(o => paid(o) && o.stage !== "Отменён").map(o => {
               const amount = monthlyPrice(s, o);
@@ -284,7 +295,7 @@ export function Finance({ core }: { core: Core }) {
                       </LinkButton>
                     )
                   ),
-                  (paid(o) || debt(o)) && (
+                  a.settlements?.[o.id]!==undefined ? <LinkButton onClick={()=>{setPaymentOrder(o.id);pick("Операции оплаты")}}>Операции оплаты</LinkButton> : (paid(o) || debt(o)) && (
                     <LinkButton
                       onClick={() => {
                         if (
@@ -362,7 +373,7 @@ function excel(
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
+export function Reports({ rows, core, page }: { rows: Row[]; core: Core; page: string }) {
   const [from, start] = useState(""),
     [to, end] = useState("");
   const list = rows.filter((r) => {
@@ -371,10 +382,10 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
   });
   const a = ops(core.data!),
     paid = list.filter((r) => r.o.payment === "Оплачено"),
-    total = paid.reduce((n, r) => n + r.o.amount, 0),
+    total = list.reduce((n, r) => n + paidAmount(core.data!,r.o), 0),
     cost = a.movements
       .filter(
-        (m) => m.kind === "Отгрузка" && paid.some((r) => r.o.id === m.order),
+        (m) => m.kind === "Отгрузка" && list.some((r) => r.o.id === m.order),
       )
       .reduce((n, m) => n + m.value, 0);
   const shipped = paid.filter(r=>a.movements.filter(m=>m.kind==="Отгрузка"&&m.order===r.o.id).reduce((n,m)=>n+m.qty,0)>=r.o.quantity);
@@ -392,7 +403,7 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
         part.filter((r) => r.o.stage === "Завершён").length,
         part.filter((r) => r.late).length,
         part.reduce(
-          (n, r) => n + (r.o.payment === "Оплачено" ? r.o.amount : 0),
+          (n, r) => n + paidAmount(core.data!,r.o),
           0,
         ),
       ];
@@ -410,7 +421,7 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
             ) >= i,
         ).length,
     );
-  const tables = [
+  const allTables = [
     {
       title: "Воронка",
       head: ["Этап", "Сейчас", "Дошли", "От прошлого этапа"],
@@ -444,7 +455,7 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
     ),
     {
       title: "Финансовый итог",
-      head: ["Оплачено", "Себестоимость отгрузок", "Разница", "Маржа"],
+      head: ["Оплачено", "Себестоимость отгрузок", "Разница", "Доля разницы"],
       values: [
         [
           total,
@@ -455,6 +466,13 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
       ],
     },
   ];
+  const s = core.data!;
+  const inPeriod = (at: string) => {const day=local(at).slice(0,10); return (!from||day>=from)&&(!to||day<=to);};
+  const serviceTable = {title:"Сервис", head:["Статус","Обращений","Ремонтов"], values:[...new Set(s.tickets.map(t=>t.status))].map(status=>{const tickets=s.tickets.filter(t=>t.status===status&&inPeriod(t.created));return [status,tickets.length,tickets.filter(t=>t.kind==="Ремонт").length];})};
+  const stockTable = {title:"Остатки", head:["Склад","Позиция","Количество","Стоимость, ₽"], values:balances(a.movements.filter(m=>!to||local(m.at).slice(0,10)<=to)).map(m=>[m.warehouse,m.sku,m.qty,m.value])};
+  const deviceTable = {title:"Устройства",head:["Модель","Количество"],values:[...new Set(s.devices.map(d=>d.model))].map(model=>[model,s.devices.filter(d=>d.model===model).length])};
+  const categories: Record<string,string[]> = {"reports-sales":["Воронка","Причины отказа"], "reports-team":["Менеджеры"], "reports-products":["Продукты","Тарифы","Банки"], "reports-finance":["Финансовый итог","Доход от подписок"]};
+  const tables = page==="reports-service"?[serviceTable]:page==="reports-stock"?[stockTable,deviceTable]:page==="reports"?allTables.filter(t=>["Воронка","Финансовый итог"].includes(t.title)):allTables.filter(t=>categories[page]?.includes(t.title));
   return (
     <div className="stack">
       <div className="toolbar">
@@ -465,7 +483,7 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
           Печать / PDF
         </Button>
       </div>
-      <div className="stat-grid">
+      {page==="reports"&&<div className="stat-grid">
         <Stat
           icon="ClipboardList"
           label="Заявки"
@@ -510,11 +528,11 @@ export function Reports({ rows, core }: { rows: Row[]; core: Core }) {
           }
           detail="Завершённые заявки"
         />
-      </div>
+      </div>}
       <small>
-        Воронка оценивает пройденные этапы по максимальному статусу. Для старых
-        заказов дата завершения может отсутствовать. Маржа учитывает только
-        зарегистрированные отгрузки. Полная отгрузка учтена по {shipped.length} из {paid.length} оплаченных заявок. В тарифах показана полная сумма заказа.
+        {page==="reports-stock" ? "Остатки на конец периода; устройства на текущий момент." : page==="reports-service"?"Обращения по дате создания и текущему статусу.":<>Воронка оценивает пройденные этапы по максимальному статусу. Для старых
+        заказов дата завершения может отсутствовать. Расчёт разницы учитывает только
+        зарегистрированные отгрузки. Полная отгрузка учтена по {shipped.length} из {paid.length} оплаченных заявок. В тарифах показана полная сумма заказа.</>}
       </small>
       {tables.map((t) => (
         <Card key={t.title} title={t.title}>

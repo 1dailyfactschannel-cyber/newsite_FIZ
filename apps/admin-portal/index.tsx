@@ -3,6 +3,7 @@ import "./crm/admin.css";
 import "./operations/operations.css";
 import { Tasks } from "./operations/tasks";
 import { Customers } from "./operations/customers";
+import { Devices } from "./operations/devices";
 import { Stock, Finance, Reports } from "./operations/business";
 import { Dashboard } from "./operations/desk";
 import { ops, defaultDesk, tasks } from "../../packages/contracts/operations";
@@ -197,6 +198,7 @@ export default function Admin() {
       ? id === "new"
         ? "Новая задача"
         : "Карточка задачи"
+      : page === "devices" && id ? (id==="new"?"Новое устройство":d?.devices.find(x=>x.id===id)?.serial)
       : page === "clients" && id
         ? d?.customers.find((x) => x.id === id)?.name
         : creating
@@ -420,8 +422,8 @@ export default function Admin() {
           <Stock core={core} />
         ) : page === "finance" ? (
           <Finance core={core} />
-        ) : page === "reports" ? (
-          <Reports rows={rows} core={core} />
+        ) : page.startsWith("reports") ? (
+          <Reports key={page} page={page} rows={rows} core={core} />
         ) : page === "deals" ? (
           <Board
             core={core}
@@ -439,32 +441,7 @@ export default function Admin() {
         ) : page === "clients" ? (
           <Customers key={id || "list"} id={id} core={core} rows={rows} />
         ) : page === "devices" ? (
-          <Card>
-            <Table
-              columns={[
-                "Устройство",
-                "Серийный номер",
-                "Владелец",
-                "Точка",
-                "ПО",
-                "Состояние",
-              ]}
-              rows={d.devices
-                .filter((dev) => !id || dev.id === id)
-                .map((dev) => [
-                  dev.model,
-                  dev.serial,
-                  dev.customer,
-                  dev.location,
-                  dev.version,
-                  <Badge key="s">{dev.status}</Badge>,
-                ])}
-            />
-            <div className="banner-note">
-              Состояние устройств демонстрационное. Телеметрия оборудования не
-              подключена.
-            </div>
-          </Card>
+          <Devices key={id||"list"} core={core} id={id}/>
         ) : page === "documents" ? (
           <DocumentsWorkspace
             key={id}

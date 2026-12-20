@@ -233,12 +233,17 @@ export const registers = [
   "Страницы сайта",
   "SEO и контакты",
 ];
+function StaffTransfer({core,crm}:{core:Core;crm:CRM}) {
+  const [from,setFrom]=useState(""),[to,setTo]=useState("");
+  const people=crm.config.people;
+  return <Card title="Передача нагрузки"><div className="crm-grid"><Input name="Передать от" v={from} set={setFrom} list={people.map(p=>({id:p.id,name:p.name}))}/><Input name="Передать кому" v={to} set={setTo} list={people.filter(p=>p.active).map(p=>({id:p.id,name:p.name}))}/></div><Button disabled={core.busy||!from||!to||from===to} onClick={()=>{if(confirm("Передать заявки и незавершённые задачи выбранному сотруднику?"))void core.mutate({type:"transferStaff",source:from,target:to});}}>Передать</Button><small>Доступно для сотрудников сохранённого справочника.</small></Card>;
+}
 function RulePreview({core,c,crm}:{core:Core,c:Config,crm:CRM}){
   const [id,select]=useState(""),[event,setEvent]=useState<typeof events[number]>("Новая заявка"),[time]=useState(()=>Date.now());
   const s=core.data!,o=s.orders.find(x=>x.id===id);
   const row=o?rowFor(s,o,crm,time):null;
   return <Card title="Проверка правил без выполнения"><p className="muted">Условия черновика проверяются по сохранённым данным заявки.</p><div className="crm-grid"><Input name="Заявка" v={id} set={select} list={s.orders.map(x=>({id:x.id,name:x.id+" · "+x.customer}))}/><Input name="Событие" v={event} set={v=>setEvent((events.find(e=>e===v)||events[0]))} list={events}/></div>
-  {row&&c.rules.map(rule=>{const issue=ruleIssue(rule,event,row.cells);return <div className="list-item" key={rule.id}><b>{rule.name}</b><p>{rule.event} → {rule.value?rule.field+" = "+rule.value:"Любая заявка"} → {rule.action} · {rule.target}</p><small>{issue||"Условие выполнено · действие не запускалось"}</small></div>})}
+  {row&&c.rules.map(rule=>{const issue=ruleIssue(rule,event,row.cells);return <div className="list-item" key={rule.id}><b>{rule.name}</b><p>{rule.event} → {rule.conditions?.length?rule.conditions.map(t=>t.field+" "+t.op+" "+t.value).join(rule.matchAll===false?" ИЛИ ":" И "):rule.value?rule.field+" = "+rule.value:"Любая заявка"} → {rule.action} · {rule.target}</p><small>{issue||"Условие выполнено · действие не запускалось"}</small></div>})}
   <h3>Последние запуски</h3>{Object.entries(crm.records).flatMap(([order,r])=>r.log.filter(x=>x.text.startsWith("Автоматизация ·")).map(x=>({...x,order}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,20).map((x,i)=><div className="list-item" key={i}><a href={"#deals/"+x.order}>{x.order}</a> · {x.text}<small>{new Date(x.at).toLocaleString("ru-RU")}</small></div>)}</Card>;
 }
 export function Settings({
@@ -612,7 +617,15 @@ export function Settings({
                     {f("name", "Название")}
                     {f("event", "Событие", events)}
                     {f("field", "Поле", options)}
-                    {f("value", "Равно (пусто — любое)")}
+                    {!x.conditions?.length&&f("value", "Равно (пусто — любое)")}
+                    {!!x.conditions?.length&&<Check name="Все условия (снято: любое)" v={x.matchAll!==false} set={matchAll=>set({matchAll})}/>}
+                    {(x.conditions||[]).map((cond,i)=><div key={i} className="crm-grid list-item">
+                      <Input name="Поле условия" v={cond.field} list={options} set={field=>set({conditions:x.conditions?.map((t,j)=>i===j?{...t,field}:t)})}/>
+                      <Input name="Оператор" v={cond.op} list={["=","≠","содержит","пусто"]} set={op=>set({conditions:x.conditions?.map((t,j)=>i===j?{...t,op:op as typeof cond.op}:t)})}/>
+                      <Input name="Значение" v={cond.value} set={value=>set({conditions:x.conditions?.map((t,j)=>i===j?{...t,value}:t)})}/>
+                      <Button variant="secondary" onClick={()=>set({conditions:x.conditions?.filter((_,j)=>i!==j)})}>Убрать условие</Button>
+                    </div>)}
+                    <Button variant="secondary" onClick={()=>set({conditions:[...(x.conditions||[]),{field:x.field,op:"=",value:x.value}],matchAll:x.matchAll!==false})}>+ Условие</Button>
                     {f("action", "Действие", [
                       "Назначить",
                       "Добавить задачу",
@@ -640,6 +653,8 @@ export function Settings({
         )}
         {page === "staff" && (
           <>
+            <StaffTransfer core={core} crm={crm}/>
+            <Card title="Нагрузка сотрудников">{c.people.map(p=><div className="list-item row wrap" key={p.id}><strong>{p.name}</strong><span>{p.department} · {p.role}</span><small>{p.active?"Активен":"Отключён"} · {core.data!.orders.filter(o=>!["Завершён","Отменён"].includes(o.stage)&&(crm.records[o.id]?.details.owner===p.id||(!crm.records[o.id]&&o.manager===p.name))).length} активных заявок</small></div>)}</Card>
             <Input
               name="Отделы через запятую"
               v={c.departments.join(",")}
@@ -699,6 +714,7 @@ export function Settings({
                     "Настройки",
                     "Сайт",
                     "Документы",
+                    "Клиенты", "Склад", "Устройства", "Отчёты", "Задачи",
                   ].map((k) => (
                     <Check
                       key={k}

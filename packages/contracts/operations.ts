@@ -15,12 +15,15 @@ export const taskData = z.object({
   parent: key,
   link: key,
 });
+export const contactPerson = z.object({ id: key, name, position: text, phone: text, email: z.string().email().or(z.literal("")) });
+export const devicePassport = z.object({customerId: name, model: name, serial: name, location: name, version: text, warranty: z.string().date().or(z.literal("")), status: z.enum(["Назначено","В эксплуатации","В ремонте","Списано","В сети","Нет связи"])});
 export const profileData = z.object({
   inn: text.regex(/^(?:\d{10}|\d{12})?$/),
   phone: text,
   contacts: z.string().max(3000),
   places: z.string().max(3000),
   notes: z.string().max(3000),
+  people: z.array(contactPerson).max(50).optional(),
 });
 export const stockData = z.object({
   kind: z.enum(["Приход", "Перемещение", "Отгрузка"]),
@@ -84,6 +87,10 @@ export const operationCommands = [
   z.object({ type: z.literal("customerDetails"), id: name, data: profileData }),
   z.object({ type: z.literal("stockMove"), data: stockData }),
   z.object({ type: z.literal("invoice"), id: name }),
+  z.object({ type: z.literal("transferStaff"), source: name, target: name }),
+  z.object({ type: z.literal("saveDevice"), id: key, data: devicePassport }),
+  z.object({ type: z.literal("linkCustomer"), id: name, target: name }),
+  z.object({ type: z.literal("settleOrder"), id: name, amount: z.number().positive().max(1e9).multipleOf(0.01), kind: z.enum(["Приход","Возврат"]), reference: name }),
   z.object({ type: z.literal("desk"), data: deskSchema }),
   z.object({ type: z.literal("pin"), id: name, pinned: z.boolean() }),
   z.object({ type: z.literal("undoStage"), id: name, stamp: name }),
@@ -103,7 +110,9 @@ export type Ops = {
   invoices: { id: string; order: string; at: string; snapshot?: Pick<Snapshot["orders"][number],"customer"|"email"|"city"|"product"|"quantity"|"plan"|"services"|"amount"> }[];
   desk: Desk;
   pinned: string[];
-  payments: { period?: string; order: string; at: string; status: string; amount: number }[];
+  customerAliases?: Record<string, string>;
+  settlements?: Record<string, number>;
+  payments: { reference?: string; period?: string; order: string; at: string; status: string; amount: number }[];
 };
 export function ops(s: Snapshot): Ops {
   return (
@@ -150,4 +159,13 @@ export function balances(list: Movement[]) {
 
 export function monthlyPrice(s: Snapshot, o: Snapshot["orders"][number]) {
   return o.monthlyPrice ?? s.plans.find(p => p.name + " · v" + p.version === o.plan)?.price;
+}
+
+export function paidAmount(s: Snapshot, o: Snapshot["orders"][number]) {
+  return ops(s).settlements?.[o.id] ?? (o.payment === "Оплачено" ? o.amount : 0);
+}
+export function customerGroup(s: Snapshot, id: string) {
+  const aliases = ops(s).customerAliases ?? {};
+  const root = aliases[id] || id;
+  return s.customers.filter(c => c.id === root || aliases[c.id] === root);
 }

@@ -27,6 +27,10 @@ export function applyCommand(s: Snapshot, c: Command) {
     case "taskState":
     case "customerDetails":
     case "invoice":
+    case "transferStaff":
+    case "saveDevice":
+    case "linkCustomer":
+    case "settleOrder":
     case "stockMove":
     case "desk":
     case "pin":
@@ -182,6 +186,7 @@ export function applyCommand(s: Snapshot, c: Command) {
     case "updatePayment": {
       const order = find(s.orders, c.id);
       entity = order.id;
+      if (s.ops?.settlements?.[order.id] !== undefined && order.payment !== c.payment) throw new Error("Используйте операции оплаты в разделе Финансы");
       action = "Оплата: " + c.payment;
       if (order.payment !== c.payment) {
         const ledger = (s.ops ??= ops(s));

@@ -134,6 +134,8 @@ const person = named.extend({
 });
 const rule = named.extend({
   event: z.enum(events),
+  conditions: z.array(z.object({field:key, op:z.enum(["=","≠","содержит","пусто"]), value:text})).max(10).optional(),
+  matchAll: z.boolean().optional(),
   field: key,
   value: text,
   action: z.enum([

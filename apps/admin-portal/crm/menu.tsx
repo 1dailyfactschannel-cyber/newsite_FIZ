@@ -12,7 +12,13 @@ export const pages: Record<string, string> = {
   tasks: "Задачи",
   warehouse: "Склад",
   finance: "Финансы",
-  reports: "Аналитика",
+  reports: "Обзор отчётов",
+  "reports-sales": "Воронка продаж",
+  "reports-team": "Сотрудники",
+  "reports-products": "Продукты и банки",
+  "reports-finance": "Финансы и подписки",
+  "reports-service": "Сервис",
+  "reports-stock": "Склад и устройства",
   deals: "Заявки",
   orders: "Заявки",
   clients: "Клиенты",
@@ -35,6 +41,7 @@ export const pages: Record<string, string> = {
   ...Object.fromEntries(registers.map((v, i) => ["reg" + i, v])),
 };
 export const groups = [
+  { root: "reports", name: "Отчёты", links: ["reports", "reports-sales", "reports-team", "reports-products", "reports-finance", "reports-service", "reports-stock"] },
   {
     root: "devices",
     name: "Продукты",

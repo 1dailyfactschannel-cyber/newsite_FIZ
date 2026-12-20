@@ -338,6 +338,12 @@ export function moveIssue(s:Snapshot,o:Order,column:string){
 export function ruleIssue(rule: Config["rules"][number],event: string,cells: Record<string,string>){
   if(!rule.enabled)return "Правило отключено";
   if(rule.event!==event)return "Другое событие";
-  if(rule.value&&cells[rule.field]!==rule.value)return "Условие не выполнено";
+  if(rule.conditions?.length){
+    const test=(cond:NonNullable<typeof rule.conditions>[number])=>{
+      const a=cells[cond.field]||"", b=cond.value;
+      return cond.op==="="?a===b:cond.op==="≠"?a!==b:cond.op==="пусто"?!a:a.toLowerCase().includes(b.toLowerCase());
+    };
+    if(!(rule.matchAll===false?rule.conditions.some(test):rule.conditions.every(test)))return "Условие не выполнено";
+  }else if(rule.value&&cells[rule.field]!==rule.value)return "Условие не выполнено";
   return "";
 }

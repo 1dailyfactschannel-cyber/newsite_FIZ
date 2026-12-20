@@ -115,6 +115,8 @@ export type Partner = {
   email: string;
 };
 export type Device = {
+  customerId?: string;
+  history?: {at:string; text:string}[];
   id: string;
   customer: string;
   model: string;

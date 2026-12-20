@@ -4,7 +4,7 @@ import {
   tasks,
   ops,
   balances,
-  monthlyPrice,
+  monthlyPrice, paidAmount,
   type Operation,
 } from "../../../packages/contracts/operations";
 import {
@@ -13,6 +13,7 @@ import {
   timedEvents, columnFor, validateFields,
 } from "../../../packages/contracts/crm-view";
 import { automate } from "./crm";
+import { issueForms } from "./banking";
 import { complete } from "./tasks";
 import { now, appendHistory, nextMonth } from "./rules";
 const uid = () => crypto.randomUUID();
@@ -68,8 +69,66 @@ export function operate(s: Snapshot, c: Operation) {
         s.customers.some((x) => x.id === c.id) && !(c.id in Object.prototype),
         "Клиент не найден",
       );
+      check(!c.data.people || new Set(c.data.people.map(p=>p.id)).size===c.data.people.length,"Повтор контактного лица");
       a.contacts[c.id] = c.data;
       return result(c.id, "Обновлены данные клиента");
+    case "transferStaff": {
+      const source=crm.config.people.find(p=>p.id===c.source),target=crm.config.people.find(p=>p.id===c.target&&p.active);
+      check(source&&target&&source!==target,"Выберите разных сотрудников, получатель должен быть активным");
+      let count=0;
+      for(const o of s.orders){
+        const r=(crm.records[o.id]??=record(o,crm.config));
+        if(r.details.owner===source.id){
+          r.details.owner=target.id;o.manager=target.name;r.revision++;r.updated=now();delete r.undo;
+          r.log.unshift({at:now(),text:"Передано сотруднику "+target.name});count++;
+        }
+        for(const t of r.items)if(t.kind==="Задача"&&!t.done&&t.who===source.id){t.who=target.id;t.stamp=uid();count++;}
+      }
+      for(const t of a.tasks)if(!t.done&&t.who===source.id){t.who=target.id;t.stamp=uid();count++;}
+      return result(target.id,"Передано заявок и задач · "+count);
+    }
+    case "linkCustomer": {
+      const source = s.customers.find(x=>x.id===c.id), target=s.customers.find(x=>x.id===c.target);
+      check(source && target && source!==target && !(c.id in Object.prototype) && !(c.target in Object.prototype), "Выберите двух разных клиентов");
+      const aliases=(a.customerAliases??={});
+      check(!aliases[c.id]&&!aliases[c.target], "Выберите основные карточки клиентов");
+      for(const id of Object.keys(aliases)) if(aliases[id]===c.id) aliases[id]=c.target;
+      aliases[c.id]=c.target;
+      return result(c.target, "Объединены связанные карточки · "+source.id+" → "+target.id);
+    }
+    case "saveDevice": {
+      const d=c.data, owner=s.customers.find(x=>x.id===d.customerId);
+      check(owner,"Клиент не найден");
+      const old=s.devices.find(x=>x.id===c.id);
+      check(!c.id||old,"Устройство не найдено");
+      check(!s.devices.some(x=>x.id!==c.id&&x.serial.trim().toLowerCase()===d.serial.toLowerCase()),"Серийный номер уже зарегистрирован");
+      check(!old||old.serial===d.serial,"Серийный номер паспорта неизменяем");
+      const id=old?.id||uid(), history=[{at:now(),text:old?"Обновлён паспорт · "+d.status+" · "+d.location:"Зарегистрировано устройство"},...(old?.history||[])].slice(0,100);
+      const next={...d,id,customer:owner.name,history};
+      if(old)Object.assign(old,next);else s.devices.unshift(next);
+      return result(id,"Паспорт устройства · "+d.serial);
+    }
+    case "settleOrder": {
+      const o=order(c.id);
+      check(!a.payments.some(p=>p.reference===c.reference),"Операция с таким номером уже существует");
+      const initial=Math.round(paidAmount(s,o)*100), amount=Math.round(c.amount*100), total=Math.round(o.amount*100);
+      check(amount>0&&Number.isSafeInteger(amount),"Введите сумму");
+      const next=c.kind==="Приход"?initial+amount:initial-amount;
+      check(next>=0&&next<=total,"Сумма превышает задолженность или остаток оплаты");
+      check(c.kind==="Возврат"||o.stage!=="Отменён","Заявка отменена");
+      (a.settlements??={})[o.id]=next/100;
+      const previous=o.payment;
+      o.payment=next===total?"Оплачено":next===0&&c.kind==="Возврат"?"Возврат":"Не оплачено";
+      a.payments.unshift({order:o.id,at:now(),status:c.kind==="Приход"?"Поступление":"Возврат",amount:amount/100,reference:c.reference});
+      if(crm.records[o.id])delete crm.records[o.id].undo;
+      if(o.payment==="Оплачено"&&o.bank&&!o.bankDocumentsIssued){
+        s.documents.unshift(...issueForms(s,o)); o.bankDocumentsIssued=true;
+      }
+      if(o.payment==="Оплачено"&&previous!=="Оплачено")automate(s,o,"Оплата получена","Получена полная оплата");
+      const action=c.kind+" · "+c.amount+" ₽ · "+c.reference;
+      o.history=appendHistory(o.history,action);
+      return result(o.id,action);
+    }
     case "invoice": {
       const o = order(c.id);
       check(
