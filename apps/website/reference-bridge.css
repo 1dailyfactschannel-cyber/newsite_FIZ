@@ -1,0 +1,40 @@
+/* Integration boundary: legacy presentation styles never escape website. */
+.paymob-reference .reference-fragment {display:contents}
+.paymob-reference {min-height:100vh;--nav-h:136px}
+.paymob-reference .navbar {top:56px}
+.paymob-reference .mobile-menu {top:calc(var(--nav-h) - 6px)}
+.paymob-reference .hero {display:block;max-width:none;margin:0;padding-inline:0;gap:0}
+.paymob-reference .hero p {max-width:none}
+.paymob-reference .brand {color:inherit;font-size:inherit}
+.paymob-reference .brand-mark {background:none;transform:none}
+.paymob-reference .btn {min-height:0}
+.paymob-reference .reference-inner {padding-top:110px;min-height:70vh}
+.paymob-reference .reference-checkout {background:transparent}
+.paymob-reference .reference-checkout .btn.primary {background:var(--violet-btn);border-color:transparent;border-radius:999px}
+.paymob-reference .reference-checkout .btn.secondary {border-radius:999px}
+.paymob-reference .reference-checkout .order-summary {border-radius:24px}
+.paymob-reference .reference-checkout .kit {font-family:var(--font-b)}
+.paymob-reference .reference-checkout :is(.stack,.row,.kit,.field) {line-height:1.55}
+.paymob-reference #configure {scroll-margin-top:144px}
+.paymob-reference .news-grid .news-card {display:flex;flex-direction:column;align-items:flex-start}
+.paymob-reference .news-grid .news-card .btn {margin-top:auto}
+.paymob-reference .news-grid .news-date {white-space:nowrap;min-width:76px;font-size:12px}
+.paymob-reference .paymob-cloud {padding-top:100px}
+.paymob-reference .partner-page {padding-top:120px}
+@media(max-width:900px){.paymob-reference{--nav-h:146px}.paymob-reference .navbar{top:64px}}
+@media(max-width:600px){.paymob-reference .navbar{top:84px}.paymob-reference{--nav-h:162px}.paymob-reference .reference-inner{padding-top:100px}}
+.paymob-reference .sec.th-dark {background-color:var(--plum)}
+.switcher:has(+.paymob-reference){position:sticky;top:0;z-index:510}
+.paymob-reference .reference-inner .news-card{display:flex;flex-direction:column;align-items:stretch}
+.paymob-reference .reference-inner .docs-sidebar button{border-radius:8px}
+.paymob-reference .reference-inner .btn.primary{background:var(--violet-btn);color:white;border-color:transparent;border-radius:999px}
+.paymob-reference .reference-inner .btn.secondary{border-radius:999px}
+.paymob-reference .reference-inner .news-card{border-radius:18px}
+.paymob-reference .reference-inner .storefront article{border-radius:20px}
+.paymob-reference #top{scroll-margin-top:144px}
+.paymob-reference .reference-inner .site-container{width:min(1200px,100% - 48px);margin-inline:auto}
+.paymob-reference .reference-inner .storefront{padding-block:32px 64px}
+.paymob-reference .reference-inner .storefront h1{margin-bottom:12px}
+.paymob-reference .reference-inner .storefront > p{margin-bottom:24px}
+.paymob-reference .reference-checkout :is(.field input,.field select,input[type=number]){min-height:44px;padding:10px 12px}
+@media(max-width:600px){.paymob-reference .reference-inner .site-container{width:calc(100% - 32px)}}

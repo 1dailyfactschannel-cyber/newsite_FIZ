@@ -1,6 +1,7 @@
+import "./store.css";
 import { PageLink } from "../../packages/ui/navigation";
 import Image from "next/image";
-import { SiteNav, Footer } from "./index";
+import { ReferenceFrame } from "./reference-frame";
 import { products, money } from "../../packages/contracts";
 import { configure } from "../../packages/contracts/configuration";
 
@@ -28,8 +29,7 @@ function cartUrl(id: string, selection: string) {
   return "/?" + query + "#configure";
 }
 export function Catalog({focus,selection=""}:{focus?:string;selection?:string}) {
-  return <div className="marketing">
-    <SiteNav/>
+  return <ReferenceFrame><div className="marketing reference-inner">
     <main className="site-container storefront">
       {focus && <PageLink className="text-button" href="/catalog">Весь каталог</PageLink>}
       <h1>{focus ? products.find(p=>p.id===focus)?.name : "Каталог"}</h1>
@@ -62,6 +62,5 @@ export function Catalog({focus,selection=""}:{focus?:string;selection?:string}) 
           </article>)}
       </div>
     </main>
-    <Footer/>
-  </div>;
+  </div></ReferenceFrame>;
 }

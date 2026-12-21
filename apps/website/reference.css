@@ -1,0 +1,905 @@
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/onest/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/golos-text/index.css");
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono/index.css");
+/* Scoped owner-supplied reference stylesheet. */
+
+.paymob-reference{
+  --ink:#170B2E;--plum:#150A28;--plum-2:#1D1038;--plum-3:#2A1854;
+  --paper:#F7F4FB;--paper-2:#EFEAF7;--card:#FFFFFF;
+  --violet-2:#B79AFF;--violet-3:#5B18D6;--violet-deep:#5416C6;--violet-deep-2:#4711AE;
+  --fiscal:#FFD84D;--fiscal-2:#F5C518;
+  --magenta-2:#FF7AD1;--berry:#C42C8F;--berry-3:#7E1359;
+  --emerald:#0FA968;--emerald-2:#35C98D;--amber:#F59E0B;--amber-2:#B45309;
+  --red:#E5484D;--red-2:#FF8A8E;--mauve:#6E6494;--mauve-2:#A79BC8;
+  --tx-d:#F5F2FB;--mut-d:#A89BC4;--line-d:rgba(183,154,255,.2);
+  --tx-p:#170B2E;--mut-p:#6E6494;--line-p:rgba(23,11,46,.13);
+  --violet-btn:linear-gradient(180deg,#6A21DE 0%,#5416C6 58%,#4711AE 100%);
+  --violet-btn-hover:linear-gradient(180deg,#7728EE 0%,#5E1AD4 58%,#4E13BE 100%);
+  --berry-grad:linear-gradient(180deg,#C42C8F 0%,#A11E74 58%,#7E1359 100%);
+  --nav-h:92px;
+  --font-d:'Onest Variable',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --font-b:'Golos Text Variable',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --font-m:'JetBrains Mono Variable',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.paymob-reference.light{--plum:#FFFFFF;--plum-2:#F7F4FB;--plum-3:#EDE7F7;--tx-d:#170B2E;--mut-d:#635A82;--line-d:rgba(23,11,46,.13)}
+:where(.paymob-reference) *{margin:0;padding:0;box-sizing:border-box}
+.paymob-reference [hidden]{display:none!important}
+.paymob-reference{scroll-behavior:smooth}
+.paymob-reference{font-family:var(--font-b);background:var(--paper);color:var(--tx-p);font-size:15.5px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.paymob-reference.lock{overflow:hidden}
+.paymob-reference ::selection{background:var(--fiscal);color:var(--ink)}
+.paymob-reference *{scrollbar-width:none}
+.paymob-reference *::-webkit-scrollbar{display:none}
+.paymob-reference button{font-family:inherit}
+.paymob-reference a{color:inherit}
+.paymob-reference svg{display:block}
+.paymob-reference .container{width:min(1200px,100% - 48px);margin-inline:auto}
+.paymob-reference .mono{font-family:var(--font-m)}
+.paymob-reference .ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.paymob-reference .s12{width:12px;height:12px}.paymob-reference .s14{width:14px;height:14px}.paymob-reference .s16{width:16px;height:16px}.paymob-reference .s18{width:18px;height:18px}.paymob-reference .s22{width:22px;height:22px}
+.paymob-reference .th-dark{--tx:var(--tx-d);--mut:var(--mut-d);--line:var(--line-d);color:var(--tx)}
+.paymob-reference .th-paper{--tx:var(--tx-p);--mut:var(--mut-p);--line:var(--line-p);color:var(--tx)}
+.paymob-reference section{scroll-margin-top:calc(var(--nav-h) + 10px);position:relative}
+.paymob-reference .grain{position:fixed;inset:0;z-index:1100;pointer-events:none;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+.paymob-reference.light .grain{opacity:.02}
+.paymob-reference .fx{position:fixed;width:6px;height:9px;border-radius:2px;z-index:1200;pointer-events:none}
+.paymob-reference .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:600 14.5px var(--font-b);padding:13px 28px;border-radius:999px;border:1.5px solid transparent;cursor:pointer;transition:transform .18s,box-shadow .18s,background .18s,border-color .18s,color .18s;text-decoration:none;position:relative;white-space:nowrap}
+.paymob-reference .btn:active{transform:translateY(1px) scale(.99)}
+.paymob-reference .btn:disabled{opacity:.55;pointer-events:none}
+.paymob-reference .btn-lime{background:var(--violet-btn);color:#fff;box-shadow:0 8px 20px rgba(67,16,163,.26)}
+.paymob-reference .btn-lime:hover{background:var(--violet-btn-hover);transform:translateY(-2px);box-shadow:0 12px 26px rgba(67,16,163,.34)}
+.paymob-reference .btn-ink{background:var(--ink);color:#fff;box-shadow:0 8px 22px rgba(21,10,40,.24)}
+.paymob-reference .btn-ink:hover{background:#2A1854;transform:translateY(-2px)}
+.paymob-reference .btn-ghost{border-color:var(--line);color:var(--tx);background:transparent}
+.paymob-reference .btn-ghost:hover{border-color:var(--violet-deep);color:var(--violet-deep);background:rgba(84,22,198,.06)}
+.paymob-reference .th-dark .btn-ghost:hover{border-color:var(--violet-2);color:var(--violet-2);background:rgba(183,154,255,.1)}
+.paymob-reference .btn-s{padding:9px 18px;font-size:13px;gap:7px}
+.paymob-reference .btn-block{width:100%}
+.paymob-reference .btn-icon{width:46px;height:46px;padding:0;flex:none;border-radius:50%}
+.paymob-reference .btn.loading{color:transparent!important;pointer-events:none}
+.paymob-reference .btn.loading::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}
+.paymob-reference .btn-ghost.loading::after{border-color:rgba(84,22,198,.25);border-top-color:var(--violet-deep)}
+.paymob-reference .spin{display:inline-block;width:14px;height:14px;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite;vertical-align:-2px}
+@keyframes rot{to{transform:rotate(360deg)}}
+.paymob-reference .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font:600 11.5px var(--font-b);border:1px solid;white-space:nowrap}
+.paymob-reference .chip-lime{background:rgba(84,22,198,.08);color:var(--violet-deep-2);border-color:rgba(84,22,198,.3)}
+.paymob-reference .chip-amber{background:rgba(245,158,11,.12);color:var(--amber-2);border-color:rgba(245,158,11,.4)}
+.paymob-reference .chip-teal{background:rgba(15,169,104,.1);color:#0B7A4C;border-color:rgba(15,169,104,.35)}
+.paymob-reference .chip-blue{background:rgba(161,30,116,.08);color:var(--berry-3);border-color:rgba(161,30,116,.3)}
+.paymob-reference .th-dark .chip-lime{background:rgba(183,154,255,.14);color:var(--violet-2);border-color:rgba(183,154,255,.4)}
+.paymob-reference .th-dark .chip-amber{color:#FFC65C}.paymob-reference .th-dark .chip-teal{color:var(--emerald-2)}.paymob-reference .th-dark .chip-blue{color:var(--magenta-2);border-color:rgba(255,122,209,.4)}
+.paymob-reference .in{width:100%;background:#fff;border:1.5px solid var(--line-p);border-radius:12px;padding:12px 15px;font:500 14.5px var(--font-b);color:var(--tx-p);transition:border-color .15s,box-shadow .15s}
+.paymob-reference .in:focus{outline:none;border-color:var(--violet-deep);box-shadow:0 0 0 3px rgba(84,22,198,.16)}
+.paymob-reference .in.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(229,72,77,.14)}
+.paymob-reference textarea.in{resize:vertical;min-height:76px}
+.paymob-reference select.in{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235416C6' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;padding-right:38px;cursor:pointer}
+.paymob-reference .f-err{display:block;font:500 12px var(--font-b);color:var(--red);min-height:15px;margin-top:4px}
+.paymob-reference .dot-live{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block;animation:pulseDot 1.7s ease infinite}
+@keyframes pulseDot{0%,100%{opacity:1}50%{opacity:.3}}
+.paymob-reference .shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.paymob-reference .pulse{animation:pulseRing 1s ease 2}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(84,22,198,.45)}100%{box-shadow:0 0 0 18px rgba(84,22,198,0)}}
+.paymob-reference.anim .rv{opacity:0;transform:translateY(24px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.paymob-reference.anim .rv.on{opacity:1;transform:none}
+/* navbar */
+.paymob-reference .navbar{position:fixed;top:12px;left:14px;right:14px;height:66px;z-index:500;border-radius:999px;background:rgba(21,10,40,.82);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line-d);box-shadow:0 18px 44px rgba(10,4,22,.45);transition:background .3s,box-shadow .3s;color:var(--tx-d)}
+.paymob-reference .navbar.scrolled{background:rgba(17,8,33,.95)}
+.paymob-reference .progress{position:absolute;left:28px;right:28px;bottom:5px;height:3px;border-radius:99px;background:rgba(183,154,255,.16);overflow:hidden}
+.paymob-reference .progress i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#5416C6,#C42C8F,#FFD84D);transition:width .12s linear}
+.paymob-reference .nav-in{display:flex;align-items:center;gap:18px;height:100%;padding:0 10px 0 22px}
+.paymob-reference .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:none}
+.paymob-reference .brand-mark{width:34px;height:34px}
+.paymob-reference .brand-word{font:800 17px var(--font-d);letter-spacing:-.01em;color:#fff}
+.paymob-reference .brand-word sup{color:var(--fiscal);font-size:.62em;font-weight:800;margin-left:1px}
+.paymob-reference .nav-links{display:flex;gap:2px;margin-inline:auto}
+.paymob-reference .nav-a{position:relative;padding:9px 14px;border-radius:999px;font:500 13.5px var(--font-b);color:var(--mut-d);text-decoration:none;transition:.18s}
+.paymob-reference .nav-a::after{content:'';position:absolute;left:14px;right:14px;bottom:3px;height:2px;border-radius:2px;background:var(--fiscal);transform:scaleX(0);transform-origin:left;transition:transform .25s}
+.paymob-reference .nav-a:hover,.paymob-reference .nav-a.active{color:#fff}
+.paymob-reference .nav-a.active::after{transform:scaleX(1)}
+.paymob-reference .nav-right{display:flex;align-items:center;gap:9px;flex:none}
+.paymob-reference .nav-lk{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1.5px solid var(--line-d);background:transparent;color:#fff;font:600 13px var(--font-b);cursor:pointer;transition:.2s}
+.paymob-reference .nav-lk:hover{border-color:var(--violet-2);background:rgba(183,154,255,.12)}
+.paymob-reference .nav-lk .nd{position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:var(--emerald-2);border:2px solid var(--plum);display:none}
+.paymob-reference .nav-lk.has-dot .nd{display:block}
+.paymob-reference .icon-btn{position:relative;width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line-d);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:.2s;flex:none}
+.paymob-reference .icon-btn:hover{border-color:var(--violet-2);background:rgba(183,154,255,.12)}
+.paymob-reference .cart-count{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 4px;border-radius:99px;background:var(--fiscal);color:var(--ink);font:700 11px var(--font-m);display:grid;place-items:center}
+.paymob-reference .nav-burger{display:none}
+.paymob-reference .ic-sun{display:none}
+.paymob-reference.light .ic-sun{display:block}
+.paymob-reference.light .ic-moon{display:none}
+.paymob-reference .mobile-menu{position:fixed;top:calc(var(--nav-h) - 6px);left:14px;right:14px;z-index:490;background:var(--plum-2);border:1px solid var(--line-d);border-radius:26px;padding:14px 18px 18px;display:none;gap:2px;box-shadow:0 30px 60px rgba(10,4,22,.5);max-height:calc(100vh - var(--nav-h) - 20px);overflow-y:auto;color:var(--tx-d)}
+.paymob-reference .mobile-menu.open{display:grid}
+.paymob-reference .mobile-menu a,.paymob-reference .mobile-menu button.mm-b{display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:12px;color:var(--tx-d);text-decoration:none;font:600 14.5px var(--font-b);background:transparent;border:none;cursor:pointer;text-align:left}
+.paymob-reference .mobile-menu a:hover,.paymob-reference .mobile-menu button.mm-b:hover{background:rgba(183,154,255,.12)}
+.paymob-reference .mm-hr{border-top:1px dashed var(--line-d);margin:8px 0}
+/* hero */
+.paymob-reference .hero{padding-top:calc(var(--nav-h) + 52px);padding-bottom:70px;overflow:hidden;background:var(--plum);isolation:isolate}
+.paymob-reference .hero-bg{position:absolute;inset:0;z-index:0}
+.paymob-reference .hero-art{width:100%;height:100%}
+.paymob-reference .hero-scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,7,32,.96) 0%,rgba(15,7,32,.9) 42%,rgba(15,7,32,.6) 100%)}
+.paymob-reference .blob{position:absolute;pointer-events:none;will-change:transform;z-index:1}
+.paymob-reference .blob i{display:block;border-radius:50%;filter:blur(80px)}
+.paymob-reference #blobA{top:-160px;right:-60px}.paymob-reference #blobA i{width:460px;height:460px;background:radial-gradient(circle,rgba(84,22,198,.4),transparent 65%);animation:drift 26s ease-in-out infinite alternate}
+.paymob-reference #blobB{top:220px;left:-180px}.paymob-reference #blobB i{width:520px;height:520px;background:radial-gradient(circle,rgba(161,30,116,.16),transparent 65%);animation:drift 32s ease-in-out infinite alternate-reverse}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(40px,-30px) scale(1.1)}100%{transform:translate(-34px,22px) scale(.95)}}
+.paymob-reference .wave{animation:wavePulse 2.6s ease-in-out infinite}
+.paymob-reference .wave2{animation-delay:.25s}.paymob-reference .wave3{animation-delay:.5s}
+@keyframes wavePulse{0%,100%{opacity:.25}50%{opacity:.95}}
+.paymob-reference .bokeh{animation:bokehFloat 18s ease-in-out infinite alternate}
+@keyframes bokehFloat{from{transform:translateY(0)}to{transform:translateY(-26px)}}
+.paymob-reference .hero-in{display:grid;grid-template-columns:1.06fr .94fr;gap:52px;align-items:center;position:relative;z-index:2}
+.paymob-reference .hero h1{font:800 clamp(2.3rem,4.7vw,4rem)/1.08 var(--font-d);letter-spacing:-.025em;margin-bottom:22px;color:#fff}
+.paymob-reference .hero h1 .hl{color:var(--fiscal)}
+.paymob-reference .hero-sub{font-size:16.5px;color:var(--mut-d);max-width:580px;margin-bottom:30px;line-height:1.7}
+.paymob-reference .hero-sub b{color:#fff;font-weight:600}
+.paymob-reference .hero-ctas{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:18px}
+.paymob-reference .price-anchor{font:500 12.5px var(--font-m);color:var(--mut-d);margin-bottom:26px}
+.paymob-reference .price-anchor b{color:var(--fiscal);font-weight:600}
+.paymob-reference .trust-row{display:flex;gap:9px;flex-wrap:wrap}
+.paymob-reference .trust-chip{display:inline-flex;align-items:center;gap:8px;font:600 10.5px var(--font-m);letter-spacing:.06em;color:var(--mut-d);border:1px solid var(--line-d);border-radius:999px;padding:7px 13px;background:rgba(29,16,56,.55)}
+.paymob-reference .trust-chip i{width:6px;height:6px;border-radius:50%;flex:none}
+.paymob-reference .hero-pos{display:grid;justify-items:center;gap:16px;perspective:1200px}
+.paymob-reference .glass-stage{position:relative;width:min(430px,92vw);height:452px}
+.paymob-reference .g-orb{position:absolute;border-radius:50%;filter:blur(48px);opacity:.55}
+.paymob-reference .gor-a{width:270px;height:270px;left:-34px;top:-16px;background:radial-gradient(circle at 35% 35%,#7C3AED,rgba(84,22,198,.12) 72%);animation:drift 13s ease-in-out infinite}
+.paymob-reference .gor-b{width:230px;height:230px;right:-24px;top:118px;background:radial-gradient(circle at 35% 35%,rgba(255,216,77,.85),rgba(245,197,24,.08) 72%);opacity:.45;animation:drift 16s ease-in-out -5s infinite reverse}
+.paymob-reference .gor-c{width:200px;height:200px;left:44px;bottom:-30px;background:radial-gradient(circle at 35% 35%,rgba(53,201,141,.8),rgba(15,169,104,.08) 72%);opacity:.45;animation:drift 18s ease-in-out -9s infinite}
+.paymob-reference .pos-plaque{font:600 10px var(--font-m);letter-spacing:.12em;text-transform:uppercase;color:var(--mut-d);border:1px solid var(--line-d);background:rgba(29,16,56,.6);padding:8px 16px;border-radius:999px;text-align:center}
+.paymob-reference .pos-plaque b{color:var(--fiscal)}
+/* sections */
+.paymob-reference .sec{padding:100px 0}
+.paymob-reference .sec-head{max-width:780px;margin-bottom:44px}
+.paymob-reference .sec-head h2{font:800 clamp(1.85rem,3.5vw,2.85rem)/1.14 var(--font-d);letter-spacing:-.022em;margin-bottom:15px}
+.paymob-reference .sec-head h2 em{font-style:normal;color:var(--violet-deep)}
+.paymob-reference .th-dark .sec-head h2 em{color:var(--fiscal)}
+.paymob-reference .sec-head p{font-size:15.5px;color:var(--mut);line-height:1.7}
+.paymob-reference .th-paper.sec{background:var(--paper)}
+.paymob-reference .audience{background:radial-gradient(800px 420px at 100% 0,rgba(84,22,198,.2),transparent 60%),var(--plum)}
+.paymob-reference .aud-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:32px}
+.paymob-reference .aud-chip{display:flex;align-items:center;gap:11px;background:var(--plum-2);border:1px solid var(--line-d);border-radius:14px;padding:15px;font:500 13px var(--font-b);color:var(--tx-d);transition:.22s}
+.paymob-reference .aud-chip:hover{transform:translateY(-3px);border-color:rgba(183,154,255,.6)}
+.paymob-reference .aud-chip .ic{width:17px;height:17px;color:var(--violet-2)}
+.paymob-reference .aud-chip:nth-child(5n+2) .ic{color:var(--fiscal)}
+.paymob-reference .aud-chip:nth-child(5n+3) .ic{color:var(--emerald-2)}
+.paymob-reference .aud-chip:nth-child(5n+4) .ic{color:var(--mauve-2)}
+.paymob-reference .aud-chip:nth-child(5n+5) .ic{color:var(--magenta-2)}
+.paymob-reference .aud-lead{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:linear-gradient(120deg,rgba(84,22,198,.26),rgba(161,30,116,.08));border:1px solid rgba(183,154,255,.4);border-radius:20px;padding:28px 30px}
+.paymob-reference .aud-lead p{font:400 16px/1.7 var(--font-b);color:#E2DAF2;max-width:780px}
+.paymob-reference .aud-lead b{color:#fff}
+/* configurator */
+.paymob-reference .config-grid{display:grid;grid-template-columns:1fr 380px;gap:38px;align-items:start}
+.paymob-reference .cfg-list{display:grid;gap:12px}
+.paymob-reference .cfg-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:17px;align-items:center;background:var(--card);border:1.5px solid var(--line-p);border-radius:16px;padding:17px 19px;transition:.2s}
+.paymob-reference .cfg-row:hover{border-color:rgba(84,22,198,.4);box-shadow:0 12px 28px rgba(23,11,46,.09)}
+.paymob-reference .cfg-ic{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;flex:none}
+.paymob-reference .ic-lime{background:rgba(84,22,198,.1);color:var(--violet-deep)}
+.paymob-reference .ic-blue{background:rgba(161,30,116,.1);color:var(--berry-3)}
+.paymob-reference .ic-amber{background:rgba(245,158,11,.14);color:var(--amber-2)}
+.paymob-reference .ic-teal{background:rgba(15,169,104,.11);color:#0B7A4C}
+.paymob-reference .ic-ink{background:rgba(23,11,46,.06);color:var(--ink)}
+.paymob-reference .cfg-info{min-width:0}
+.paymob-reference .cfg-info b{font:700 15.5px var(--font-d);display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.paymob-reference .cfg-info span{display:block;font:400 12.5px var(--font-b);color:var(--mut-p);margin-top:3px}
+.paymob-reference .cfg-price{font:600 16px var(--font-m);white-space:nowrap;color:var(--ink)}
+.paymob-reference .cfg-price small{display:block;font:500 9.5px var(--font-m);color:var(--mauve);text-align:right;margin-top:2px}
+.paymob-reference .stepper{display:flex;align-items:center;gap:7px}
+.paymob-reference .st-btn{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line-p);background:#fff;color:var(--tx-p);display:grid;place-items:center;cursor:pointer;transition:.15s}
+.paymob-reference .st-btn:hover{border-color:var(--violet-deep);color:var(--violet-deep);background:rgba(84,22,198,.07)}
+.paymob-reference .st-val{font:700 17px var(--font-m);width:32px;text-align:center}
+.paymob-reference .toggle{width:50px;height:27px;border-radius:999px;background:#DCD4EA;border:1.5px solid var(--line-p);position:relative;cursor:pointer;transition:.22s;flex:none}
+.paymob-reference .toggle::before{content:'';position:absolute;inset:-9px -5px}
+.paymob-reference .toggle::after{content:'';position:absolute;top:2px;left:2px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(23,11,46,.3);transition:.22s}
+.paymob-reference .toggle.on{background:var(--violet-btn);border-color:var(--violet-deep-2)}
+.paymob-reference .toggle.on::after{transform:translateX(23px)}
+.paymob-reference .toggle.mixed{background:#B79AFF;border-color:var(--violet-deep-2)}
+.paymob-reference .toggle.mixed::after{transform:translateX(11px)}
+.paymob-reference .toggle-s{width:44px;height:24px}
+.paymob-reference .toggle-s::after{width:16px;height:16px}
+.paymob-reference .toggle-s.on::after{transform:translateX(20px)}
+.paymob-reference .toggle-s.mixed::after{transform:translateX(10px)}
+.paymob-reference .fn-switch{display:flex;gap:3px;padding:4px;background:rgba(84,22,198,.07);border:1px solid var(--line-p);border-radius:12px;white-space:nowrap}
+.paymob-reference .fn-opt{min-height:34px;padding:7px 11px;border:0;border-radius:8px;background:transparent;color:var(--mut-p);font:700 11.5px var(--font-b);cursor:pointer;transition:.18s}
+.paymob-reference .fn-opt:hover{color:var(--violet-deep);background:rgba(255,255,255,.65)}
+.paymob-reference .fn-opt.sel{color:#fff;background:var(--violet-btn);box-shadow:0 4px 12px rgba(84,22,198,.2)}
+.paymob-reference .cfg-service{margin-top:-3px}
+.paymob-reference .cfg-service>.cfg-row{position:relative;z-index:1;border-radius:16px 16px 0 0}
+.paymob-reference .cfg-service>.cfg-row:hover{box-shadow:none}
+.paymob-reference .cfg-service-list{display:grid;margin:0 12px;padding:5px 16px 9px 75px;background:rgba(84,22,198,.035);border:1.5px solid var(--line-p);border-top:0;border-radius:0 0 16px 16px}
+.paymob-reference .cfg-service-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:16px;align-items:center;padding:13px 0;border-bottom:1px dashed var(--line-p)}
+.paymob-reference .cfg-service-row:last-child{border-bottom:0}
+.paymob-reference .cfg-service-row b{display:block;font:600 13.5px var(--font-b);color:var(--tx-p)}
+.paymob-reference .cfg-service-row span:not(.cfg-service-price){display:block;margin-top:3px;font:400 11.5px var(--font-b);color:var(--mut-p)}
+.paymob-reference .cfg-service-price{font:600 13.5px var(--font-m);color:var(--ink);white-space:nowrap}
+.paymob-reference .lock-chip{display:inline-flex;align-items:center;gap:7px;font:600 11.5px var(--font-b);color:var(--mauve);border:1px dashed var(--line-p);padding:8px 12px;border-radius:999px;white-space:nowrap}
+.paymob-reference .cfg-sub{font:700 11px var(--font-m);letter-spacing:.16em;text-transform:uppercase;color:var(--violet-deep);margin:26px 0 12px}
+.paymob-reference .plan-radios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;align-items:stretch}
+.paymob-reference .plan-radio{position:relative;display:flex;flex-direction:column;min-width:0;min-height:286px;text-align:left;background:var(--card);border:1.5px solid var(--line-p);border-radius:18px;padding:20px 17px 17px;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;color:var(--tx-p);overflow:hidden}
+.paymob-reference .plan-radio::before{content:'';position:absolute;top:17px;right:16px;width:17px;height:17px;border-radius:50%;border:2px solid var(--line-p);transition:.18s;background:var(--card)}
+.paymob-reference .plan-radio:hover{border-color:rgba(84,22,198,.45);transform:translateY(-3px);box-shadow:0 14px 30px rgba(23,11,46,.09)}
+.paymob-reference .plan-radio.sel{border-color:var(--violet-deep);box-shadow:0 16px 36px rgba(84,22,198,.17);background:linear-gradient(155deg,rgba(84,22,198,.075),transparent 58%),var(--card)}
+.paymob-reference .plan-radio.sel::before{background:var(--violet-btn);border-color:var(--violet-deep-2);box-shadow:inset 0 0 0 3px #fff}
+.paymob-reference .plan-radio .pr-n{font:750 18px var(--font-d);display:block;margin-bottom:8px;padding-right:25px}
+.paymob-reference .plan-radio .pr-tag{display:inline-flex;width:max-content;padding:4px 8px;margin-bottom:14px;border-radius:999px;background:rgba(84,22,198,.08);color:var(--violet-deep);font:650 9.5px var(--font-b);letter-spacing:.04em;text-transform:uppercase}
+.paymob-reference .plan-radio .pr-p{font:750 25px var(--font-m);display:block;color:var(--ink);letter-spacing:-.035em}
+.paymob-reference .plan-radio .pr-p small{font:500 10.5px var(--font-m);color:var(--mauve);letter-spacing:0}
+.paymob-reference .plan-radio .pr-d{font:400 11.5px/1.5 var(--font-b);color:var(--mut-p);display:block;margin:8px 0 15px;min-height:35px}
+.paymob-reference .plan-radio .pr-feats{display:grid;gap:9px;margin:0;padding:14px 0 0;border-top:1px solid var(--line-p);list-style:none}
+.paymob-reference .plan-radio .pr-feats li{position:relative;padding-left:19px;font:500 11.5px/1.4 var(--font-b);color:var(--tx-p)}
+.paymob-reference .plan-radio .pr-feats li::before{content:'✓';position:absolute;left:0;top:0;color:var(--violet-deep);font-weight:800}
+/* summary */
+.paymob-reference .summary-slot{position:sticky;top:calc(var(--nav-h) + 16px)}
+.paymob-reference .sum-card{background:var(--card);color:var(--tx-p);border:1.5px solid var(--line-p);border-radius:20px;padding:22px;box-shadow:0 20px 48px rgba(23,11,46,.14)}
+.paymob-reference .sum-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1.5px solid var(--line-p)}
+.paymob-reference .sum-head b{font:800 19px var(--font-d);display:block;color:var(--ink)}
+.paymob-reference .sum-head span{font:400 12px var(--font-b);color:var(--mut-p);display:block;margin-top:3px}
+.paymob-reference .sum-row{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:13px 0;border-bottom:1px dashed var(--line-p)}
+.paymob-reference .sum-row:last-child{border-bottom:none}
+.paymob-reference .sum-info{min-width:0}
+.paymob-reference .sum-info b{font:600 14px var(--font-b);display:block;line-height:1.4}
+.paymob-reference .sum-info span{font:400 11.5px var(--font-m);color:var(--mauve);display:block;margin-top:4px}
+.paymob-reference .sum-val{font:700 15px var(--font-m);white-space:nowrap;color:var(--ink)}
+.paymob-reference .sum-total{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;padding:15px 17px;border-radius:15px;background:rgba(84,22,198,.07);border:1px solid rgba(84,22,198,.22)}
+.paymob-reference .sum-total span{font:600 13px var(--font-b);color:var(--violet-deep-2)}
+.paymob-reference .sum-total b{font:800 27px var(--font-d);letter-spacing:-.02em;color:var(--ink)}
+.paymob-reference .sum-month{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-top:12px;font:500 13px var(--font-b);color:var(--mut-p)}
+.paymob-reference .sum-month b{font:700 14.5px var(--font-m);color:var(--ink);white-space:nowrap}
+.paymob-reference .sum-note{font:400 11.5px/1.6 var(--font-b);color:var(--mut-p);margin-top:12px}
+.paymob-reference .sum-card .btn-lime{margin-top:16px}
+.paymob-reference .sum-links{display:flex;justify-content:space-between;margin-top:12px}
+.paymob-reference .r-link{background:none;border:none;font:600 11.5px var(--font-b);color:var(--mauve);cursor:pointer;text-decoration:underline dotted;padding:2px}
+.paymob-reference .r-link:hover{color:var(--violet-deep)}
+/* steps */
+.paymob-reference .process{background:radial-gradient(900px 480px at 80% 0,rgba(84,22,198,.24),transparent 60%),var(--plum)}
+.paymob-reference .proc-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.paymob-reference .proc-step{background:var(--plum-2);border:1px solid var(--line-d);border-radius:18px;padding:24px 18px;display:grid;gap:10px;justify-items:center;cursor:pointer;color:var(--mut-d);transition:.22s;text-align:center;position:relative;overflow:hidden}
+.paymob-reference .proc-step:hover{border-color:rgba(183,154,255,.55);transform:translateY(-3px)}
+.paymob-reference .proc-step .pn{font:800 32px/1 var(--font-d);color:var(--mauve-2);transition:.22s}
+.paymob-reference .proc-step .pl{font:600 14px var(--font-b);line-height:1.4}
+.paymob-reference .proc-step .pt{font:500 10px var(--font-m);letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.paymob-reference .proc-step.done .pn{color:var(--emerald-2)}
+.paymob-reference .proc-step.cur{border-color:rgba(255,216,77,.55);background:linear-gradient(180deg,rgba(255,216,77,.08),var(--plum-2));color:#fff}
+.paymob-reference .proc-step.cur::after{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--fiscal),var(--berry))}
+.paymob-reference .proc-step.cur .pn{color:var(--fiscal)}
+.paymob-reference .proc-detail{margin-top:20px;display:flex;gap:20px;background:var(--plum-2);border:1px solid var(--line-d);border-left:3px solid var(--violet-2);border-radius:18px;padding:28px;min-height:150px}
+.paymob-reference .proc-d-ic{width:54px;height:54px;border-radius:50%;background:rgba(183,154,255,.14);border:1px solid rgba(183,154,255,.4);color:var(--violet-2);display:grid;place-items:center;flex:none}
+.paymob-reference .proc-d-b{flex:1;min-width:0}
+.paymob-reference .proc-d-h{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:10px}
+.paymob-reference .proc-d-h h3{font:800 21px var(--font-d)}
+.paymob-reference .proc-detail p{font-size:15px;color:var(--mut-d);line-height:1.75}
+.paymob-reference .proc-need{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line-d);font:500 12px var(--font-m);color:var(--mut-d)}
+.paymob-reference .proc-need b{color:var(--fiscal)}
+.paymob-reference .quote{margin-top:28px;position:relative;background:linear-gradient(120deg,rgba(84,22,198,.22),rgba(161,30,116,.07));border:1px solid rgba(183,154,255,.4);border-radius:20px;padding:34px 38px 28px}
+.paymob-reference .quote::before{content:'«';position:absolute;top:6px;left:22px;font:800 76px/1 var(--font-d);color:var(--fiscal);opacity:.5}
+.paymob-reference .quote p{font:500 18.5px/1.65 var(--font-b);color:#EAE4F6;padding-left:48px}
+.paymob-reference .quote footer{margin-top:14px;padding-left:48px;font:600 12px var(--font-m);color:var(--mut-d)}
+.paymob-reference .quote footer b{color:var(--fiscal)}
+/* rates */
+.paymob-reference .rates-wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:32px;align-items:start}
+.paymob-reference .rates-card{background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:26px 28px;box-shadow:0 18px 44px rgba(23,11,46,.1)}
+.paymob-reference .rates-card h3{font:800 19px var(--font-d);color:var(--ink);margin-bottom:4px}
+.paymob-reference .rc-sub{font:400 12.5px var(--font-b);color:var(--mut-p);margin-bottom:8px}
+.paymob-reference .rate-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px dashed var(--line-p)}
+.paymob-reference .rate-row:last-of-type{border-bottom:none}
+.paymob-reference .rate-row .rn{font:500 14.5px var(--font-b);color:var(--tx-p)}
+.paymob-reference .rates-note{font:400 13px/1.65 var(--font-b);color:var(--mut-p);margin-top:14px;padding-top:14px;border-top:1.5px solid var(--line-p)}
+.paymob-reference .rates-note b{color:var(--tx-p)}
+.paymob-reference .facts{display:grid;gap:12px}
+.paymob-reference .fact{display:flex;gap:13px;align-items:flex-start;background:var(--card);border:1.5px solid var(--line-p);border-radius:15px;padding:16px 17px;font:400 14px/1.6 var(--font-b);transition:.18s}
+.paymob-reference .fact:hover{border-color:rgba(84,22,198,.35)}
+.paymob-reference .fact .ic{color:var(--violet-deep);margin-top:2px}
+.paymob-reference .rates-ctas{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}
+.paymob-reference .rates-link{font:400 13px var(--font-b);color:var(--mut-p);margin-top:14px}
+.paymob-reference .rates-link button{background:none;border:none;padding:0;font:inherit;color:var(--violet-deep);text-decoration:underline;cursor:pointer}
+.paymob-reference .pay-strip{margin-top:30px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid var(--line-p);padding-top:24px}
+.paymob-reference .ps-l{font:700 10.5px var(--font-m);letter-spacing:.14em;color:var(--mauve);text-transform:uppercase;margin-right:8px}
+.paymob-reference .pay-chip{font:600 12px var(--font-b);color:var(--tx-p);background:var(--card);border:1.5px solid var(--line-p);border-radius:999px;padding:7px 14px;transition:.18s}
+.paymob-reference .pay-chip:hover{border-color:var(--violet-deep);color:var(--violet-deep)}
+/* security */
+.paymob-reference .security{background:radial-gradient(900px 500px at 0 0,rgba(84,22,198,.2),transparent 55%),var(--plum)}
+.paymob-reference .sec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.paymob-reference .sec-card{position:relative;background:var(--plum-2);border:1px solid var(--line-d);border-radius:20px;padding:30px;transition:transform .25s,border-color .25s;overflow:hidden}
+.paymob-reference .sec-card:hover{transform:translateY(-5px);border-color:var(--acLine)}
+.paymob-reference .sec-card .fi{position:absolute;top:14px;right:20px;font:800 44px var(--font-d);color:var(--ac);opacity:.16}
+.paymob-reference .sec-card .feat-ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;background:var(--acSoft);color:var(--ac);border:1px solid var(--acLine)}
+.paymob-reference .sec-card h3{font:800 14.5px var(--font-d);letter-spacing:.1em;margin-bottom:11px;color:#fff}
+.paymob-reference .sec-card p{font-size:13.5px;color:var(--mut-d);line-height:1.75}
+/* cabinet */
+.paymob-reference .cab-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:54px;align-items:center}
+.paymob-reference .cab-chips{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0 26px}
+.paymob-reference .cab-ctas{display:flex;gap:12px;flex-wrap:wrap}
+.paymob-reference .cab-note{font:400 12.5px var(--font-b);color:var(--mut-p);margin-top:16px}
+.paymob-reference .mock{background:var(--plum);border-radius:20px;border:1px solid var(--line-d);box-shadow:0 40px 90px rgba(21,10,40,.35);overflow:hidden}
+.paymob-reference .mock-head{display:flex;align-items:center;gap:7px;padding:13px 17px;border-bottom:1px solid var(--line-d)}
+.paymob-reference .mock-head i{width:10px;height:10px;border-radius:50%}
+.paymob-reference .mock-head i:nth-child(1){background:var(--red)}.paymob-reference .mock-head i:nth-child(2){background:var(--fiscal)}.paymob-reference .mock-head i:nth-child(3){background:var(--emerald-2)}
+.paymob-reference .mock-url{margin-left:auto;font:500 10.5px var(--font-m);color:var(--mut-d);background:var(--plum-3);border-radius:999px;padding:5px 13px}
+.paymob-reference .mode-tabs{display:flex;gap:8px;padding:14px 16px 0}
+.paymob-reference .mode-tab{flex:1;padding:11px;border-radius:999px;border:1px solid var(--line-d);background:transparent;color:var(--mut-d);font:600 12.5px var(--font-b);cursor:pointer;transition:.18s}
+.paymob-reference .mode-tab.sel{color:#fff;border-color:rgba(255,216,77,.5);background:rgba(255,216,77,.1)}
+.paymob-reference .cab-panel{padding:16px;display:grid;gap:10px}
+.paymob-reference .mk-track{display:flex;gap:6px;flex-wrap:wrap}
+.paymob-reference .mk-st{font:600 10px var(--font-m);padding:5px 10px;border-radius:999px;border:1px solid var(--line-d);color:var(--mut-d)}
+.paymob-reference .mk-st.done{color:var(--emerald-2);border-color:rgba(53,201,141,.4)}
+.paymob-reference .mk-st.cur{background:var(--fiscal);color:var(--ink);border-color:var(--fiscal-2);font-weight:700}
+.paymob-reference .mk-row{display:flex;align-items:center;gap:11px;background:var(--plum-2);border:1px solid var(--line-d);border-radius:13px;padding:13px;font:400 13px var(--font-b);color:var(--tx-d)}
+.paymob-reference .mk-row .ic{width:17px;height:17px;color:var(--violet-2)}
+.paymob-reference .mk-row b{font-family:var(--font-m);font-size:12.5px}
+.paymob-reference .mk-row .grow{flex:1}
+.paymob-reference .mk-mini{margin-left:auto;font:700 10px var(--font-b);background:var(--violet-btn);color:#fff;border-radius:999px;padding:6px 13px}
+.paymob-reference .mk-chips{display:flex;gap:6px;flex-wrap:wrap}
+.paymob-reference .mk-spark{background:var(--plum-2);border:1px solid var(--line-d);border-radius:13px;padding:13px}
+.paymob-reference .mk-spark .lbl{display:flex;justify-content:space-between;font:600 10px var(--font-m);color:var(--mut-d);margin-bottom:6px}
+.paymob-reference .mk-spark .lbl b{color:var(--fiscal)}
+/* news */
+.paymob-reference .news-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.paymob-reference .news-card{display:flex;flex-direction:column;gap:13px;background:var(--card);border:1.5px solid var(--line-p);border-radius:18px;padding:24px;transition:.22s}
+.paymob-reference .news-card:hover{transform:translateY(-4px);border-color:rgba(84,22,198,.4);box-shadow:0 18px 40px rgba(23,11,46,.12)}
+.paymob-reference .news-top{display:flex;gap:15px;align-items:flex-start}
+.paymob-reference .news-date{flex:none;width:54px;text-align:center;background:var(--paper);border:1px solid var(--line-p);border-radius:14px;padding:8px 4px}
+.paymob-reference .news-date b{display:block;font:800 22px/1 var(--font-d);color:var(--violet-deep)}
+.paymob-reference .news-date span{font:600 9px var(--font-m);color:var(--mauve);text-transform:uppercase;letter-spacing:.14em}
+.paymob-reference .news-card h3{font:700 15px/1.4 var(--font-d)}
+.paymob-reference .news-x{font:400 13px/1.65 var(--font-b);color:var(--mut-p);flex:1}
+.paymob-reference .news-card .btn{align-self:flex-start}
+/* partners */
+.paymob-reference .pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.paymob-reference .pt-card{background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:30px;transition:.2s}
+.paymob-reference .pt-card:hover{border-color:rgba(84,22,198,.35)}
+.paymob-reference .pt-card h3{font:800 15px var(--font-d);margin-bottom:13px;color:var(--ink)}
+.paymob-reference .pt-card p{font:400 14px/1.75 var(--font-b);color:var(--mut-p);margin-bottom:13px}
+.paymob-reference .pt-list{list-style:none;display:grid;gap:9px;margin-bottom:15px}
+.paymob-reference .pt-list li{display:flex;gap:10px;font:500 13.5px var(--font-b)}
+.paymob-reference .pt-list .ic{width:15px;height:15px;color:var(--emerald);margin-top:3px}
+.paymob-reference .pt-adv{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.paymob-reference .int-row{background:var(--card);border:1.5px dashed var(--line-p);border-radius:16px;padding:17px 20px;font:400 13px/1.75 var(--font-b);color:var(--mut-p)}
+.paymob-reference .int-row b{color:var(--ink)}
+/* support */
+.paymob-reference .sup-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:38px;align-items:start;margin-bottom:52px}
+.paymob-reference .sup-block{background:var(--card);border:1.5px solid var(--line-p);border-left:3px solid var(--violet-deep);border-radius:16px;padding:22px;margin-bottom:15px}
+.paymob-reference .sup-block h3{font:800 16.5px var(--font-d);margin-bottom:8px}
+.paymob-reference .sup-block p{font:400 13.5px/1.7 var(--font-b);color:var(--mut-p)}
+.paymob-reference .sup-contacts{display:grid;gap:9px;margin-top:13px}
+.paymob-reference .sup-contacts a{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--font-m);color:var(--ink);text-decoration:none}
+.paymob-reference .sup-contacts a:hover{color:var(--violet-deep)}
+.paymob-reference .sup-contacts .ic{width:17px;height:17px;color:var(--violet-deep)}
+.paymob-reference .q-card{background:var(--plum);border:1px solid rgba(183,154,255,.45);border-radius:20px;padding:30px;color:var(--tx-d);box-shadow:0 30px 70px rgba(21,10,40,.35)}
+.paymob-reference .q-card h3{font:800 21px var(--font-d);margin-bottom:6px;color:#fff;padding:0}
+.paymob-reference .q-sub{font:400 13px var(--font-b);color:var(--mut-d);margin-bottom:20px}
+.paymob-reference .q-card .f-label{color:var(--violet-2)}
+.paymob-reference .q-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.paymob-reference .faq-wrap{max-width:880px;margin-inline:auto}
+.paymob-reference .faq-item{border-bottom:1.5px solid var(--line-p)}
+.paymob-reference .faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:21px 4px;background:none;border:none;cursor:pointer;font:700 16.5px var(--font-d);color:var(--tx-p);text-align:left;transition:color .2s}
+.paymob-reference .faq-q:hover{color:var(--violet-deep)}
+.paymob-reference .faq-q .fp{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-p);display:grid;place-items:center;flex:none;transition:.28s;color:var(--mauve)}
+.paymob-reference .faq-item.open .fp{transform:rotate(45deg);background:var(--violet-btn);border-color:var(--violet-deep-2);color:#fff}
+.paymob-reference .faq-a{max-height:0;overflow:hidden;transition:max-height .34s ease}
+.paymob-reference .faq-a-in{padding:0 4px 21px;color:var(--mut-p);font-size:14.5px;line-height:1.75}
+.paymob-reference .faq-a-in b{color:var(--tx-p)}
+/* cta + footer */
+.paymob-reference .cta-band{background:linear-gradient(120deg,#FFE58A 0%,#FFD84D 45%,#F5C518 100%);color:var(--ink);position:relative;overflow:hidden}
+.paymob-reference .cta-band::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(21,10,40,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(21,10,40,.05) 1px,transparent 1px);background-size:40px 40px}
+.paymob-reference .cta-in{position:relative;display:flex;align-items:center;justify-content:space-between;gap:28px;flex-wrap:wrap;padding:70px 0}
+.paymob-reference .cta-in h2{font:800 clamp(1.75rem,3.4vw,2.75rem)/1.14 var(--font-d);letter-spacing:-.022em;max-width:660px}
+.paymob-reference .cta-in h2 em{font-style:normal;color:var(--violet-deep-2)}
+.paymob-reference .cta-in p{font:500 14.5px var(--font-b);color:rgba(21,10,40,.72);margin-top:12px;max-width:560px}
+.paymob-reference .cta-actions{display:flex;gap:13px;flex-wrap:wrap}
+.paymob-reference .btn-ghost-ink{border:1.5px solid rgba(21,10,40,.45);color:var(--ink);background:transparent;border-radius:999px}
+.paymob-reference .btn-ghost-ink:hover{background:rgba(21,10,40,.08)}
+.paymob-reference .footer{background:var(--plum)}
+.paymob-reference .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:32px;padding:68px 0 42px}
+.paymob-reference .foot-brand p{font:400 13px/1.7 var(--font-b);color:var(--mut-d);margin:15px 0 17px;max-width:300px}
+.paymob-reference .foot-badges{display:flex;gap:8px;flex-wrap:wrap}
+.paymob-reference .foot-col h4{font:700 10.5px var(--font-m);letter-spacing:.18em;text-transform:uppercase;color:var(--fiscal);margin-bottom:15px}
+.paymob-reference .foot-col a,.paymob-reference .foot-col button{display:block;padding:6px 0;color:var(--mut-d);text-decoration:none;font:400 13.5px var(--font-b);background:none;border:none;cursor:pointer;text-align:left;transition:.18s}
+.paymob-reference .foot-col a:hover,.paymob-reference .foot-col button:hover{color:#fff}
+.paymob-reference .foot-req{border-top:1px solid var(--line-d);padding:19px 0;font:400 10.5px/1.8 var(--font-m);color:var(--mauve-2)}
+.paymob-reference .foot-bottom{border-top:1px solid var(--line-d);padding:21px 0 27px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font:400 12px var(--font-b);color:var(--mut-d)}
+.paymob-reference .fb-link{background:none;border:none;color:var(--mut-d);font:inherit;cursor:pointer;text-decoration:underline dotted;padding:0}
+.paymob-reference .fb-link:hover{color:var(--fiscal)}
+.paymob-reference .to-top{display:inline-flex;align-items:center;gap:7px;background:none;border:1.5px solid var(--line-d);border-radius:999px;color:var(--mut-d);font:600 12px var(--font-b);padding:8px 16px;cursor:pointer;transition:.2s}
+.paymob-reference .to-top:hover{color:var(--fiscal);border-color:rgba(255,216,77,.5)}
+.paymob-reference .mobile-bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:480;display:none;align-items:center;gap:12px;background:var(--plum-2);border:1px solid rgba(183,154,255,.5);border-radius:999px;padding:10px 12px;box-shadow:0 20px 54px rgba(10,4,22,.55)}
+.paymob-reference .mb-t{flex:1;min-width:0;padding-left:12px}
+.paymob-reference .mobile-bar b{font:700 16px var(--font-m);color:#fff;display:block}
+.paymob-reference .mobile-bar span{font:500 10px var(--font-m);color:var(--mut-d);display:block}
+.paymob-reference.lock .mobile-bar{display:none!important}
+/* overlays */
+.paymob-reference .ov{position:fixed;inset:0;z-index:700;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .28s,visibility .28s}
+.paymob-reference .ov.open{opacity:1;visibility:visible}
+.paymob-reference .ov-scrim{position:absolute;inset:0;background:rgba(10,4,22,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.paymob-reference .ov-card{position:relative;background:var(--card);color:var(--tx-p);border-radius:22px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;padding:32px;box-shadow:0 50px 120px rgba(10,4,22,.6);border-top:4px solid var(--violet-deep);transform:translateY(14px);transition:transform .28s}
+.paymob-reference .ov.open .ov-card{transform:none}
+.paymob-reference .ov-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line-p);background:#fff;color:var(--tx-p);display:grid;place-items:center;cursor:pointer;z-index:2;transition:.18s}
+.paymob-reference .ov-x:hover{border-color:var(--red);color:var(--red)}
+.paymob-reference .ov-card h3{font:800 23px var(--font-d);margin-bottom:8px;padding-right:44px}
+.paymob-reference .ov-sub{font:400 13.5px var(--font-b);color:var(--mut-p);margin-bottom:22px}
+.paymob-reference .ov-drawer{justify-content:flex-end;padding:0}
+.paymob-reference .drawer{position:relative;width:430px;max-width:94vw;height:100%;background:var(--plum-2);border-left:1px solid var(--line-d);display:flex;flex-direction:column;transform:translateX(100%);transition:transform .34s cubic-bezier(.2,.7,.2,1)}
+.paymob-reference .ov.open .drawer{transform:none}
+.paymob-reference .drawer-head{display:flex;align-items:center;justify-content:space-between;padding:19px 22px;border-bottom:1px solid var(--line-d);color:var(--tx-d)}
+.paymob-reference .drawer-head h3{font:800 19px var(--font-d);margin:0;padding:0;color:#fff}
+.paymob-reference .drawer-head .ov-x{position:static;background:transparent;border-color:var(--line-d);color:#fff}
+.paymob-reference .drawer-body{flex:1;overflow-y:auto;padding:22px}
+.paymob-reference .co-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.paymob-reference .f-row{margin-bottom:2px}
+.paymob-reference .f-label{display:block;font:600 12.5px var(--font-b);color:var(--tx-p);margin-bottom:7px}
+.paymob-reference .f-label i{color:var(--mut-p);font-style:normal;font-weight:400}
+.paymob-reference .consent{display:flex;gap:11px;align-items:flex-start;margin:14px 0 2px;font:400 12.5px/1.55 var(--font-b);color:var(--mut-p)}
+.paymob-reference .consent input{width:18px;height:18px;margin-top:1px;accent-color:var(--violet-deep);flex:none;cursor:pointer}
+.paymob-reference .consent button{background:none;border:none;padding:0;font:inherit;color:var(--violet-deep);text-decoration:underline;cursor:pointer}
+.paymob-reference .co-note{font:400 11.5px var(--font-b);color:var(--mut-p);text-align:center;margin-top:12px}
+.paymob-reference .done-head{text-align:center;margin-bottom:18px}
+.paymob-reference .done-ic{width:58px;height:58px;border-radius:50%;background:rgba(15,169,104,.12);border:2px solid var(--emerald);color:var(--emerald);display:grid;place-items:center;margin:0 auto 16px}
+.paymob-reference .done-head h3{padding:0;font-size:25px}
+.paymob-reference .done-head h3 span{color:var(--violet-deep)}
+.paymob-reference #doneSummary{margin:0 auto 18px}
+.paymob-reference .next-steps{list-style:none;display:grid;gap:10px;margin-bottom:20px}
+.paymob-reference .next-steps li{display:flex;gap:12px;align-items:flex-start;font:400 13.5px/1.55 var(--font-b);color:var(--mut-p)}
+.paymob-reference .next-steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(84,22,198,.1);color:var(--violet-deep);font:700 12px var(--font-m);flex:none}
+.paymob-reference .done-ctas{display:grid;gap:10px}
+.paymob-reference .auth-card{max-width:460px}
+.paymob-reference .auth-head-ic{width:50px;height:50px;border-radius:50%;background:var(--violet-btn);color:#fff;display:grid;place-items:center;margin-bottom:16px}
+.paymob-reference .otp-box{display:flex;gap:9px;justify-content:space-between;margin:18px 0 14px}
+.paymob-reference .otp-in{width:48px;height:58px;text-align:center;font:700 23px var(--font-m);border:1.5px solid var(--line-p);border-radius:14px;background:#fff;color:var(--tx-p);transition:.15s}
+.paymob-reference .otp-in:focus{outline:none;border-color:var(--violet-deep);box-shadow:0 0 0 3px rgba(84,22,198,.18)}
+.paymob-reference .otp-in:disabled{opacity:.5}
+.paymob-reference .otp-meta{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.paymob-reference .otp-ring{width:38px;height:38px;flex:none}
+.paymob-reference .otp-ring circle{fill:none;stroke-width:3.4}
+.paymob-reference .otp-ring .ring-bg{stroke:#E7E1F2}
+.paymob-reference .otp-ring .ring-fg{stroke:var(--violet-deep);stroke-linecap:round;stroke-dasharray:97.4;transform:rotate(-90deg);transform-origin:center}
+.paymob-reference .otp-ttl{font:600 12px var(--font-m);color:var(--mauve)}
+.paymob-reference .otp-dots{margin-left:auto;display:flex;gap:5px}
+.paymob-reference .otp-dots i{width:8px;height:8px;border-radius:50%;background:var(--violet-deep)}
+.paymob-reference .otp-dots i.used{background:#DCD4EA}
+.paymob-reference .otp-msg{font:600 12.5px var(--font-b);min-height:18px;margin-bottom:8px;color:var(--mauve)}
+.paymob-reference .otp-msg.err{color:var(--red)}
+.paymob-reference .warn-box{display:flex;gap:11px;align-items:flex-start;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);border-radius:14px;padding:13px;font:400 12.5px/1.6 var(--font-b);color:#8A5A0B;margin-bottom:18px}
+.paymob-reference .warn-box .ic{color:var(--amber-2);margin-top:1px}
+.paymob-reference .auth-phone-chip{display:inline-flex;align-items:center;gap:11px;font:700 14px var(--font-m);background:var(--paper);border:1px solid var(--line-p);border-radius:999px;padding:8px 16px}
+.paymob-reference .auth-phone-chip button{background:none;border:none;font:600 11.5px var(--font-b);color:var(--violet-deep);cursor:pointer;text-decoration:underline}
+.paymob-reference .auth-demo{font:400 11.5px/1.6 var(--font-b);color:var(--mut-p);text-align:center;margin-top:14px}
+.paymob-reference .auth-alt{margin-top:10px}
+/* LK */
+.paymob-reference .lk-ov{position:fixed;inset:0;z-index:600;background:var(--paper);color:var(--tx-p);overflow-y:auto;visibility:hidden;opacity:0;transition:opacity .28s,visibility .28s}
+.paymob-reference .lk-ov.open{visibility:visible;opacity:1}
+.paymob-reference .lk-head{position:sticky;top:0;z-index:5;background:var(--plum);color:var(--tx-d);border-bottom:1px solid var(--line-d)}
+.paymob-reference .lk-head-in{display:flex;align-items:center;gap:13px;padding:15px 0;flex-wrap:wrap}
+.paymob-reference .lk-crumb{font:500 11px var(--font-m);color:var(--mut-d);background:var(--plum-3);border-radius:999px;padding:6px 12px}
+.paymob-reference .lk-mode{font:700 10px var(--font-m);padding:6px 12px;border-radius:999px;letter-spacing:.1em;text-transform:uppercase}
+.paymob-reference .lk-mode.pre{background:rgba(245,158,11,.16);color:#FFC65C;border:1px solid rgba(245,158,11,.45)}
+.paymob-reference .lk-mode.on{background:rgba(53,201,141,.16);color:var(--emerald-2);border:1px solid rgba(53,201,141,.5)}
+.paymob-reference .lk-actions{margin-left:auto;display:flex;gap:9px}
+.paymob-reference .lk-actions .btn-ghost{border-color:var(--line-d);color:#fff}
+.paymob-reference .lk-wrap{padding:30px 24px 100px;display:grid;gap:20px;width:min(1200px,100%);margin-inline:auto}
+.paymob-reference .lk-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
+.paymob-reference .lk-col{display:grid;gap:20px}
+.paymob-reference .lk-card{background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:24px;box-shadow:0 10px 30px rgba(23,11,46,.07)}
+.paymob-reference .lk-card-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.paymob-reference .lk-card-h h3{font:800 18px var(--font-d);padding:0}
+.paymob-reference .lk-kicker{display:block;font:700 9.5px var(--font-m);letter-spacing:.18em;color:var(--violet-deep);text-transform:uppercase;margin-bottom:5px}
+.paymob-reference .lk-track{display:flex;flex-wrap:wrap;gap:8px}
+.paymob-reference .lk-st{display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line-p);font:600 11.5px var(--font-b);color:var(--mauve);background:#fff}
+.paymob-reference .lk-st.done{color:#0B7A4C;border-color:rgba(15,169,104,.4);background:rgba(15,169,104,.07)}
+.paymob-reference .lk-st.cur{color:#fff;background:var(--violet-btn);border-color:var(--violet-deep-2)}
+.paymob-reference .lk-st-dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 10px var(--font-m);background:rgba(23,11,46,.07);flex:none}
+.paymob-reference .lk-st.done .lk-st-dot{background:rgba(15,169,104,.16)}
+.paymob-reference .lk-st.cur .lk-st-dot{background:rgba(255,255,255,.22)}
+.paymob-reference .lk-hist-t{background:none;border:none;font:600 11.5px var(--font-m);color:var(--mauve);cursor:pointer;padding:12px 0 0}
+.paymob-reference .lk-hist-t:hover{color:var(--violet-deep)}
+.paymob-reference .lk-hist{display:grid;gap:6px;margin-top:10px;max-height:180px;overflow-y:auto}
+.paymob-reference .lk-hist-row{display:flex;gap:10px;align-items:baseline;font:500 11.5px var(--font-m);color:var(--mauve)}
+.paymob-reference .lk-hist-row b{color:var(--tx-p)}
+.paymob-reference .lk-hist-row i{margin-left:auto;font-style:normal;opacity:.55;font-size:9.5px}
+.paymob-reference .lk-x{font:400 14px/1.7 var(--font-b);color:var(--mut-p);margin-bottom:16px}
+.paymob-reference .lk-spin{display:inline-flex;gap:9px;align-items:center;font:600 12.5px var(--font-b);color:var(--amber-2)}
+.paymob-reference .lk-spin i{width:15px;height:15px;border:2.5px solid rgba(245,158,11,.3);border-top-color:var(--amber);border-radius:50%;animation:rot .8s linear infinite}
+.paymob-reference .lk-prov{display:grid;gap:10px}
+.paymob-reference .lk-prov-it{display:flex;gap:11px;align-items:center;font:500 13.5px var(--font-b);color:var(--mauve)}
+.paymob-reference .lk-prov-it.done{color:#0B7A4C}
+.paymob-reference .lk-prov-it.run{color:var(--tx-p)}
+.paymob-reference .lk-prov-dot{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line-p);display:grid;place-items:center;flex:none}
+.paymob-reference .lk-prov-it.done .lk-prov-dot{background:rgba(15,169,104,.14);border-color:rgba(15,169,104,.45)}
+.paymob-reference .lk-prov-it.run .lk-prov-dot{border-color:var(--amber);animation:pulseDot 1.2s infinite}
+.paymob-reference .lk-act-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.paymob-reference .lk-act-form{display:grid;gap:11px}
+.paymob-reference .lk-act-form .in{max-width:220px}
+.paymob-reference .lk-act-hint{font:500 12px var(--font-m);color:var(--mauve)}
+.paymob-reference .lk-act-hint b{color:var(--ink);background:rgba(255,216,77,.4);padding:2px 8px;border-radius:6px}
+.paymob-reference .lk-act-note{font:400 11.5px var(--font-b);color:var(--mut-p);margin-top:12px}
+.paymob-reference .lk-inv-sum{font:800 30px var(--font-d);color:var(--ink)}
+.paymob-reference .lk-inv-sum small{font:500 14px var(--font-m);color:var(--mauve)}
+.paymob-reference .lk-inv-sub{font:400 12.5px var(--font-b);color:var(--mut-p);margin:5px 0 16px}
+.paymob-reference .lk-paid{display:flex;gap:9px;align-items:center;color:#0B7A4C;font:600 13px var(--font-b);margin-bottom:14px}
+.paymob-reference .lk-methods{display:flex;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.paymob-reference .lk-meth{flex:1;display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:11px 16px;border-radius:999px;border:1.5px solid var(--line-p);background:#fff;font:600 12.5px var(--font-b);cursor:pointer;color:var(--mauve);transition:.18s}
+.paymob-reference .lk-meth.sel{border-color:var(--violet-deep);color:var(--violet-deep-2);background:rgba(84,22,198,.05)}
+.paymob-reference .lk-meth:disabled{opacity:.75;cursor:default}
+.paymob-reference .lk-docs{display:grid;gap:10px}
+.paymob-reference .lk-doc{display:flex;gap:13px;align-items:center;padding:12px;border:1.5px dashed var(--line-p);border-radius:14px}
+.paymob-reference .lk-doc-ic{width:38px;height:38px;border-radius:50%;background:rgba(84,22,198,.09);color:var(--violet-deep);display:grid;place-items:center;flex:none}
+.paymob-reference .lk-doc-info{flex:1;min-width:0}
+.paymob-reference .lk-doc-info b{font:600 13.5px var(--font-b);display:block}
+.paymob-reference .lk-doc-info span{font:400 11.5px var(--font-b);color:var(--mut-p);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.paymob-reference .lk-msgs{display:grid;gap:8px;max-height:230px;overflow-y:auto;padding:4px;margin-bottom:12px}
+.paymob-reference .lk-msg{max-width:88%;padding:11px 13px;border-radius:14px;font:400 13px/1.55 var(--font-b)}
+.paymob-reference .lk-msg-m{background:var(--paper-2);color:var(--tx-p);justify-self:start;border-bottom-left-radius:4px}
+.paymob-reference .lk-msg-u{background:var(--violet-btn);color:#fff;justify-self:end;border-bottom-right-radius:4px}
+.paymob-reference .lk-typing i{width:6px;height:6px;border-radius:50%;background:var(--mauve);display:inline-block;margin-right:4px;animation:blink 1s infinite}
+.paymob-reference .lk-typing i:nth-child(2){animation-delay:.18s}.paymob-reference .lk-typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+.paymob-reference .lk-chat-form{display:flex;gap:9px}
+.paymob-reference .lk-support{height:calc(100vh - 170px);height:calc(100dvh - 170px);min-height:460px}
+.paymob-reference .lk-support>.lk-card{min-height:0;display:flex;flex-direction:column}
+.paymob-reference .lk-support .lk-card-h{flex-shrink:0}
+.paymob-reference .lk-support .lk-msgs{flex:1;min-height:0;max-height:none;align-content:start;overscroll-behavior:contain}
+.paymob-reference .lk-support .lk-chat-form{flex-shrink:0;margin-top:auto}
+.paymob-reference .lk-chat-compose{display:block}
+.paymob-reference .lk-chat-input-row{display:flex;gap:9px;align-items:center}
+.paymob-reference .lk-chat-input-row .in{flex:1;min-width:0}
+.paymob-reference .lk-attach{flex:0 0 46px;border-color:var(--line-p);color:var(--violet-deep)}
+.paymob-reference .lk-pending{display:flex;gap:8px;overflow-x:auto;padding:0 0 10px}
+.paymob-reference .lk-file-chip{display:flex;align-items:center;gap:8px;flex:0 0 auto;max-width:260px;padding:7px 8px;border:1px solid var(--line-p);border-radius:11px;background:var(--paper-2);color:var(--violet-deep)}
+.paymob-reference .lk-file-chip>img{width:32px;height:32px;object-fit:cover;border-radius:7px}
+.paymob-reference .lk-file-chip>span{min-width:0;display:grid}
+.paymob-reference .lk-file-chip b{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11px var(--font-b);color:var(--tx-p)}
+.paymob-reference .lk-file-chip small{font:500 9.5px var(--font-m);color:var(--mut-p)}
+.paymob-reference .lk-file-chip button{display:grid;place-items:center;padding:3px;border:0;background:transparent;color:var(--mut-p);cursor:pointer}
+.paymob-reference .lk-msg-files{display:grid;gap:7px;margin-top:7px}
+.paymob-reference .lk-msg-files:first-child{margin-top:0}
+.paymob-reference .lk-file-row{display:flex;align-items:center;gap:9px;min-width:190px;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.16);color:inherit;text-align:left}
+.paymob-reference .lk-msg-m .lk-file-row{background:var(--card);color:var(--violet-deep)}
+.paymob-reference .lk-file-row>span{display:grid;min-width:0}
+.paymob-reference .lk-file-row b{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:650 11.5px var(--font-b);color:inherit}
+.paymob-reference .lk-file-row small{font:500 9.5px var(--font-m);opacity:.72}
+.paymob-reference .lk-file-img{display:block;width:min(240px,100%);border-radius:11px;overflow:hidden}
+.paymob-reference .lk-file-img img{display:block;width:100%;max-height:220px;object-fit:cover}
+.paymob-reference .lk-notif{position:relative;display:flex}
+.paymob-reference .lk-bell{position:relative;width:38px;height:38px;border-radius:12px;border:1px solid var(--line-d);background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer;transition:.18s}
+.paymob-reference .lk-bell:hover,.paymob-reference .lk-bell[aria-expanded="true"]{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.28)}
+.paymob-reference.light .lk-bell{border-color:rgba(23,11,46,.14);color:var(--ink)}
+.paymob-reference.light .lk-bell:hover,.paymob-reference.light .lk-bell[aria-expanded="true"]{background:var(--paper-2)}
+.paymob-reference .lk-notif-n{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--berry);color:#fff;border:2px solid var(--plum);font:800 10px/15px var(--font-m);text-align:center}
+.paymob-reference .lk-notif-drop{position:absolute;right:0;top:calc(100% + 11px);z-index:30;width:min(390px,calc(100vw - 28px));border:1.5px solid var(--line-p);border-radius:18px;background:var(--card);color:var(--tx-p);box-shadow:0 24px 70px rgba(23,11,46,.22);overflow:hidden;display:none}
+.paymob-reference .lk-notif-drop.open{display:block}
+.paymob-reference .lk-notif-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line-p)}
+.paymob-reference .lk-notif-h>b{font:800 15px var(--font-d)}
+.paymob-reference .lk-notif-h button{border:0;background:transparent;color:var(--violet-deep);font:700 11.5px var(--font-b);cursor:pointer}
+.paymob-reference .lk-notif-list{max-height:410px;overflow-y:auto}
+.paymob-reference .lk-notif-it{position:relative;display:flex;align-items:flex-start;gap:11px;width:100%;padding:14px 16px;border:0;border-bottom:1px solid var(--line-p);background:var(--card);color:var(--tx-p);text-align:left;cursor:pointer}
+.paymob-reference .lk-notif-it:hover{background:var(--paper-2)}
+.paymob-reference .lk-notif-it.unread{background:rgba(84,22,198,.055)}
+.paymob-reference .lk-notif-ic{flex:0 0 34px;height:34px;border-radius:11px;background:rgba(84,22,198,.1);color:var(--violet-deep);display:grid;place-items:center}
+.paymob-reference .lk-notif-b{min-width:0;display:grid;gap:4px}
+.paymob-reference .lk-notif-b b{font:750 12px var(--font-b)}
+.paymob-reference .lk-notif-b>span{font:400 12px/1.45 var(--font-b);color:var(--mut-p);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paymob-reference .lk-notif-b time{font:500 10.5px var(--font-m);color:var(--mut-p)}
+.paymob-reference .lk-notif-dot{position:absolute;right:13px;top:17px;width:7px;height:7px;border-radius:50%;background:var(--violet-btn)}
+.paymob-reference .lk-notif-empty{padding:30px 18px;text-align:center;font:500 13px/1.6 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-ap-head{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.paymob-reference .lk-ap-head h3{font:800 22px var(--font-d);padding:0}
+.paymob-reference .lk-ap-head p{margin:7px 0 0;font:400 13px/1.55 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-ap-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.paymob-reference .lk-ap-unread{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--berry);color:#fff;font:800 10px/20px var(--font-m);font-style:normal;text-align:center}
+.paymob-reference .lk-ap-empty{padding:30px 18px;border:1.5px dashed var(--line-p);border-radius:16px;text-align:center;font:500 13px var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-back{display:inline-flex;padding:0;margin:0 0 13px;border:0;background:transparent;color:var(--violet-deep);font:700 12px var(--font-b);cursor:pointer}
+.paymob-reference .lk-appeal-form{display:grid;gap:16px}
+.paymob-reference .lk-appeal-form label{display:grid;gap:7px;font:700 12px var(--font-b);color:var(--tx-p)}
+.paymob-reference .lk-appeal-form select,.paymob-reference .lk-appeal-form textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line-p);border-radius:12px;background:var(--card);color:var(--tx-p);font:500 14px/1.55 var(--font-b)}
+.paymob-reference .lk-appeal-form textarea{resize:vertical;min-height:140px}
+.paymob-reference .lk-appeal-form select:focus,.paymob-reference .lk-appeal-form textarea:focus{outline:none;border-color:var(--violet-deep)}
+.paymob-reference .lk-doc-form{flex-wrap:wrap}
+.paymob-reference .lk-online-details{flex:1 0 100%;margin-top:4px}
+.paymob-reference .lk-online-details>summary{width:max-content;list-style:none;cursor:pointer}
+.paymob-reference .lk-online-details>summary::-webkit-details-marker{display:none}
+.paymob-reference .lk-online-form{margin-top:14px;padding:16px;border:1.5px solid var(--line-p);border-radius:14px;background:var(--paper)}
+.paymob-reference .lk-online-consent{display:flex!important;align-items:flex-start;gap:9px!important;font-weight:500!important;line-height:1.5}
+.paymob-reference .lk-online-consent input{width:18px;height:18px;margin:1px 0 0;flex:none;accent-color:var(--violet-deep)}
+.paymob-reference .lk-shipment-meta{flex:1 0 100%;margin-top:4px}
+.paymob-reference .lk-ap-create-foot{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.paymob-reference .lk-ap-create-foot>span{font:400 12px/1.5 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-ap-chat-h{align-items:flex-start}
+.paymob-reference .lk-ap-chat-title .lk-kicker{margin-bottom:4px}
+.paymob-reference .lk-msg>span{display:block}
+.paymob-reference .lk-msg>time{display:block;margin-top:4px;font:500 9.5px var(--font-m);opacity:.6;text-align:right}
+.paymob-reference .lk-ap-closed{margin-bottom:12px;padding:13px 15px;border-radius:12px;background:var(--paper-2);font:500 13px/1.55 var(--font-b);color:var(--mut-p)}
+@media(max-width:760px){.paymob-reference .lk-ap-head,.paymob-reference .lk-ap-create-foot{align-items:stretch;flex-direction:column}.paymob-reference .lk-ap-head .btn,.paymob-reference .lk-ap-create-foot .btn{justify-content:center}.paymob-reference .lk-notif-drop{position:fixed;top:126px;left:14px;right:14px;width:auto}.paymob-reference .lk-support{min-height:480px}}
+/* CRM-style support desk */
+.paymob-reference .chip-red{background:#FDE7E7;color:#C0392B}
+.paymob-reference .lk-ap-head-r{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.paymob-reference .lk-ap-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.paymob-reference .lk-ap-bar .lk-ap-tabs{margin:0}
+.paymob-reference .lk-ap-filters{display:flex;flex-wrap:wrap;gap:8px}
+.paymob-reference .lk-ap-tabs .lk-meth,.paymob-reference .lk-ap-filters .lk-meth{flex:0 0 auto;min-height:42px;white-space:nowrap}
+.paymob-reference .lk-ap-search{width:250px}
+.paymob-reference .lk-hs-kb{display:flex;align-items:flex-start;gap:13px;margin:0 0 18px;padding:16px 18px;border:1px solid rgba(84,22,198,.18);border-radius:16px;background:rgba(84,22,198,.045)}
+.paymob-reference .lk-hs-kb-ic{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;background:rgba(84,22,198,.1);color:var(--violet-deep)}
+.paymob-reference .lk-hs-kb>div{min-width:0;display:grid;gap:4px}
+.paymob-reference .lk-hs-kb b{font:700 13px/1.45 var(--font-b);color:var(--tx-p)}
+.paymob-reference .lk-hs-kb span{font:400 12px/1.6 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-hs-list{display:grid;gap:10px}
+.paymob-reference .lk-hs-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 18px;width:100%;min-width:0;padding:18px 20px;border:1.5px solid var(--line-p);border-radius:16px;background:var(--card);color:var(--tx-p);text-align:left;cursor:pointer;box-shadow:0 5px 18px rgba(23,11,46,.035);transition:border-color .18s,box-shadow .18s,transform .18s}
+.paymob-reference .lk-hs-row:hover{border-color:rgba(84,22,198,.42);box-shadow:0 10px 26px rgba(23,11,46,.075);transform:translateY(-1px)}
+.paymob-reference .lk-hs-row:active{transform:translateY(0)}
+.paymob-reference .lk-hs-row:focus-visible{outline:3px solid rgba(84,22,198,.28);outline-offset:2px;border-color:var(--violet-deep)}
+.paymob-reference .lk-hs-row-main{display:block;min-width:0}
+.paymob-reference .lk-hs-row-t{display:block;margin-bottom:8px;font:750 15px/1.4 var(--font-b);color:var(--ink);overflow-wrap:anywhere}
+.paymob-reference .lk-hs-row-m{display:flex;align-items:center;gap:7px 14px;flex-wrap:wrap;font:500 11px/1.45 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-hs-row-m>b{color:var(--violet-deep);font-size:11px}
+.paymob-reference .lk-hs-row-side{display:flex;align-items:center;justify-content:flex-end;gap:8px;align-self:start;white-space:nowrap}
+.paymob-reference .lk-hs-row-p{display:-webkit-box;grid-column:1/-1;min-width:0;padding-top:11px;border-top:1px dashed var(--line-p);font:400 12.5px/1.6 var(--font-b);color:var(--mut-p);overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.paymob-reference .lk-pri.lk-pri-crit{color:#C0392B}.paymob-reference .lk-pri.lk-pri-crit i{background:#E5484D}
+.paymob-reference .lk-pri.lk-pri-high{color:#A86008}.paymob-reference .lk-pri.lk-pri-high i{background:#F59E0B}
+.paymob-reference .lk-hs-m{display:flex;align-items:flex-start;gap:9px;max-width:92%;padding:0;background:transparent}
+.paymob-reference .lk-hs-m>.lk-hs-av{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;background:rgba(84,22,198,.12);color:var(--violet-deep);font:800 12px var(--font-d)}
+.paymob-reference .lk-hs-bub{display:block;min-width:0;padding:11px 13px;border-radius:14px;border-bottom-left-radius:4px;background:var(--paper-2);color:var(--tx-p)}
+.paymob-reference .lk-hs-bub>span{display:block;overflow-wrap:anywhere}
+.paymob-reference .lk-hs-bub time{display:block;margin-top:4px;font:500 9.5px var(--font-m);opacity:.6;text-align:right}
+.paymob-reference .lk-hs-reply-l{display:block;margin:0 0 8px;font:500 10.5px var(--font-b);color:var(--mut-p)}
+@media(max-width:760px){.paymob-reference .lk-ap-bar{align-items:stretch;flex-direction:column}.paymob-reference .lk-ap-tabs,.paymob-reference .lk-ap-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.paymob-reference .lk-ap-tabs .lk-meth,.paymob-reference .lk-ap-filters .lk-meth{width:100%;padding-inline:10px}.paymob-reference .lk-hs-row{gap:10px 12px;padding:16px}.paymob-reference .lk-hs-row-side{grid-column:1;grid-row:2;justify-content:flex-start}.paymob-reference .lk-hs-row-p{grid-row:3}.paymob-reference .lk-hs-kb{padding:14px}.paymob-reference .lk-hs-kb-ic{display:none}}
+.paymob-reference .lk-pri{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--font-b);color:var(--mut-p);white-space:nowrap}
+.paymob-reference .lk-pri i{width:8px;height:8px;border-radius:50%;background:#B9B2C7;flex:none}
+.paymob-reference .lk-ap-sla{font:600 11px var(--font-b);color:var(--violet-deep)}
+.paymob-reference .lk-ap-sla-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px dashed var(--line-p);font:600 12px var(--font-b);color:var(--violet-deep)}
+.paymob-reference .lk-ap-hchips{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.paymob-reference .lk-msg-who{display:block;font:700 10.5px var(--font-b);margin-bottom:3px;opacity:.72}
+.paymob-reference .lk-sys{display:flex;align-items:center;gap:8px;justify-content:center;margin:12px 0}
+.paymob-reference .lk-sys span{font:600 11px var(--font-b);color:var(--mut-p);background:var(--paper-2);border:1px dashed var(--line-p);padding:4px 12px;border-radius:999px}
+.paymob-reference .lk-sys time{font:400 10px var(--font-m);color:var(--mut-p)}
+.paymob-reference .lk-rate{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border:1px dashed var(--fiscal);border-radius:14px;margin:12px 0;background:var(--paper-2)}
+.paymob-reference .lk-rate>span{font:600 12.5px var(--font-b);color:var(--tx-p)}
+.paymob-reference .lk-rate-stars{display:flex;gap:4px}
+.paymob-reference .lk-rate-stars button{background:none;border:0;font-size:26px;line-height:1;color:#CFC8DC;cursor:pointer;padding:0 2px;transition:transform .15s ease,color .15s ease}
+.paymob-reference .lk-rate-stars button:hover{color:#F0A030;transform:scale(1.18)}
+.paymob-reference .lk-ap-close-row,.paymob-reference .lk-ap-closed-row{display:flex;gap:10px;justify-content:flex-end;padding-top:10px}
+@media(max-width:760px){.paymob-reference .lk-ap-search{width:100%}.paymob-reference .lk-ap-head-r{justify-content:stretch}.paymob-reference .lk-ap-hchips{justify-content:flex-start}}
+.paymob-reference .lk-ota{margin-top:14px;display:grid;gap:9px;font:400 12px var(--font-b);color:var(--mut-p)}
+@keyframes ota{to{width:100%}}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.paymob-reference .lk-app-ic{width:38px;height:38px;border-radius:50%;background:rgba(255,216,77,.28);color:var(--ink);display:grid;place-items:center;flex:none}
+.paymob-reference .lk-billing-summary{margin-bottom:20px}
+.paymob-reference .lk-plan-section{padding:26px}
+.paymob-reference .lk-plan-section .lk-card-h{margin-bottom:20px}
+.paymob-reference .lk-plan-section .lk-card-h p{margin-top:6px;font:400 13px/1.6 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.paymob-reference .lk-plan-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:22px;border:1.5px solid var(--line-p);border-radius:18px;background:var(--paper);transition:border-color .18s,box-shadow .18s,transform .18s}
+.paymob-reference .lk-plan-card:hover{border-color:rgba(84,22,198,.38);box-shadow:0 12px 28px rgba(23,11,46,.08);transform:translateY(-2px)}
+.paymob-reference .lk-plan-card.current{border-color:var(--violet-deep);background:rgba(84,22,198,.045);box-shadow:0 10px 26px rgba(84,22,198,.1)}
+.paymob-reference .lk-plan-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.paymob-reference .lk-plan-card h4{font:800 19px/1.25 var(--font-d);color:var(--ink)}
+.paymob-reference .lk-plan-badge{display:inline-flex;align-items:center;min-height:24px;padding:4px 9px;border-radius:999px;background:rgba(84,22,198,.1);color:var(--violet-deep);font:700 10px/1.2 var(--font-b);white-space:nowrap}
+.paymob-reference .lk-plan-price{font:800 27px/1.15 var(--font-d);color:var(--ink);letter-spacing:-.02em}
+.paymob-reference .lk-plan-price small{font:500 12px var(--font-b);color:var(--mut-p);letter-spacing:0}
+.paymob-reference .lk-plan-desc{min-height:42px;margin-top:8px;font:400 12.5px/1.55 var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-plan-features{list-style:none;display:grid;gap:10px;margin:18px 0 22px;flex:1}
+.paymob-reference .lk-plan-features li{display:flex;align-items:flex-start;gap:8px;font:500 12.5px/1.5 var(--font-b);color:var(--tx-p)}
+.paymob-reference .lk-plan-features .ic{flex:none;margin-top:2px;color:var(--emerald)}
+.paymob-reference .lk-plan-card .btn{width:100%;justify-content:center;margin-top:auto}
+.paymob-reference .lk-plan-card .btn:disabled{opacity:.72;cursor:default}
+.paymob-reference .lk-plan-foot{margin-top:18px;font:400 12px/1.6 var(--font-b);color:var(--mut-p)}
+.paymob-reference .plan-modal-card{max-width:540px}
+.paymob-reference .plan-compare{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;margin:18px 0}
+.paymob-reference .plan-compare-item{min-width:0;padding:16px;border:1px solid var(--line-p);border-radius:15px;background:var(--paper)}
+.paymob-reference .plan-compare-item.new{border-color:rgba(84,22,198,.38);background:rgba(84,22,198,.055)}
+.paymob-reference .plan-compare-label{display:block;margin-bottom:6px;font:600 10.5px var(--font-b);color:var(--mut-p);text-transform:uppercase;letter-spacing:.08em}
+.paymob-reference .plan-compare-name{display:block;font:800 17px/1.3 var(--font-d);color:var(--ink);overflow-wrap:anywhere}
+.paymob-reference .plan-compare-price{display:block;margin-top:6px;font:600 12px/1.45 var(--font-b);color:var(--mut-p)}
+.paymob-reference .plan-compare-arrow{color:var(--violet-deep)}
+.paymob-reference .plan-confirm-note{padding:13px 15px;border-radius:13px;background:var(--paper-2);font:400 12.5px/1.6 var(--font-b);color:var(--mut-p)}
+.paymob-reference .plan-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+@media(max-width:1050px){.paymob-reference .lk-plan-grid{grid-template-columns:1fr}.paymob-reference .lk-plan-desc{min-height:0}}
+@media(max-width:560px){.paymob-reference .lk-plan-section{padding:20px}.paymob-reference .plan-compare{grid-template-columns:1fr}.paymob-reference .plan-compare-arrow{justify-self:center;transform:rotate(90deg)}.paymob-reference .plan-modal-actions{flex-direction:column-reverse}.paymob-reference .plan-modal-actions .btn{width:100%;justify-content:center}}
+.paymob-reference .lk-fn{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.paymob-reference .lk-ring{width:82px;height:82px;flex:none}
+.paymob-reference .lk-ring circle{fill:none;stroke-width:7}
+.paymob-reference .lk-ring .ring-bg{stroke:#E7E1F2}
+.paymob-reference .lk-ring .ring-fg{stroke:var(--violet-deep);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+.paymob-reference .lk-fn b{font:800 22px var(--font-d);display:block}
+.paymob-reference .lk-fn span{font:400 12px var(--font-b);color:var(--mut-p)}
+.paymob-reference .lk-ticket{display:grid;gap:10px;margin-bottom:6px}
+.paymob-reference .lk-terms{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+.paymob-reference .lk-term-t{font:800 24px var(--font-d);color:var(--ink);display:block;margin:2px 0 5px;letter-spacing:-.01em}
+.paymob-reference .lk-term-t small{font:500 13px var(--font-m);color:var(--mauve);letter-spacing:0}
+.paymob-reference .lk-term-s{font:400 12.5px/1.55 var(--font-b);color:var(--mut-p);display:block;margin-bottom:14px}
+.paymob-reference .lk-gar-bar{height:8px;border-radius:999px;background:#E7E1F2;overflow:hidden;margin:10px 0 8px}
+.paymob-reference .lk-gar-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--emerald),var(--emerald-2))}
+/* toasts */
+.paymob-reference .toasts{position:fixed;right:18px;bottom:20px;z-index:900;display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.paymob-reference .toast{display:flex;gap:11px;align-items:flex-start;background:var(--plum-2);color:var(--tx-d);border:1px solid var(--line-d);border-left:3px solid var(--violet-2);border-radius:14px;padding:14px;width:min(370px,calc(100vw - 36px));box-shadow:0 18px 46px rgba(10,4,22,.5);opacity:0;transform:translateX(24px);transition:.3s}
+.paymob-reference .toast.in{opacity:1;transform:none}
+.paymob-reference .toast .ic{margin-top:1px;color:var(--violet-2)}
+.paymob-reference .toast-b{flex:1;font:400 13px/1.55 var(--font-b)}
+.paymob-reference .toast-x{background:none;border:none;color:var(--mut-d);cursor:pointer;padding:2px}
+.paymob-reference .sms-stack{position:fixed;top:calc(var(--nav-h) + 10px);right:18px;z-index:950;display:flex;flex-direction:column;gap:10px}
+.paymob-reference .sms{display:flex;gap:13px;align-items:flex-start;text-align:left;width:min(350px,calc(100vw - 36px));background:var(--plum-2);border:1px solid rgba(183,154,255,.6);border-radius:16px;padding:15px;cursor:pointer;box-shadow:0 22px 56px rgba(10,4,22,.55);opacity:0;transform:translateY(-16px);transition:.32s;color:var(--tx-d)}
+.paymob-reference .sms.in{opacity:1;transform:none}
+.paymob-reference .sms:hover{border-color:var(--fiscal)}
+.paymob-reference .sms-ic{width:40px;height:40px;border-radius:50%;background:var(--violet-btn);color:#fff;font:800 13px var(--font-d);display:grid;place-items:center;flex:none}
+.paymob-reference .sms-b{display:grid;gap:4px;min-width:0}
+.paymob-reference .sms-t{font:700 10px var(--font-m);letter-spacing:.12em;color:var(--mut-d)}
+.paymob-reference .sms-t i{font-style:normal;font-size:8.5px;background:rgba(255,216,77,.18);color:var(--fiscal);border-radius:5px;padding:2px 6px;margin-left:7px}
+.paymob-reference .sms-c{font:500 13px var(--font-m)}
+.paymob-reference .sms-c b{font-size:18px;color:var(--fiscal);letter-spacing:3px}
+.paymob-reference .sms-s{font:400 10.5px var(--font-b);color:var(--mut-d)}
+/* light theme */
+.paymob-reference.light .navbar{background:rgba(255,255,255,.9);border-color:rgba(23,11,46,.1);box-shadow:0 14px 36px rgba(23,11,46,.1)}
+.paymob-reference.light .navbar.scrolled{background:rgba(255,255,255,.97)}
+.paymob-reference.light .progress{background:rgba(23,11,46,.08)}
+.paymob-reference.light .brand-word,.paymob-reference.light .nav-a:hover,.paymob-reference.light .nav-a.active,.paymob-reference.light .nav-lk,.paymob-reference.light .icon-btn{color:var(--ink)}
+.paymob-reference.light .nav-a{color:#635A82}
+.paymob-reference.light .nav-a::after{background:var(--violet-deep)}
+.paymob-reference.light .nav-lk:hover,.paymob-reference.light .icon-btn:hover{border-color:var(--violet-deep);background:rgba(84,22,198,.07);color:var(--violet-deep)}
+.paymob-reference.light .nav-lk .nd{border-color:#fff}
+.paymob-reference.light .hero-scrim{background:linear-gradient(90deg,rgba(247,244,251,.97) 0%,rgba(247,244,251,.93) 45%,rgba(247,244,251,.76) 100%)}
+.paymob-reference.light .blob{opacity:.5}
+.paymob-reference.light .hero h1,.paymob-reference.light .hero-sub b{color:var(--ink)}
+.paymob-reference.light .hero h1 .hl,.paymob-reference.light .price-anchor b{color:var(--violet-deep)}
+.paymob-reference.light .trust-chip{background:rgba(255,255,255,.8);color:#635A82;border-color:rgba(23,11,46,.12)}
+.paymob-reference.light .pos-plaque{background:rgba(255,255,255,.85);color:#635A82;border-color:rgba(23,11,46,.12)}
+.paymob-reference.light .pos-plaque b{color:var(--violet-deep)}
+.paymob-reference.light .aud-chip{background:var(--paper);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .aud-chip .ic{color:var(--violet-deep)}
+.paymob-reference.light .aud-chip:nth-child(5n+2) .ic{color:var(--amber-2)}
+.paymob-reference.light .aud-chip:nth-child(5n+3) .ic{color:#0B7A4C}
+.paymob-reference.light .aud-chip:nth-child(5n+4) .ic{color:var(--mauve)}
+.paymob-reference.light .aud-chip:nth-child(5n+5) .ic{color:var(--berry-3)}
+.paymob-reference.light .aud-lead{background:linear-gradient(120deg,rgba(84,22,198,.08),rgba(161,30,116,.05));border-color:rgba(84,22,198,.22)}
+.paymob-reference.light .aud-lead p{color:#3B3358}
+.paymob-reference.light .aud-lead b{color:var(--ink)}
+.paymob-reference.light .th-dark .chip-lime{background:rgba(84,22,198,.08);color:var(--violet-deep-2);border-color:rgba(84,22,198,.3)}
+.paymob-reference.light .th-dark .chip-amber{background:rgba(245,158,11,.12);color:var(--amber-2);border-color:rgba(245,158,11,.4)}
+.paymob-reference.light .th-dark .chip-teal{background:rgba(15,169,104,.1);color:#0B7A4C;border-color:rgba(15,169,104,.35)}
+.paymob-reference.light .th-dark .chip-blue{background:rgba(161,30,116,.08);color:var(--berry-3);border-color:rgba(161,30,116,.3)}
+.paymob-reference.light .th-dark .btn-ghost:hover{border-color:var(--violet-deep);color:var(--violet-deep);background:rgba(84,22,198,.06)}
+.paymob-reference.light .proc-step{background:var(--paper);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .proc-step.cur{background:linear-gradient(180deg,rgba(84,22,198,.08),var(--paper));border-color:rgba(84,22,198,.45);color:var(--ink)}
+.paymob-reference.light .proc-step.cur::after{background:linear-gradient(90deg,var(--violet-deep),var(--berry))}
+.paymob-reference.light .proc-step.cur .pn{color:var(--violet-deep)}
+.paymob-reference.light .proc-step.done .pn{color:#0B7A4C}
+.paymob-reference.light .proc-detail{background:var(--paper);border-color:rgba(23,11,46,.1);border-left-color:var(--violet-deep)}
+.paymob-reference.light .proc-d-ic{background:rgba(84,22,198,.08);border-color:rgba(84,22,198,.3);color:var(--violet-deep)}
+.paymob-reference.light .proc-need{border-color:rgba(23,11,46,.12)}
+.paymob-reference.light .proc-need b{color:var(--violet-deep)}
+.paymob-reference.light .quote{background:linear-gradient(120deg,rgba(84,22,198,.07),rgba(161,30,116,.04));border-color:rgba(84,22,198,.2)}
+.paymob-reference.light .quote::before{color:var(--violet-deep);opacity:.25}
+.paymob-reference.light .quote p{color:#3B3358}
+.paymob-reference.light .quote footer b{color:var(--violet-deep)}
+.paymob-reference.light .sec-card{background:var(--paper);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .sec-card h3{color:var(--ink)}
+.paymob-reference.light .sec-card .feat-ic{background:rgba(84,22,198,.08);color:var(--violet-deep);border-color:rgba(84,22,198,.25)}
+.paymob-reference.light .sec-card .fi{color:var(--violet-deep);opacity:.1}
+.paymob-reference.light .mock{background:var(--card);border-color:rgba(23,11,46,.12);box-shadow:0 30px 70px rgba(23,11,46,.12)}
+.paymob-reference.light .mock-url,.paymob-reference.light .lk-crumb{background:var(--paper-2);color:#635A82}
+.paymob-reference.light .mode-tab{border-color:rgba(23,11,46,.12);color:#635A82}
+.paymob-reference.light .mode-tab.sel{color:var(--violet-deep);border-color:rgba(84,22,198,.45);background:rgba(84,22,198,.07)}
+.paymob-reference.light .mk-row{background:var(--paper);border-color:rgba(23,11,46,.1);color:var(--ink)}
+.paymob-reference.light .mk-row .ic{color:var(--violet-deep)}
+.paymob-reference.light .mk-st{border-color:rgba(23,11,46,.12);color:#635A82}
+.paymob-reference.light .mk-st.done{color:#0B7A4C;border-color:rgba(15,169,104,.4)}
+.paymob-reference.light .mk-spark{background:var(--paper);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .mk-spark .lbl b{color:var(--violet-deep)}
+.paymob-reference.light .q-card{background:var(--card);border-color:rgba(23,11,46,.12);box-shadow:0 24px 60px rgba(23,11,46,.1)}
+.paymob-reference.light .q-card h3{color:var(--ink)}
+.paymob-reference.light .q-card .f-label{color:var(--violet-deep)}
+.paymob-reference.light .lk-head{background:var(--card);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .lk-actions .btn-ghost{border-color:rgba(23,11,46,.14);color:var(--ink)}
+.paymob-reference.light .lk-mode.pre{background:rgba(245,158,11,.12);color:var(--amber-2);border-color:rgba(245,158,11,.4)}
+.paymob-reference.light .lk-mode.on{background:rgba(15,169,104,.1);color:#0B7A4C;border-color:rgba(15,169,104,.4)}
+.paymob-reference.light .lk-ap-head p{color:var(--mut-p)}
+.paymob-reference.light .mobile-bar{background:var(--card);border-color:rgba(84,22,198,.3)}
+.paymob-reference.light .mobile-bar b{color:var(--ink)}
+.paymob-reference.light .drawer{background:var(--paper);border-left-color:rgba(23,11,46,.1)}
+.paymob-reference.light .drawer-head{border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .drawer-head h3{color:var(--ink)}
+.paymob-reference.light .drawer-head .ov-x{border-color:rgba(23,11,46,.14);color:var(--ink)}
+.paymob-reference.light .footer{background:var(--paper);border-top:1px solid rgba(23,11,46,.1)}
+.paymob-reference.light .foot-col h4{color:var(--violet-deep)}
+.paymob-reference.light .foot-col a:hover,.paymob-reference.light .foot-col button:hover{color:var(--violet-deep)}
+.paymob-reference.light .foot-req{color:#635A82;border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .foot-bottom{border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .fb-link:hover,.paymob-reference.light .to-top:hover{color:var(--violet-deep);border-color:rgba(84,22,198,.4)}
+.paymob-reference.light .toast{background:var(--card);color:var(--ink);border-color:rgba(23,11,46,.12);border-left-color:var(--violet-deep);box-shadow:0 16px 40px rgba(23,11,46,.16)}
+.paymob-reference.light .toast .ic{color:var(--violet-deep)}
+.paymob-reference.light .sms{background:var(--card);border-color:rgba(84,22,198,.35);color:var(--ink)}
+.paymob-reference.light .sms:hover{border-color:var(--violet-deep)}
+.paymob-reference.light .sms-c b{color:var(--violet-deep)}
+.paymob-reference.light .sms-t i{background:rgba(245,158,11,.14);color:var(--amber-2)}
+.paymob-reference.light .mobile-menu{background:var(--card);border-color:rgba(23,11,46,.1)}
+.paymob-reference.light .mobile-menu a,.paymob-reference.light .mobile-menu button.mm-b{color:var(--ink)}
+.paymob-reference.light .mm-hr{border-color:rgba(23,11,46,.12)}
+@media (max-width:1100px){
+  .paymob-reference .nav-cta{display:none}
+  .paymob-reference .nav-in{gap:10px}.paymob-reference .nav-a{padding:9px 10px;font-size:12px}
+  .paymob-reference .nav-links{display:none}.paymob-reference .nav-burger{display:grid}
+  .paymob-reference .config-grid{grid-template-columns:1fr 340px}
+  .paymob-reference .aud-grid{grid-template-columns:repeat(3,1fr)}
+  .paymob-reference .news-grid{grid-template-columns:repeat(2,1fr)}
+  .paymob-reference .foot-grid{grid-template-columns:1.4fr 1fr 1fr}
+}
+@media (max-width:900px){
+  .paymob-reference{--nav-h:78px}
+  .paymob-reference .navbar{top:8px;left:8px;right:8px;height:58px}
+  .paymob-reference .nav-in{padding:0 8px 0 16px;gap:10px}
+  .paymob-reference .nav-links{display:none}
+  .paymob-reference .nav-burger{display:grid}
+  .paymob-reference .hero-in{grid-template-columns:1fr;gap:52px}
+  .paymob-reference .hero{padding-top:calc(var(--nav-h) + 32px)}
+  .paymob-reference .config-grid{grid-template-columns:1fr}
+  .paymob-reference .summary-slot{position:static;max-width:440px}
+  .paymob-reference .cab-grid,.paymob-reference .lk-grid,.paymob-reference .sec-grid,.paymob-reference .rates-wrap,.paymob-reference .pt-grid,.paymob-reference .sup-grid{grid-template-columns:1fr}
+  .paymob-reference .cab-grid{gap:36px}
+  .paymob-reference .proc-steps{grid-template-columns:1fr}
+  .paymob-reference .mobile-bar{display:flex}
+  .paymob-reference .toasts{bottom:92px}
+  .paymob-reference .sec{padding:72px 0}
+  .paymob-reference .lk-wrap{padding:22px 16px 110px}
+  .paymob-reference .quote p,.paymob-reference .quote footer{padding-left:0}
+  .paymob-reference .quote::before{position:static;display:block;height:40px}
+}
+@media (max-width:560px){
+  .paymob-reference .container{width:calc(100% - 32px)}
+  .paymob-reference .aud-grid,.paymob-reference .news-grid,.paymob-reference .plan-radios,.paymob-reference .co-grid,.paymob-reference .q-grid{grid-template-columns:1fr}
+  .paymob-reference .aud-grid{grid-template-columns:1fr 1fr}
+  .paymob-reference .otp-in{width:42px;height:52px;font-size:20px}
+  .paymob-reference .foot-grid{grid-template-columns:1fr 1fr;padding:52px 0 30px}
+  .paymob-reference .cfg-row{grid-template-columns:auto 1fr;padding:16px}
+  .paymob-reference .cfg-price{grid-column:2;text-align:left}
+  .paymob-reference .cfg-price small{text-align:left}
+  .paymob-reference .cfg-row>.stepper,.paymob-reference .cfg-row>.fn-switch,.paymob-reference .cfg-row>.toggle{grid-column:2;justify-self:start}
+  .paymob-reference .cfg-row>.fn-switch{width:100%}
+  .paymob-reference .fn-opt{flex:1;min-height:38px}
+  .paymob-reference .cfg-service-list{margin:0 6px;padding:4px 12px 7px}
+  .paymob-reference .cfg-service-row{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 2px}
+  .paymob-reference .cfg-service-row>div{grid-row:1 / span 2}
+  .paymob-reference .cfg-service-row .cfg-service-price{grid-column:2;grid-row:1}
+  .paymob-reference .cfg-service-row .toggle{grid-column:2;grid-row:2;justify-self:end}
+  .paymob-reference .plan-radio{min-height:0}
+  .paymob-reference .ov-card{padding:26px 20px}
+  .paymob-reference .lk-head-in{gap:8px}
+  .paymob-reference .lk-actions{width:100%;margin-left:0}
+  .paymob-reference .cta-in{padding:52px 0}
+  .paymob-reference .hero h1{font-size:2.15rem}
+  .paymob-reference .brand-word{font-size:15px}
+  .paymob-reference .nav-lk .lbl{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .paymob-reference *,.paymob-reference *::before,.paymob-reference *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  .paymob-reference{scroll-behavior:auto}
+}
+.paymob-reference .lk-shell{display:grid;grid-template-columns:236px minmax(0,1fr);gap:18px;align-items:start}
+.paymob-reference .lk-side{position:sticky;top:calc(var(--nav-h) + 10px);display:grid;gap:14px;align-self:start}
+.paymob-reference .lk-side-nav{display:grid;gap:6px;background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:12px;box-shadow:0 10px 30px rgba(23,11,46,.07)}
+.paymob-reference .lk-nav-it{display:flex;align-items:center;gap:10px;width:100%;padding:11px 13px;border-radius:13px;border:1.5px solid transparent;background:transparent;font:700 13.5px var(--font-b);color:var(--mut-p);cursor:pointer;transition:.18s;text-align:left}
+.paymob-reference .lk-nav-it:hover{border-color:var(--line-p);color:var(--ink)}
+.paymob-reference .lk-nav-it.sel{background:linear-gradient(180deg,rgba(84,22,198,.09),rgba(84,22,198,.05));border-color:rgba(84,22,198,.35);color:var(--violet-deep)}
+.paymob-reference .lk-client{background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(23,11,46,.07)}
+.paymob-reference .lk-client>b{display:block;font:800 15px var(--font-d);margin-bottom:10px;word-break:break-word}
+.paymob-reference .lk-client-r{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px dashed var(--line-p);font:600 12px var(--font-b)}
+.paymob-reference .lk-client-r span{color:var(--mut-p)}
+.paymob-reference .lk-client-r i{font-style:normal;color:var(--ink);text-align:right;word-break:break-all}
+@media(max-width:980px){.paymob-reference .lk-shell{grid-template-columns:1fr}.paymob-reference .lk-side{position:static}}
+.paymob-reference .lk-devc{display:grid;gap:10px;padding:16px 18px}
+.paymob-reference .lk-devc-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.paymob-reference .lk-devc-top .lk-doc-info{flex:1;min-width:0}
+.paymob-reference .lk-devc-sn{color:var(--mut-p);font-weight:700;font-size:12.5px;margin-left:6px}
+.paymob-reference .lk-devc-gar{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 12.5px var(--font-b)}
+.paymob-reference .lk-devc-gar span{color:var(--mut-p);font-weight:600}
+/* Редизайн 2026-12 · продукты и дедлайн */
+.paymob-reference .prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:8px}
+.paymob-reference .prod-card{position:relative;background:var(--plum-2);border:1px solid var(--line-d);border-radius:26px;padding:30px 30px 28px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.paymob-reference .prod-card::before{content:'';position:absolute;top:-90px;right:-70px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(183,154,255,.16),transparent 65%);pointer-events:none}
+.paymob-reference .prod-soft::before{background:radial-gradient(circle,rgba(255,122,209,.14),transparent 65%)}
+.paymob-reference .prod-tag{align-self:flex-start}
+.paymob-reference .prod-card h3{font:800 1.55rem/1.15 var(--font-d);letter-spacing:-.015em;color:#fff}
+.paymob-reference .prod-x{color:var(--mut-d);font-size:14.5px;line-height:1.65;margin:0}
+.paymob-reference .prod-list{list-style:none;display:grid;gap:9px;margin:2px 0 0}
+.paymob-reference .prod-list li{display:flex;gap:10px;align-items:flex-start;color:var(--tx-d);font-size:14px;line-height:1.5}
+.paymob-reference .prod-list .ic{color:var(--emerald-2);margin-top:2px}
+.paymob-reference .prod-price{font:600 14px var(--font-b);color:var(--mut-d);margin-top:auto;padding-top:6px}
+.paymob-reference .prod-price b{font:800 1.35rem var(--font-d);color:var(--fiscal)}
+.paymob-reference .prod-price span{color:var(--mut-d)}
+.paymob-reference .prod-ctas{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:900px){.paymob-reference .prod-grid{grid-template-columns:1fr}}

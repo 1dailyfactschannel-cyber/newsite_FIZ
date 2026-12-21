@@ -1,0 +1,17 @@
+/* Scoped owner-supplied reference stylesheet. */
+.paymob-reference .pt-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px}
+.paymob-reference .pt-card{background:var(--card);border:1.5px solid var(--line-p);border-radius:20px;padding:30px;transition:.2s}
+.paymob-reference .pt-card:hover{border-color:rgba(84,22,198,.35)}
+.paymob-reference .pt-card h3{font:800 15px var(--font-d);margin-bottom:13px;color:var(--ink)}
+.paymob-reference .pt-card p{font:400 14px/1.75 var(--font-b);color:var(--mut-p);margin-bottom:13px}
+.paymob-reference .pt-list{list-style:none;display:grid;gap:9px;margin-bottom:15px}
+.paymob-reference .pt-list li{display:flex;gap:10px;font:500 13.5px var(--font-b)}
+.paymob-reference .pt-list .ic{width:15px;height:15px;color:var(--emerald);margin-top:3px}
+.paymob-reference .pt-adv{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:22px}
+.paymob-reference .int-row{background:var(--card);border:1.5px dashed var(--line-p);border-radius:16px;padding:17px 20px;font:400 13px/1.75 var(--font-b);color:var(--mut-p)}
+.paymob-reference .int-row b{color:var(--ink)}
+  .paymob-reference .cab-grid,.paymob-reference .lk-grid,.paymob-reference .sec-grid,.paymob-reference .rates-wrap,.paymob-reference .pt-grid,.paymob-reference .sup-grid{grid-template-columns:1fr}
+.paymob-reference .partner-page{min-height:60vh;padding-top:calc(var(--nav-h) + 70px)}
+.paymob-reference .partner-page .pt-grid{grid-template-columns:minmax(0,820px);justify-content:center}
+.paymob-reference .partner-page .pt-card{padding:36px}
+@media(max-width:900px){.paymob-reference .partner-page{padding-top:calc(var(--nav-h) + 42px)}.paymob-reference .partner-page .pt-card{padding:24px}}

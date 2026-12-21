@@ -1,14 +1,14 @@
 /* Public storefront only. The three portals keep their own shared palette. */
 div.marketing {
-  --navy:#142536;
-  --steel:#426078;
-  --steel-light:#96A6B5;
+  --navy:#170B2E;
+  --steel:#5416C6;
+  --steel-light:#A79BC8;
   --ink:var(--navy);
-  --muted:#52677A;
+  --muted:#6E6494;
   --green:var(--steel);
-  --green-light:#E4EBF0;
-  --line:#D4DDE4;
-  --bg:#EEF1F4;
+  --green-light:#EFEAF7;
+  --line:#DED4EE;
+  --bg:#F7F4FB;
   --surface:#FFFFFF;
   --accent:var(--steel);
   color-scheme:light;
@@ -42,7 +42,7 @@ div.marketing {
 .marketing .site-nav { border-bottom:1px solid var(--line); }
 .marketing .btn { border-radius:5px; box-shadow:none; }
 .marketing .btn.primary { background:var(--navy); color:white; border-color:var(--navy); }
-.marketing .btn.primary:hover { background:#29425A; border-color:#29425A; }
+.marketing .btn.primary:hover { background:#4711AE; border-color:#4711AE; }
 .marketing .btn.secondary { background:transparent; color:var(--navy); border-color:var(--steel-light); }
 .marketing .btn.secondary:hover { background:var(--green-light); border-color:var(--steel); }
 .marketing .hero { padding-block:clamp(28px,5vw,72px); gap:5%; grid-template-columns:1fr 1fr; }
