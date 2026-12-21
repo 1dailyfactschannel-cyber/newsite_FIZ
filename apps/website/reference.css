@@ -361,8 +361,7 @@
 .paymob-reference .sup-block h3{font:800 16.5px var(--font-d);margin-bottom:8px}
 .paymob-reference .sup-block p{font:400 13.5px/1.7 var(--font-b);color:var(--mut-p)}
 .paymob-reference .sup-contacts{display:grid;gap:9px;margin-top:13px}
-.paymob-reference .sup-contacts a{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--font-m);color:var(--ink);text-decoration:none}
-.paymob-reference .sup-contacts a:hover{color:var(--violet-deep)}
+.paymob-reference .sup-contacts .demo-contact{display:inline-flex;align-items:center;gap:10px;font:600 15px var(--font-m);color:var(--ink);text-decoration:none}
 .paymob-reference .sup-contacts .ic{width:17px;height:17px;color:var(--violet-deep)}
 .paymob-reference .q-card{background:var(--plum);border:1px solid rgba(183,154,255,.45);border-radius:20px;padding:30px;color:var(--tx-d);box-shadow:0 30px 70px rgba(21,10,40,.35)}
 .paymob-reference .q-card h3{font:800 21px var(--font-d);margin-bottom:6px;color:#fff;padding:0}
@@ -393,7 +392,7 @@
 .paymob-reference .foot-brand p{font:400 13px/1.7 var(--font-b);color:var(--mut-d);margin:15px 0 17px;max-width:300px}
 .paymob-reference .foot-badges{display:flex;gap:8px;flex-wrap:wrap}
 .paymob-reference .foot-col h4{font:700 10.5px var(--font-m);letter-spacing:.18em;text-transform:uppercase;color:var(--fiscal);margin-bottom:15px}
-.paymob-reference .foot-col a,.paymob-reference .foot-col button{display:block;padding:6px 0;color:var(--mut-d);text-decoration:none;font:400 13.5px var(--font-b);background:none;border:none;cursor:pointer;text-align:left;transition:.18s}
+.paymob-reference .foot-col a,.paymob-reference .foot-col button,.paymob-reference .foot-col .demo-contact{display:block;padding:6px 0;color:var(--mut-d);text-decoration:none;font:400 13.5px var(--font-b);background:none;border:none;cursor:pointer;text-align:left;transition:.18s}
 .paymob-reference .foot-col a:hover,.paymob-reference .foot-col button:hover{color:#fff}
 .paymob-reference .foot-req{border-top:1px solid var(--line-d);padding:19px 0;font:400 10.5px/1.8 var(--font-m);color:var(--mauve-2)}
 .paymob-reference .foot-bottom{border-top:1px solid var(--line-d);padding:21px 0 27px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;font:400 12px var(--font-b);color:var(--mut-d)}
@@ -903,3 +902,6 @@
 .paymob-reference .prod-price span{color:var(--mut-d)}
 .paymob-reference .prod-ctas{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:900px){.paymob-reference .prod-grid{grid-template-columns:1fr}}
+
+.paymob-reference .demo-contact { cursor: auto; }
+.paymob-reference .btn-ink.demo-contact:is(:hover, :active) { background:var(--ink); transform:none; }

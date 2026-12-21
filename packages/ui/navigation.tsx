@@ -1,4 +1,5 @@
 import type { ComponentPropsWithoutRef } from "react";
+import { ViewportMode } from "./viewport-mode";
 
 // Cross-page navigation deliberately uses native document requests. Each front
 // owns its entry point; navigation does not depend on the RSC client router.
@@ -33,7 +34,7 @@ export function Switcher({ active }: { active: string }) {
           </PageLink>
         ))}
       </nav>
-      <span className="demo-version">v0.5</span>
+      <div className="switcher-meta"><ViewportMode/><span className="demo-version">v0.5</span></div>
     </div>
   );
 }

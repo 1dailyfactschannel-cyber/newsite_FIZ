@@ -13,3 +13,14 @@ test("reference presentation is independent of the legacy application runtime",(
   assert.match(reference.support,/href="\/lk#support"/);
   assert.doesNotMatch(reference.support,/<form\b/);
 });
+
+test("public support, footer and partners display inert demo contacts", () => {
+  for (const html of Object.values(reference)) {
+    assert.doesNotMatch(html, /href="(?:tel|mailto):|@paymob\.ru|777-9-765|Твардовского/i);
+  }
+  assert.match(reference.support, /<span class="demo-contact">[^\n]*\+7 \(000\) 000-00-00<\/span>/);
+  assert.match(reference.support, /Демонстрационный адрес/);
+  assert.match(reference.footer, /<span class="demo-contact">demo@example\.test<\/span>/);
+  assert.match(reference.partners, /<span class="[^"]*demo-contact"[^\n]*Демо: partners@example\.test<\/span>/);
+  assert.match(reference.support, /href="\/lk#support"/);
+});
