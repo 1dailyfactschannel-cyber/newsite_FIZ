@@ -11,4 +11,4 @@ Node 22.13+; npm ci; npm run db:generate (только при изменении
 
 ## Docker и Portainer
 
-Развёртывание из GitHub использует [compose.yaml](compose.yaml). Настройка пароля, доступ и тома описаны в [инструкции для Portainer](docs/PORTAINER.md).
+Развёртывание из GitHub использует [docker-compose.yml](docker-compose.yml). Настройка пароля, доступ и тома описаны в [инструкции для Portainer](docs/PORTAINER.md).

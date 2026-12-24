@@ -14,7 +14,9 @@
    | --- | --- |
    | Repository URL | `https://github.com/1dailyfactschannel-cyber/newsite_FIZ.git` |
    | Repository reference | `refs/heads/main` |
-   | Compose path | `compose.yaml` |
+   | Compose path | `docker-compose.yml` |
+
+   Для существующих стеков также доступен путь `compose.yaml`. Оба файла задают один и тот же стек.
 
    Для приватного репозитория включи **Authentication** и используй учётные данные GitHub с доступом на чтение.
 
