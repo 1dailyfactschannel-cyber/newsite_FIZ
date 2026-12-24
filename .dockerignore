@@ -1,0 +1,14 @@
+.git
+.agents
+.codex
+node_modules
+dist
+.next
+.vinext
+.wrangler
+.sites-runtime
+coverage
+**/.env*
+**/.dev.vars*
+**/*.pem
+**/npm-debug.log*

@@ -25,3 +25,7 @@ BankDocumentSet в contracts; правила комплектов и совме�
 ## 0.5 — прогресс и OOXML
 packages/documents/word.ts — независимый OOXML-экспорт и чистая замена выделения на токен. fflate уже входил в зависимости, новых зависимостей нет. WordExport — браузерная загрузка DOCX. TemplateEditor отвечает за импорт/разметку. BankDocument только отображает полученный от сервера currentStep, состояние и кнопки.
 Core сохраняет currentStep, startedAt, lastActivityAt, signatureId и до 100 событий на документ. Новые поля необязательны: старые данные выводятся по заполненности, без перезаписи шаблонов. openBankForm/saveBankField/setBankFormStep проверяют оплату, ревизию, последовательность, состояние подписи. Значения не записываются в журнал действий. Документ, аудит и прогресс фиксируются общей optimistic-locked записью пространства.
+
+## Демостенд в Portainer
+
+Docker Compose запускает собранный Vinext Worker через Wrangler с локальными D1 и R2. Caddy проверяет пароль, формирует идентификатор демонстрационного пространства и проксирует запросы к Worker по сети стека. См. [ADR 0013](decisions/0013-portainer-demo.md).

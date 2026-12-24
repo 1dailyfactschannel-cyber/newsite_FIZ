@@ -8,3 +8,7 @@
 ## Разработка
 Node 22.13+; npm ci; npm run db:generate (только при изменении схемы); npm run dev; npm run lint; npx tsc --noEmit; node --import tsx --test tests/*.test.ts tests/*.test.tsx; npm run build. Локальные миграции: через Wrangler D1 (см. инфраструктуру в docs).
 Демо-данные синтетические и сохраняются отдельно при первом изменении. Не вводить персональные, реальные финансовые или платёжные данные.
+
+## Docker и Portainer
+
+Развёртывание из GitHub использует [compose.yaml](compose.yaml). Настройка пароля, доступ и тома описаны в [инструкции для Portainer](docs/PORTAINER.md).

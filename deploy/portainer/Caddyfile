@@ -1,0 +1,25 @@
+{
+	admin off
+}
+
+{$POSCORE_SITE_ADDRESS} {
+	basic_auth {
+		demo {$POSCORE_PASSWORD_HASH}
+	}
+
+	@signin path /signin-with-chatgpt
+	redir @signin / 303
+
+	@signout path /signout-with-chatgpt
+	respond @signout "Чтобы выйти из POSCORE, закройте сеанс браузера." 200
+
+	request_header -Oai-Authenticated-User-*
+	request_header -MF-*
+
+	reverse_proxy app:8787 {
+		header_up -Authorization
+		header_up Oai-Authenticated-User-Id poscore-demo
+		header_up Oai-Authenticated-User-Email demo@poscore.invalid
+		header_up MF-Original-URL {scheme}://{hostport}{uri}
+	}
+}

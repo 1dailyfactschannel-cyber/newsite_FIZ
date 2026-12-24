@@ -1,0 +1,38 @@
+services:
+  app:
+    build:
+      context: .
+      target: app
+    pull_policy: build
+    init: true
+    restart: unless-stopped
+    volumes:
+      - app-data:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/core?surface=website').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 30s
+
+  gateway:
+    build:
+      context: .
+      target: gateway
+    pull_policy: build
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      NO_PROXY: "app,localhost,127.0.0.1"
+      POSCORE_SITE_ADDRESS: "${POSCORE_SITE_ADDRESS:-:8080}"
+      POSCORE_PASSWORD_HASH: "${POSCORE_PASSWORD_HASH:?Set the bcrypt password hash in Portainer}"
+    ports:
+      - "${POSCORE_BIND_IP:-127.0.0.1}:${POSCORE_PORT:-8080}:${POSCORE_CONTAINER_PORT:-8080}"
+    volumes:
+      - gateway-data:/data
+
+volumes:
+  app-data:
+  gateway-data:
