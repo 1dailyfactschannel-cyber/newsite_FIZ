@@ -1,0 +1,174 @@
+.paymob-reference .carousel-controls {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  z-index: 3;
+}
+.paymob-reference .carousel-options {
+  display: flex;
+  gap: 20px;
+}
+.paymob-reference .carousel-options button,
+.paymob-reference .carousel-pause {
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  background: none;
+  color: #b8c5d2;
+  border: 0;
+  cursor: pointer;
+}
+.paymob-reference .carousel-options button {
+  padding: 8px 0 12px;
+  border-bottom: 2px solid #536274;
+}
+.paymob-reference .carousel-options button[aria-pressed="true"] {
+  border-color: #e1e9ef;
+  color: #fff;
+}
+.paymob-reference .carousel-pause {
+  border: 1px solid #566779;
+  border-radius: 4px;
+  width: 34px;
+  height: 34px;
+  color: #e1e9ef;
+}
+.paymob-reference .premium-cloud .product-hero .premium-product-content {
+  padding-block: 65px;
+}
+/* The storefront has a single product per page. A compact horizontal
+   selection tile preserves the photo and details action without taking a full row. */
+.paymob-reference .product-specific-checkout .solution-grid {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 400px);
+}
+.paymob-reference .product-specific-checkout .solution label {
+  grid-template-columns: 16px 64px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-items: center;
+  align-content: center;
+  gap: 3px 9px;
+  min-height: 94px;
+  padding: 10px 38px 10px 12px;
+}
+.paymob-reference .product-specific-checkout .solution input {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  align-self: center;
+}
+.paymob-reference .product-specific-checkout .solution-photo {
+  grid-column: 2;
+  grid-row: 1 / 4;
+  width: 64px;
+  height: 64px;
+  aspect-ratio: 1;
+  background-size: contain;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+.paymob-reference .product-specific-checkout .solution label > strong {
+  grid-column: 3;
+  grid-row: 1;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.paymob-reference .product-specific-checkout .solution label > span:not(.solution-photo) {
+  grid-column: 3;
+  grid-row: 2;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.paymob-reference .product-specific-checkout .solution label > b {
+  grid-column: 3;
+  grid-row: 3;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.paymob-reference .product-specific-checkout .solution .spec-link {
+  top: 5px;
+  right: 4px;
+  padding: 8px;
+}
+@media (max-width: 360px) {
+  .paymob-reference .product-specific-checkout .solution label {
+    grid-template-columns: 16px 48px minmax(0, 1fr);
+    gap: 3px 6px;
+    padding-left: 9px;
+  }
+  .paymob-reference .product-specific-checkout .solution-photo {
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (max-width: 700px) {
+  .paymob-reference .product-hero {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+  .paymob-reference .product-hero .premium-visual {
+    aspect-ratio: 1.65;
+    order: 0;
+    background-size: cover;
+    background-position: 75% center;
+  }
+  .paymob-reference .product-hero .premium-product-content {
+    order: 1;
+    padding-block: 22px 76px;
+  }
+  .paymob-reference .product-hero .premium-copy {
+    width: 100%;
+    max-width: none;
+  }
+  .paymob-reference .product-hero .premium-copy :is(h1, h2) {
+    font-size: clamp(35px, 8.5vw, 47px);
+  }
+  .paymob-reference .product-hero .premium-lead {
+    margin-top: 14px;
+  }
+  .paymob-reference .product-hero .premium-price {
+    margin-top: 16px;
+  }
+  .paymob-reference .product-hero .premium-actions {
+    margin-top: 16px;
+  }
+  .paymob-reference .carousel-controls {
+    bottom: 15px;
+  }
+  .paymob-reference .carousel-options {
+    gap: 16px;
+  }
+  .paymob-reference .premium-cloud .product-hero .premium-product-content {
+    padding-block: 22px 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paymob-reference .product-carousel-track {
+    transition: none;
+  }
+}
+@media (min-width: 701px) and (max-width: 980px) {
+  .paymob-reference .product-hero .premium-visual {
+    background-position: 66% center;
+  }
+  .paymob-reference .product-hero .premium-visual::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(7, 18, 29, 0.92), rgba(7, 18, 29, 0.4) 45%, transparent 66%);
+  }
+}
+@media (max-width: 1160px) {
+  .paymob-reference .premium-links {
+    display: none;
+  }
+  .paymob-reference .premium-menu {
+    display: block;
+  }
+}

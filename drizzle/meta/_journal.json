@@ -15,6 +15,13 @@
       "when": 1797361028922,
       "tag": "0001_jittery_tusk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798123097166,
+      "tag": "0002_condemned_klaw",
+      "breakpoints": true
     }
   ]
 }

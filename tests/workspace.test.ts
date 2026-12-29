@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyCommand } from "../apps/core-api/application/commands";
 import { catalog } from "../apps/core-api/application/catalog";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed } from "./fixtures/seed";
 
 test("the public catalog contains only published content and no CRM records", () => {
   const state = structuredClone(seed);

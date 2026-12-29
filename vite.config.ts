@@ -18,6 +18,8 @@ const managedLinux = readExecutionProfile() === "managed-linux";
 const localBindingConfig = {
   main: "./worker/index.ts",
   compatibility_flags: ["nodejs_compat"],
+  // Native Cloudflare deployments register this Cron Trigger. Sites may not apply it.
+  triggers: { crons: ["* * * * *"] },
   d1_databases: d1
     ? [
         {

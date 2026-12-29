@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { renderToStaticMarkup } from "react-dom/server";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed } from "./fixtures/seed";
 import { OrderDetail, TicketDetail } from "../packages/ui/order-tools";
 import type { Core } from "../packages/api-client";
 

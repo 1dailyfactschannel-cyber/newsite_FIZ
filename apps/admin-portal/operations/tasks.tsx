@@ -1,27 +1,17 @@
 import { useState } from "react";
-import {
-  tasks,
-  taskStates,
-  type Work,
-} from "../../../packages/contracts/operations";
+import { tasks, taskStates, type Work } from "../../../packages/contracts/operations";
 import type { Item } from "../../../packages/contracts/crm";
 import { getCRM, split } from "../../../packages/contracts/crm-view";
 import type { Core } from "../../../packages/api-client";
-import {
-  Button,
-  Card,
-  Table,
-  LinkButton,
-  SearchBox,
-} from "../../../packages/ui";
+import { Button, Card, Table, LinkButton, SearchBox } from "../../../packages/ui";
 import { Input } from "../crm/settings";
+import { CreateAction } from "../../../packages/ui/create-action";
+import { CompactSelect } from "../../../packages/ui/compact-select";
 import { Lanes } from "../crm/board";
 export const local = (v: string | number) => {
   if (!v) return "";
   const d = new Date(v);
-  return new Date(+d - d.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 16);
+  return new Date(+d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
 };
 export const when = (v: string) =>
   v
@@ -33,22 +23,26 @@ export const when = (v: string) =>
 const state = (t: Item) => taskStates[t.done ? 2 : t.started ? 1 : 0];
 export function Tasks({
   core,
-  id, parentId,
+  id,
+  parentId,
   time,
   go,
 }: {
   core: Core;
-  id?: string; parentId?:string;
+  id?: string;
+  parentId?: string;
   time: number;
   go: (s: string) => void;
 }) {
   const s = core.data!,
     all = tasks(s),
     staff = getCRM(s).config.people.filter((p) => p.active),
-    current = all.find((t) => t.id === id),parent=all.find(t=>t.id===parentId);
+    current = all.find((t) => t.id === id),
+    parent = all.find((t) => t.id === parentId);
   const [q, search] = useState(""),
     [view, mode] = useState("Список"),
     [filter, pick] = useState("Все"),
+    [operators, setOperators] = useState<string[]>([]),
     [offset, shift] = useState(0);
   const links = [
     ...s.orders.map((x) => ({
@@ -69,6 +63,7 @@ export function Tasks({
     .filter(
       (t) =>
         (t.body + " " + t.link).toLowerCase().includes(q.toLowerCase()) &&
+        (!operators.length || operators.includes(t.who)) &&
         {
           Все: true,
           Мои: t.who === "me",
@@ -79,11 +74,7 @@ export function Tasks({
           Открытые: !t.done,
         }[filter],
     )
-    .sort(
-      (a, b) =>
-        Number(a.done) - Number(b.done) ||
-        (a.due || "~").localeCompare(b.due || "~"),
-    );
+    .sort((a, b) => Number(a.done) - Number(b.done) || (a.due || "~").localeCompare(b.due || "~"));
   const open = (id: string) => go("tasks/" + id);
   const change = async (t: Item, v: string) => {
     const target = taskStates.find((x) => x === v);
@@ -96,30 +87,25 @@ export function Tasks({
       });
   };
   const status = (t: Item) => (
-    <select
-      aria-label="Статус задачи"
+    <CompactSelect
+      label="Статус задачи"
       disabled={core.busy || t.done}
       value={state(t)}
-      onChange={(e) => void change(t, e.target.value)}
-    >
-      {taskStates.map((x) => (
-        <option key={x}>{x}</option>
-      ))}
-    </select>
+      options={taskStates}
+      onChange={(value) => void change(t, value)}
+      allowEmpty={false}
+    />
   );
-  const person = (t: Item) =>
-    staff.find((p) => p.id === t.who)?.name || "Без исполнителя";
-  const due = (t: Item) => (
-    <small className={late(t) ? "late" : ""}>{when(t.due)}</small>
-  );
+  const person = (t: Item) => staff.find((p) => p.id === t.who)?.name || "Без исполнителя";
+  const due = (t: Item) => <small className={late(t) ? "late" : ""}>{when(t.due)}</small>;
   const title = (t: Item) => (
     <LinkButton onClick={() => open(t.id)}>
       {t.parent ? "↳ " : ""}
       {t.body}
     </LinkButton>
   );
-  const [stamp,setStamp]=useState(current?.stamp||"");
-  const [reason,setReason]=useState("");
+  const [stamp, setStamp] = useState(current?.stamp || "");
+  const [reason, setReason] = useState("");
   const [data, set] = useState<Work>(() => ({
     body: current?.body || "",
     who: current?.who || "me",
@@ -138,18 +124,36 @@ export function Tasks({
         <section className="record-content">
           <Card
             title={current ? "Задача" : "Новая задача"}
-            extra={current&&(current.done&&current.repeat==="Нет"?<Button disabled={core.busy} variant="secondary" onClick={async()=>{const reason=prompt("Причина возвращения в работу");if(reason?.trim()&&await core.mutate({type:"taskState",id:current.id,state:"В работе",stamp:current.stamp||"",reason}))go("tasks")}}>Вернуть в работу</Button>:status(current))}
+            extra={
+              current &&
+              (current.done && current.repeat === "Нет" ? (
+                <Button
+                  disabled={core.busy}
+                  variant="secondary"
+                  onClick={async () => {
+                    const reason = prompt("Причина возвращения в работу");
+                    if (
+                      reason?.trim() &&
+                      (await core.mutate({
+                        type: "taskState",
+                        id: current.id,
+                        state: "В работе",
+                        stamp: current.stamp || "",
+                        reason,
+                      }))
+                    )
+                      go("tasks");
+                  }}
+                >
+                  Вернуть в работу
+                </Button>
+              ) : (
+                status(current)
+              ))
+            }
           >
-            <fieldset
-              className="stack op-fields"
-              disabled={current?.done || core.busy}
-            >
-              <Input
-                name="Что нужно сделать"
-                type="textarea"
-                v={data.body}
-                set={(body) => patch({ body })}
-              />
+            <fieldset className="stack op-fields" disabled={current?.done || core.busy}>
+              <Input name="Что нужно сделать" type="textarea" v={data.body} set={(body) => patch({ body })} />
               <h3>Чек-лист</h3>
               {data.steps.map((x, i) => (
                 <div className="row" key={i}>
@@ -158,9 +162,7 @@ export function Tasks({
                     checked={x.done}
                     onChange={() =>
                       patch({
-                        steps: data.steps.map((a) =>
-                          a === x ? { ...x, done: !x.done } : a,
-                        ),
+                        steps: data.steps.map((a) => (a === x ? { ...x, done: !x.done } : a)),
                       })
                     }
                   />
@@ -169,27 +171,16 @@ export function Tasks({
                     value={x.name}
                     onChange={(e) =>
                       patch({
-                        steps: data.steps.map((a) =>
-                          a === x ? { ...x, name: e.target.value } : a,
-                        ),
+                        steps: data.steps.map((a) => (a === x ? { ...x, name: e.target.value } : a)),
                       })
                     }
                   />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      patch({ steps: data.steps.filter((a) => a !== x) })
-                    }
-                  >
+                  <button type="button" onClick={() => patch({ steps: data.steps.filter((a) => a !== x) })}>
                     ×
                   </button>
                 </div>
               ))}
-              <LinkButton
-                onClick={() =>
-                  patch({ steps: [...data.steps, { name: "", done: false }] })
-                }
-              >
+              <LinkButton onClick={() => patch({ steps: [...data.steps, { name: "", done: false }] })}>
                 + Добавить пункт
               </LinkButton>
               {!current?.done && (
@@ -197,7 +188,9 @@ export function Tasks({
                   disabled={
                     !data.body.trim() ||
                     !data.who ||
-                    data.steps.some((x) => !x.name.trim())|| (!!current&&current.due!==data.due&&!reason.trim()) || (!!current&&(current.stamp||"")!==stamp)
+                    data.steps.some((x) => !x.name.trim()) ||
+                    (!!current && current.due !== data.due && !reason.trim()) ||
+                    (!!current && (current.stamp || "") !== stamp)
                   }
                   onClick={async () => {
                     if (
@@ -205,7 +198,8 @@ export function Tasks({
                         type: "taskSave",
                         data,
                         id: current?.id || "",
-                        stamp,reason,
+                        stamp,
+                        reason,
                       })
                     )
                       go("tasks");
@@ -227,25 +221,50 @@ export function Tasks({
                   </div>
                 ))}
               {!current.done && !current.parent && (
-                <Button variant="secondary" onClick={()=>go("tasks/new/"+current.id)}>+ Подзадача</Button>
+                <Button variant="secondary" onClick={() => go("tasks/new/" + current.id)}>
+                  + Подзадача
+                </Button>
               )}
             </Card>
           )}
-          {current?.changes?.length?<Card title="История изменений">{current.changes.map((x,i)=><div className="list-item" key={i}><small>{when(x.at)}</small><p>{x.text}</p></div>)}</Card>:null}
-          {current&&(current.stamp||"")!==stamp&&!current.done&&<Card title="Задача изменена"><p>Загрузите свежую версию перед сохранением. Несохранённые поля будут заменены.</p><Button onClick={()=>{set({body:current.body,who:current.who,watch:current.watch||[],steps:current.steps||[],repeat:current.repeat,due:current.due,link:current.link||"",parent:current.parent||""});setStamp(current.stamp||"");setReason("")}}>Загрузить версию</Button></Card>}
+          {current?.changes?.length ? (
+            <Card title="История изменений">
+              {current.changes.map((x, i) => (
+                <div className="list-item" key={i}>
+                  <small>{when(x.at)}</small>
+                  <p>{x.text}</p>
+                </div>
+              ))}
+            </Card>
+          ) : null}
+          {current && (current.stamp || "") !== stamp && !current.done && (
+            <Card title="Задача изменена">
+              <p>Загрузите свежую версию перед сохранением. Несохранённые поля будут заменены.</p>
+              <Button
+                onClick={() => {
+                  set({
+                    body: current.body,
+                    who: current.who,
+                    watch: current.watch || [],
+                    steps: current.steps || [],
+                    repeat: current.repeat,
+                    due: current.due,
+                    link: current.link || "",
+                    parent: current.parent || "",
+                  });
+                  setStamp(current.stamp || "");
+                  setReason("");
+                }}
+              >
+                Загрузить версию
+              </Button>
+            </Card>
+          )}
         </section>
         <aside className="record-settings">
           <h2>Параметры</h2>
-          <fieldset
-            className="stack op-fields"
-            disabled={current?.done || core.busy}
-          >
-            <Input
-              name="Исполнитель"
-              v={data.who}
-              list={staff}
-              set={(who) => patch({ who })}
-            />
+          <fieldset className="stack op-fields" disabled={current?.done || core.busy}>
+            <Input name="Исполнитель" v={data.who} list={staff} set={(who) => patch({ who })} />
             <Input
               name="Наблюдатели"
               v={data.watch.join(",")}
@@ -259,7 +278,9 @@ export function Tasks({
               v={local(data.due)}
               set={(x) => patch({ due: x ? new Date(x).toISOString() : "" })}
             />
-            {!!current&&current.due!==data.due&&<Input name="Причина переноса срока" v={reason} set={setReason}/>}
+            {!!current && current.due !== data.due && (
+              <Input name="Причина переноса срока" v={reason} set={setReason} />
+            )}
             {!data.parent && (
               <Input
                 name="Повтор"
@@ -269,18 +290,11 @@ export function Tasks({
               />
             )}
             {!current && (
-              <Input
-                name="Связать с записью"
-                list={links}
-                v={data.link}
-                set={(link) => patch({ link, parent: "" })}
-              />
+              <Input name="Связать с записью" list={links} v={data.link} set={(link) => patch({ link, parent: "" })} />
             )}
             <Input
               name="Родительская задача"
-              list={all
-                .filter((t) => !t.parent && !t.done && t.id !== id)
-                .map((t) => ({ id: t.id, name: t.body }))}
+              list={all.filter((t) => !t.parent && !t.done && t.id !== id).map((t) => ({ id: t.id, name: t.body }))}
               v={data.parent}
               set={(parent) =>
                 patch({
@@ -291,11 +305,7 @@ export function Tasks({
               }
             />
           </fieldset>
-          {data.link && (
-            <a href={"#" + data.link}>
-              {links.find((x) => x.id === data.link)?.name}
-            </a>
-          )}
+          {data.link && <a href={"#" + data.link}>{links.find((x) => x.id === data.link)?.name}</a>}
         </aside>
       </div>
     );
@@ -307,25 +317,25 @@ export function Tasks({
     <>
       <div className="toolbar">
         <SearchBox value={q} onChange={search} placeholder="Поиск задач" />
-        <select value={filter} onChange={(e) => pick(e.target.value)}>
-          {[
-            "Все",
-            "Открытые",
-            "Мои",
-            "Поставленные мной",
-            "Наблюдаю",
-            "Просроченные",
-            "Повторяющиеся",
-          ].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+        <CompactSelect
+          label="Фильтр задач"
+          value={filter}
+          onChange={pick}
+          options={["Все", "Открытые", "Мои", "Поставленные мной", "Наблюдаю", "Просроченные", "Повторяющиеся"]}
+          allowEmpty={false}
+        />
+        <CompactSelect
+          label="Операторы"
+          placeholder="Все операторы"
+          options={getCRM(s).config.people}
+          multiple
+          value={operators}
+          onChange={setOperators}
+        />
+        <CreateAction label="Новая задача" onClick={() => go("tasks/new")} />
+        <div className="grow" />
         {["Список", "Канбан", "Календарь"].map((x) => (
-          <Button
-            key={x}
-            variant={view === x ? "primary" : "secondary"}
-            onClick={() => mode(x)}
-          >
+          <Button key={x} variant={view === x ? "primary" : "secondary"} onClick={() => mode(x)}>
             {x}
           </Button>
         ))}
@@ -338,9 +348,7 @@ export function Tasks({
               title(t),
               person(t),
               due(t),
-              t.steps?.length
-                ? t.steps.filter((x) => x.done).length + "/" + t.steps.length
-                : "—",
+              t.steps?.length ? t.steps.filter((x) => x.done).length + "/" + t.steps.length : "—",
               status(t),
             ])}
           />
@@ -348,12 +356,7 @@ export function Tasks({
       ) : view === "Канбан" ? (
         <Lanes
           storage="tasks"
-          move={(id, col) =>
-            void change(
-              all.find((t) => t.id === id)!,
-              col,
-            )
-          }
+          move={(id, col) => void change(all.find((t) => t.id === id)!, col)}
           lanes={taskStates.map((x, i) => ({
             id: x,
             name: x,
@@ -397,12 +400,7 @@ export function Tasks({
               <strong key={x}>{x}</strong>
             ))}
             {Array.from({ length: 42 }, (_, i) => {
-              const dt = new Date(
-                  month.getFullYear(),
-                  month.getMonth(),
-                  1 + i - start,
-                  12,
-                ),
+              const dt = new Date(month.getFullYear(), month.getMonth(), 1 + i - start, 12),
                 day = local(+dt).slice(0, 10);
               return (
                 <div

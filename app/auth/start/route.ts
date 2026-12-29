@@ -1,6 +1,12 @@
-import { chatGPTSignInPath } from "@/app/chatgpt-auth";
+import { safeNext } from "@/apps/core-api/infrastructure/auth";
 export function GET(req: Request) {
-  const url = new URL(req.url);
-  const path = chatGPTSignInPath(url.searchParams.get("next") || "/");
-  return new Response(null, {status: 302, headers: { Location: path, "Cache-Control": "no-store" }});
+  const next = new URL(req.url).searchParams.get("next") || "/";
+  const role = next.startsWith("/admin") ? "admin" : next.startsWith("/service") ? "service" : "customer";
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/login?role=" + role + "&next=" + encodeURIComponent(safeNext(role, next)),
+      "Cache-Control": "no-store",
+    },
+  });
 }

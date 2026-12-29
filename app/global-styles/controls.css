@@ -1,0 +1,268 @@
+.two-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.three-col {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.between {
+  justify-content: space-between;
+}
+.wrap {
+  flex-wrap: wrap;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.table-scroll {
+  overflow: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  white-space: nowrap;
+}
+th {
+  font-size: 12px;
+  font-weight: 600;
+  color: #789088;
+  background: #f4f8f6;
+  padding: 11px 12px;
+}
+td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #edf1ef;
+  font-size: 14px;
+  color: #2d4743;
+}
+tr:last-child td {
+  border-bottom: 0;
+}
+td strong {
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+}
+td small {
+  display: block;
+  color: #869a94;
+  font-size: 12px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  padding: 4px 8px;
+  gap: 5px;
+  font-weight: 600;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.badge i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge.gray {
+  color: #677a77;
+  background: #edf1ef;
+}
+.badge.green {
+  background: #dcf4e7;
+  color: #19805b;
+}
+.badge.blue {
+  background: #e4f0ff;
+  color: #326ba8;
+}
+.badge.amber {
+  background: #fff1d9;
+  color: #a67514;
+}
+.badge.red {
+  background: #ffebe7;
+  color: #b45142;
+}
+.toolbar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.searchbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #d7e1df;
+  border-radius: 8px;
+  background: white;
+  color: #7c948c;
+  min-width: 200px;
+  max-width: 340px;
+  padding: 0 10px;
+}
+.searchbox input {
+  border: 0;
+  padding: 10px 0;
+  outline: none !important;
+  background: transparent;
+}
+.searchbox .icon-btn {
+  width: 25px;
+  height: 25px;
+}
+.toolbar select {
+  width: auto;
+  max-width: 230px;
+}
+.segmented {
+  display: flex;
+  border: 1px solid #d7e1df;
+  border-radius: 8px;
+  background: #fff;
+  padding: 3px;
+  gap: 3px;
+}
+.segmented button {
+  border: 0;
+  background: white;
+  color: #6a8179;
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.segmented button.active {
+  background: #e6f4eb;
+  color: #086b55;
+}
+.kanban {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 16px;
+  align-items: flex-start;
+}
+.kanban-column {
+  width: 248px;
+  min-width: 248px;
+  background: #eaf0ee;
+  border: 1px solid #dde7e2;
+  border-radius: 12px;
+  padding: 10px;
+  min-height: 250px;
+}
+.kanban-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 3px 4px 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.kanban-heading span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #79ae9e;
+}
+.kanban-heading b {
+  margin-left: auto;
+  background: #d9e5e0;
+  color: #58776a;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+.kanban-sum {
+  color: #849892;
+  font-size: 12px;
+  padding: 0 4px 10px;
+}
+.kanban-card {
+  background: white;
+  border: 1px solid #dae4df;
+  padding: 13px;
+  margin: 0 0 9px;
+  border-radius: 9px;
+  cursor: grab;
+  box-shadow: 0 1px 2px #123b2b0d;
+}
+.kanban-card:hover {
+  border-color: #87bdae;
+}
+.kanban-card h3 {
+  font-size: 15px;
+  margin: 5px 0;
+}
+.kanban-card p {
+  color: #687e77;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+.kanban-card small {
+  font-size: 11px;
+  color: #8ba19a;
+}
+.kanban-card strong {
+  font-size: 16px;
+}
+.kanban-card .card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #edf1ef;
+  margin-top: 12px;
+  padding-top: 10px;
+  gap: 5px;
+}
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: #092d2b88;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(3px);
+}
+.modal {
+  background: #fff;
+  border-radius: 16px;
+  width: min(610px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  box-shadow: 0 20px 70px #09292044;
+}
+.modal.wide {
+  width: min(920px, 100%);
+}

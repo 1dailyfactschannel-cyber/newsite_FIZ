@@ -18,30 +18,19 @@ import {
 } from "lucide-react";
 import { upload } from "../api-client";
 import { Button } from "./index";
-export function RichEditor({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+export function RichEditor({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const ref = useRef<HTMLDivElement>(null),
     file = useRef<HTMLInputElement>(null),
     selection = useRef<Range | null>(null),
     [error, setError] = useState(""),
     [isUploading, setUploading] = useState(false);
   useEffect(() => {
-    if (
-      ref.current &&
-      ref.current.innerHTML !== value &&
-      document.activeElement !== ref.current
-    )
+    if (ref.current && ref.current.innerHTML !== value && document.activeElement !== ref.current)
       ref.current.innerHTML = value;
   }, [value]);
   function remember() {
     const s = window.getSelection();
-    if (s?.rangeCount && ref.current?.contains(s.anchorNode))
-      selection.current = s.getRangeAt(0).cloneRange();
+    if (s?.rangeCount && ref.current?.contains(s.anchorNode)) selection.current = s.getRangeAt(0).cloneRange();
   }
   function restore() {
     ref.current?.focus();
@@ -61,7 +50,7 @@ export function RichEditor({
     setUploading(true);
     setError("");
     try {
-      const { url } = await upload(f);
+      const { url } = await upload(f, "admin", "publication");
       exec("insertImage", url);
     } catch (e) {
       setError((e as Error).message);
@@ -150,19 +139,11 @@ export function RichEditor({
     </div>
   );
 }
-export function CoverPicker({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (v: string) => void;
-}) {
+export function CoverPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [state, setState] = useState("");
   return (
     <div className="cover-picker">
-      {value && (
-        <Image unoptimized width={100} height={65} src={value} alt="Обложка" />
-      )}
+      {value && <Image unoptimized width={100} height={65} src={value} alt="Обложка" />}
       <label className="file-btn">
         <ImagePlus size={17} /> {state || "Загрузить обложку"}
         <input
@@ -173,7 +154,7 @@ export function CoverPicker({
             if (!f) return;
             setState("Загрузка…");
             try {
-              onChange((await upload(f)).url);
+              onChange((await upload(f, "admin", "publication")).url);
               setState("");
             } catch (e) {
               setState((e as Error).message);

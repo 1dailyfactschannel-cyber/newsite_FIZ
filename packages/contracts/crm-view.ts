@@ -1,12 +1,7 @@
-import { stages, type Stage, type Order, type Snapshot } from "./index";
-import {
-  defaults,
-  type Config,
-  type CRM,
-  type RecordData,
-  type Extra,
-  type Filter,
-} from "./crm";
+import { serviceEligible, subscriptionState } from "./lifecycle";
+import { paymentStatusLabel } from "./payment";
+import { stages, type Stage, type Order, type Document, type Snapshot } from "./index";
+import { defaults, type Config, type CRM, type RecordData, type Extra, type Filter } from "./crm";
 export const split = (v: string) =>
   v
     .split(",")
@@ -47,18 +42,11 @@ export function record(o: Order, c: Config): RecordData {
   };
 }
 export function columnFor(o: Order, r: RecordData, c: Config) {
-  return (
-    c.columns.find((x) => x.id === r.column && x.stage === o.stage) ??
-    c.columns.find((x) => x.stage === o.stage)!
-  );
+  return c.columns.find((x) => x.id === r.column && x.stage === o.stage) ?? c.columns.find((x) => x.stage === o.stage)!;
 }
 export function visible(f: Extra, values: Record<string, string>, c: Config) {
   const [id, value] = f.condition.split("=");
-  return (
-    f.visible &&
-    (!f.role || f.role === c.people[0].role) &&
-    (!id || values[id] === value)
-  );
+  return f.visible && (!f.role || f.role === c.people[0].role) && (!id || values[id] === value);
 }
 export const builtins: Record<string, string> = {
   all: "Все заявки",
@@ -88,26 +76,16 @@ export function rowFor(s: Snapshot, o: Order, crm: CRM, time: number) {
     priority = c.priorities.find((x) => x.id === d.priority) ?? c.priorities[0];
   const docs = s.documents.filter((x) => x.orderId === o.id),
     tasks = r.items.filter((i) => !i.done && i.kind !== "Комментарий"),
-    next = tasks
-      .filter((i) => i.due)
-      .sort((a, b) => a.due.localeCompare(b.due))[0];
+    next = tasks.filter((i) => i.due).sort((a, b) => a.due.localeCompare(b.due))[0];
   const age = Math.floor((time - Date.parse(r.entered)) / 3600000),
     idle = Math.floor((time - Date.parse(r.updated)) / 3600000);
-  const due =
-    d.due ||
-    (priority.hours
-      ? new Date(Date.parse(o.created) + priority.hours * 3600000).toISOString()
-      : "");
+  const due = d.due || (priority.hours ? new Date(Date.parse(o.created) + priority.hours * 3600000).toISOString() : "");
   const late =
     !closed(o) &&
     (Date.parse(due) < time ||
       Date.parse(next?.due) < time ||
       !!(col.hours && age >= col.hours) ||
-      !!(
-        o.stage === "Новая заявка" &&
-        priority.response &&
-        time - Date.parse(o.created) > priority.response * 60000
-      ));
+      !!(o.stage === "Новая заявка" && priority.response && time - Date.parse(o.created) > priority.response * 60000));
   const cells: Record<string, string> = {
     ...d.values,
     customer: o.customer,
@@ -129,19 +107,14 @@ export function rowFor(s: Snapshot, o: Order, crm: CRM, time: number) {
     email: o.email,
     idle: String(idle),
     age: String(age),
-    chat: String(
-      s.tickets
-        .filter((t) => t.orderId === o.id)
-        .reduce((a, t) => a + (t.messages?.length || 0), 0),
-    ),
+    chat: String(s.tickets.filter((t) => t.orderId === o.id).reduce((a, t) => a + (t.messages?.length || 0), 0)),
   };
   for (const f of c.fields)
     if (f.type === "Вычисление") {
       const [a, b] = split(f.options);
       cells[f.id] = String((Number(cells[a]) || 0) * (Number(cells[b]) || 0));
     }
-  const date = (v: number) =>
-    new Date(v).toLocaleDateString("ru-RU", { timeZone: c.timezone });
+  const date = (v: number) => new Date(v).toLocaleDateString("ru-RU", { timeZone: c.timezone });
   const review = docs.some((x) => x.status === "На проверке");
   const flags: Record<string, boolean> = {
     all: true,
@@ -151,9 +124,7 @@ export function rowFor(s: Snapshot, o: Order, crm: CRM, time: number) {
     active: !closed(o),
     attention: !closed(o) && (late || review || !d.owner),
     late,
-    today: [due, ...tasks.map((i) => i.due)].some(
-      (v) => v && date(Date.parse(v)) === date(time),
-    ),
+    today: [due, ...tasks.map((i) => i.due)].some((v) => v && date(Date.parse(v)) === date(time)),
     remind: tasks.some((i) => i.kind === "Напоминание"),
     waiting: docs.some((x) => /заполнения|доработке/.test(x.status)),
     unpaid: o.payment === "Не оплачено" && !closed(o),
@@ -197,6 +168,7 @@ export function rowFor(s: Snapshot, o: Order, crm: CRM, time: number) {
   return {
     o,
     r,
+    paymentDisplay: paymentStatusLabel(o, s),
     cells,
     flags,
     col,
@@ -210,9 +182,7 @@ export function rowFor(s: Snapshot, o: Order, crm: CRM, time: number) {
 export type Row = ReturnType<typeof rowFor>;
 export function timedEvents(s: Snapshot, time: number) {
   const crm = getCRM(s);
-  const active = new Set(
-    crm.config.rules.filter((x) => x.enabled).map((x) => x.event),
-  );
+  const active = new Set(crm.config.rules.filter((x) => x.enabled).map((x) => x.event));
   return s.orders.flatMap((o) => {
     const r = crm.records[o.id],
       events: {
@@ -230,7 +200,8 @@ export function timedEvents(s: Snapshot, time: number) {
       active.has("Продление подписки") &&
       billing >= time - 86400000 &&
       billing <= time + 7 * 86400000 &&
-      o.stage !== "Отменён"
+      serviceEligible(o) &&
+      subscriptionState(o) === "active"
     )
       events.push({
         event: "Продление подписки",
@@ -240,9 +211,7 @@ export function timedEvents(s: Snapshot, time: number) {
       for (const i of r.items)
         if (i.kind === "Напоминание" && !i.done && Date.parse(i.due) <= time)
           events.push({ event: "Напоминание", key: i.id });
-    return events
-      .filter((e) => !r.fired?.includes(e.key))
-      .map((e) => ({ ...e, o, r }));
+    return events.filter((e) => !r.fired?.includes(e.key)).map((e) => ({ ...e, o, r }));
   });
 }
 
@@ -251,13 +220,9 @@ function check(value: unknown, message: string): asserts value {
 }
 export function orderTransition(from: Stage, to: Stage) {
   if (from === to) return;
-  if (from === "Завершён" || from === "Отменён")
-    throw new Error("Закрытый заказ нельзя переместить");
+  if (from === "Завершён" || from === "Отменён") throw new Error("Закрытый заказ нельзя переместить");
   if (to === "Отменён") return;
-  if (
-    !stages.includes(to) ||
-    Math.abs(stages.indexOf(to) - stages.indexOf(from)) !== 1
-  )
+  if (!stages.includes(to) || Math.abs(stages.indexOf(to) - stages.indexOf(from)) !== 1)
     throw new Error("Перемещайте заказ на соседний этап");
 }
 export function validateFields(c: Config, r: RecordData, column: string) {
@@ -268,18 +233,13 @@ export function validateFields(c: Config, r: RecordData, column: string) {
     if (
       f.required ||
       f.stage === column ||
-      split(c.columns.find((x) => x.id === column)?.required || "").includes(
-        f.id,
-      )
+      split(c.columns.find((x) => x.id === column)?.required || "").includes(f.id)
     )
       check(v.trim(), "Заполните поле «" + f.name + "»");
     if (!v) continue;
     const fail = "Проверьте поле «" + f.name + "»";
     if (["Процент", "Число", "Сумма"].includes(f.type))
-      check(
-        Number.isFinite(+v) && (f.type !== "Процент" || (+v >= 0 && +v <= 100)),
-        fail,
-      );
+      check(Number.isFinite(+v) && (f.type !== "Процент" || (+v >= 0 && +v <= 100)), fail);
     if (["Список", "Справочник", "Множественный выбор"].includes(f.type))
       check(
         split(v).every((x) => split(f.options).includes(x)),
@@ -291,59 +251,85 @@ export function validateFields(c: Config, r: RecordData, column: string) {
   }
 }
 
-export function validateMove(s: Snapshot,o: Order,id: string) {
-  const crm=getCRM(s),c=crm.config,r=crm.records[o.id]??record(o,c);
+export function validateMove(s: Snapshot, o: Order, id: string, actorRole?: string) {
+  const crm = getCRM(s),
+    c = crm.config,
+    r = crm.records[o.id] ?? record(o, c);
   const from = columnFor(o, r, c),
     to = c.columns.find((x) => x.id === id);
   check(to, "Столбец не найден");
   if (from.id === id) return to;
   check(!closed(o) && !r.details.archived, "Заявка закрыта");
-  check(
-    !from.allowed || split(from.allowed).includes(id),
-    "Переход не разрешён настройками",
-  );
-  check(
-    !to.role || to.role === c.people[0].role,
-    "Этап недоступен для этой роли",
-  );
+  check(!from.allowed || split(from.allowed).includes(id), "Переход не разрешён настройками");
+  check(!to.role || to.role === (actorRole ?? c.people[0].role), "Этап недоступен для этой роли");
   const digital = /softpos|android/i.test(o.product);
-  if (!(
-    digital &&
-    ((o.stage === "Ожидает оплату" && to.stage === "Подключение") ||
-      (o.stage === "Подключение" && to.stage === "Ожидает оплату"))
-  ))
-    orderTransition(o.stage, to.stage);
   if (
-    to.paidOnly ||
-    ["Комплектация", "Доставка", "Подключение", "Завершён"].includes(to.stage)
+    !(
+      digital &&
+      ((o.stage === "Ожидает оплату" && to.stage === "Подключение") ||
+        (o.stage === "Подключение" && to.stage === "Ожидает оплату"))
+    )
   )
+    orderTransition(o.stage, to.stage);
+  if (to.paidOnly || ["Комплектация", "Доставка", "Подключение", "Завершён"].includes(to.stage))
     check(o.payment === "Оплачено", "Сначала подтвердите оплату");
   if (to.limit)
     check(
       s.orders.filter(
-        (x) =>
-          columnFor(x, crm.records[x.id] ?? record(x, c), c).id === id &&
-          !crm.records[x.id]?.details.archived,
+        (x) => columnFor(x, crm.records[x.id] ?? record(x, c), c).id === id && !crm.records[x.id]?.details.archived,
       ).length < to.limit,
       "Достигнут лимит столбца",
     );
+  if (o.requiresInvoice && to.id === "bank2") check(formsReviewed(s, o.id), "Сначала проверьте все анкеты и документы");
   validateFields(c, r, id);
   return to;
 }
-export function moveIssue(s:Snapshot,o:Order,column:string){
-  try { validateMove(s,o,column);return ""; }
-  catch(e){return e instanceof Error?e.message:"Переход недоступен";}
+export function formsReviewed(s: Snapshot, orderId: string) {
+  const required = s.documents.filter((d) => d.orderId === orderId && d.form);
+  return required.length > 0 && required.every((d) => d.status === "Принят");
+}
+/** Shared preflight; Core API validates again against the current snapshot. */
+export function finalDocumentIssue(
+  s: Snapshot,
+  order: Order,
+  kind: NonNullable<Document["finalFile"]>["kind"],
+): string {
+  if (order.stage === "Отменён") return "Заявка отменена";
+  if (order.payment !== "Оплачено") return "Итоговые документы выдаются после полной оплаты";
+  // A receipt confirms payment and must not wait for the bank. Legacy orders keep their existing workflow.
+  if (!order.requiresInvoice || kind === "receipt") return "";
+  if (!formsReviewed(s, order.id)) return "Сначала примите все назначенные документы";
+  const status = s.crm?.records[order.id]?.details.bankStatus;
+  if (status !== "Одобрено" && status !== "Подключено") return "Сначала отметьте одобрение банка";
+  return "";
 }
 
-export function ruleIssue(rule: Config["rules"][number],event: string,cells: Record<string,string>){
-  if(!rule.enabled)return "Правило отключено";
-  if(rule.event!==event)return "Другое событие";
-  if(rule.conditions?.length){
-    const test=(cond:NonNullable<typeof rule.conditions>[number])=>{
-      const a=cells[cond.field]||"", b=cond.value;
-      return cond.op==="="?a===b:cond.op==="≠"?a!==b:cond.op==="пусто"?!a:a.toLowerCase().includes(b.toLowerCase());
+export function moveIssue(s: Snapshot, o: Order, column: string) {
+  try {
+    validateMove(s, o, column);
+    return "";
+  } catch (e) {
+    return e instanceof Error ? e.message : "Переход недоступен";
+  }
+}
+
+export function ruleIssue(rule: Config["rules"][number], event: string, cells: Record<string, string>) {
+  if (!rule.enabled) return "Правило отключено";
+  if (rule.event !== event) return "Другое событие";
+  if (rule.conditions?.length) {
+    const test = (cond: NonNullable<typeof rule.conditions>[number]) => {
+      const a = cells[cond.field] || "",
+        b = cond.value;
+      return cond.op === "="
+        ? a === b
+        : cond.op === "≠"
+          ? a !== b
+          : cond.op === "пусто"
+            ? !a
+            : a.toLowerCase().includes(b.toLowerCase());
     };
-    if(!(rule.matchAll===false?rule.conditions.some(test):rule.conditions.every(test)))return "Условие не выполнено";
-  }else if(rule.value&&cells[rule.field]!==rule.value)return "Условие не выполнено";
+    if (!(rule.matchAll === false ? rule.conditions.some(test) : rule.conditions.every(test)))
+      return "Условие не выполнено";
+  } else if (rule.value && cells[rule.field] !== rule.value) return "Условие не выполнено";
   return "";
 }

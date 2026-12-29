@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed } from "./fixtures/seed";
 import { applyCommand } from "../apps/core-api/application/commands";
 
 test("переписка, прочтение и оценка закрытого обращения", () => {

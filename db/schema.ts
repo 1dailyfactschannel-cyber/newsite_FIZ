@@ -1,4 +1,6 @@
 import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+import type { AccountRole } from "../packages/contracts/identity";
+import type { Snapshot, CustomerProfile } from "../packages/contracts";
 const id = () => text("id").primaryKey();
 const str = (name: string) => text(name).notNull();
 export const orders = sqliteTable("orders", {
@@ -96,14 +98,43 @@ export const customers = sqliteTable("customers", {
   email: str("email"),
   city: str("city"),
 });
-export const metadata = sqliteTable("metadata", {
+export const legacyMetadata = sqliteTable("metadata", {
   id: id(),
   value: str("value"),
 });
 
 // Private, bounded demo snapshots. The original shared tables remain archival.
-export const workspaces = sqliteTable("demo_workspaces", {
+export const legacyWorkspaces = sqliteTable("demo_workspaces", {
   id: id(),
   version: integer("version").notNull(),
   data: str("data"),
+});
+
+// Independent clean dev tables. Historical tables are never read by the new application.
+export const accounts = sqliteTable("dev_accounts", {
+  id: id(),
+  email: str("email").unique(),
+  role: str("role").$type<AccountRole>(),
+  passwordHash: str("password_hash"),
+  mustChange: integer("must_change", { mode: "boolean" }).notNull().default(true),
+  attempts: integer("attempts").notNull().default(0),
+  blockedUntil: integer("blocked_until", { mode: "timestamp_ms" }),
+  profile: text("profile", { mode: "json" }).$type<CustomerProfile>(),
+});
+export const sessions = sqliteTable("dev_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  accountId: str("account_id").references(() => accounts.id, { onDelete: "cascade" }),
+  expires: integer("expires", { mode: "timestamp_ms" }).notNull(),
+});
+export const workspaces = sqliteTable("dev_platform_state", {
+  id: id(),
+  version: integer("version").notNull(),
+  data: text("data", { mode: "json" }).$type<Snapshot>().notNull(),
+});
+export const metadata = sqliteTable("dev_metadata", { id: id(), value: str("value") });
+export const media = sqliteTable("dev_media", {
+  id: id(),
+  owner: str("owner").references(() => accounts.id),
+  mime: str("mime"),
+  objectKey: str("object_key"),
 });

@@ -1,0 +1,197 @@
+.paymob-reference .lk-prov-it {
+  display: flex;
+  gap: 11px;
+  align-items: center;
+  font: 500 13.5px var(--font-b);
+  color: var(--mauve);
+}
+.paymob-reference .lk-prov-it.done {
+  color: #0b7a4c;
+}
+.paymob-reference .lk-prov-it.run {
+  color: var(--tx-p);
+}
+.paymob-reference .lk-prov-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-p);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.paymob-reference .lk-prov-it.done .lk-prov-dot {
+  background: rgba(15, 169, 104, 0.14);
+  border-color: rgba(15, 169, 104, 0.45);
+}
+.paymob-reference .lk-prov-it.run .lk-prov-dot {
+  border-color: var(--amber);
+  animation: pulseDot 1.2s infinite;
+}
+.paymob-reference .lk-act-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.paymob-reference .lk-act-form {
+  display: grid;
+  gap: 11px;
+}
+.paymob-reference .lk-act-form .in {
+  max-width: 220px;
+}
+.paymob-reference .lk-act-hint {
+  font: 500 12px var(--font-m);
+  color: var(--mauve);
+}
+.paymob-reference .lk-act-hint b {
+  color: var(--ink);
+  background: rgba(255, 216, 77, 0.4);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.paymob-reference .lk-act-note {
+  font: 400 11.5px var(--font-b);
+  color: var(--mut-p);
+  margin-top: 12px;
+}
+.paymob-reference .lk-inv-sum {
+  font: 800 30px var(--font-d);
+  color: var(--ink);
+}
+.paymob-reference .lk-inv-sum small {
+  font: 500 14px var(--font-m);
+  color: var(--mauve);
+}
+.paymob-reference .lk-inv-sub {
+  font: 400 12.5px var(--font-b);
+  color: var(--mut-p);
+  margin: 5px 0 16px;
+}
+.paymob-reference .lk-paid {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #0b7a4c;
+  font: 600 13px var(--font-b);
+  margin-bottom: 14px;
+}
+.paymob-reference .lk-methods {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.paymob-reference .lk-meth {
+  flex: 1;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-p);
+  background: #fff;
+  font: 600 12.5px var(--font-b);
+  cursor: pointer;
+  color: var(--mauve);
+  transition: 0.18s;
+}
+.paymob-reference .lk-meth.sel {
+  border-color: var(--violet-deep);
+  color: var(--violet-deep-2);
+  background: rgba(84, 22, 198, 0.05);
+}
+.paymob-reference .lk-meth:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+.paymob-reference .lk-docs {
+  display: grid;
+  gap: 10px;
+}
+.paymob-reference .lk-doc {
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  padding: 12px;
+  border: 1.5px dashed var(--line-p);
+  border-radius: 14px;
+}
+.paymob-reference .lk-doc-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(84, 22, 198, 0.09);
+  color: var(--violet-deep);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.paymob-reference .lk-doc-info {
+  flex: 1;
+  min-width: 0;
+}
+.paymob-reference .lk-doc-info b {
+  font: 600 13.5px var(--font-b);
+  display: block;
+}
+.paymob-reference .lk-doc-info span {
+  font: 400 11.5px var(--font-b);
+  color: var(--mut-p);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paymob-reference .lk-msgs {
+  display: grid;
+  gap: 8px;
+  max-height: 230px;
+  overflow-y: auto;
+  padding: 4px;
+  margin-bottom: 12px;
+}
+.paymob-reference .lk-msg {
+  max-width: 88%;
+  padding: 11px 13px;
+  border-radius: 14px;
+  font: 400 13px/1.55 var(--font-b);
+}
+.paymob-reference .lk-msg-m {
+  background: var(--paper-2);
+  color: var(--tx-p);
+  justify-self: start;
+  border-bottom-left-radius: 4px;
+}
+.paymob-reference .lk-msg-u {
+  background: var(--violet-btn);
+  color: #fff;
+  justify-self: end;
+  border-bottom-right-radius: 4px;
+}
+.paymob-reference .lk-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mauve);
+  display: inline-block;
+  margin-right: 4px;
+  animation: blink 1s infinite;
+}
+.paymob-reference .lk-typing i:nth-child(2) {
+  animation-delay: 0.18s;
+}
+.paymob-reference .lk-typing i:nth-child(3) {
+  animation-delay: 0.36s;
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}

@@ -1,56 +1,52 @@
 "use client";
-import { useState } from "react";
+import { NotificationCenter } from "../../packages/ui/notification-center";
+import { customerAlertEnabled, serviceLabels } from "../../packages/contracts/lifecycle";
+import { useState, useEffect } from "react";
+import { OrderForms, PendingForms, orderForms } from "./order-documents";
+import { paymentStatusLabel } from "../../packages/contracts/payment";
+import { InvoiceSummary } from "../../packages/ui/invoice-summary";
 import { Finance } from "./finance";
 import { Profile, CustomerSettings, CustomerChat } from "./customer-tools";
 import { useSection } from "../../packages/ui/use-section";
+import { CustomerCheckout } from "./customer-checkout";
 import { useCore } from "../../packages/api-client";
-import {
-  money,
-  stages,
-  type Order,
-  type Ticket,
-} from "../../packages/contracts";
-import {
-  Badge,
-  Button,
-  Card,
-  Empty,
-  Icon,
-  LinkButton,
-  Progress,
-  Shell,
-  Table,
-  type NavGroup,
-} from "../../packages/ui";
-import {
-  Checkout,
-  OrderDetail,
-  TicketCreate,
-} from "../../packages/ui/order-tools";
+import { money, stages, type Document, type Order, type Ticket } from "../../packages/contracts";
+import { Badge, Button, Card, Empty, Icon, LinkButton, Progress, Shell, Table, type NavGroup } from "../../packages/ui";
+import { OrderDetail, DocumentDetail, TicketCreate } from "../../packages/ui/order-tools";
 export default function CustomerPortal({
-  initialCustomer = "ООО «Вектор»",
+  initialCustomer = "",
   initialOrder,
 }: {
   initialCustomer?: string;
   initialOrder?: string;
 }) {
-  const core = useCore(),
+  const core = useCore("customer"),
     d = core.data;
-  const [customer, setCustomer] = useState(""),
-    [topic, setTopic] = useState(""),
-    [replacement, setReplacement] = useState(false),
+  const [topic, setTopic] = useState(""),
+    [replacement, setReplacement] = useState(""),
     [ticketTab, setTicketTab] = useState<"active" | "closed">("active"),
     [order, setOrder] = useState<Order | null>(null),
+    [form, setForm] = useState<Document | null>(null),
     [ticket, setTicket] = useState<Ticket | null>(null),
     [checkout, setCheckout] = useState(false),
     [newTicket, setNewTicket] = useState(false);
-  const target = customer || d?.orders.find((o) => o.id === initialOrder)?.customer || initialCustomer;
+  const target = d?.orders.find((o) => o.id === initialOrder)?.customer || initialCustomer;
   const org = d?.customers.find((c) => c.name === target) || d?.customers[0];
-  const name = org?.name || customer;
-  const orders = d?.orders.filter((o) => o.customer === name) || [],
+  const name = org?.name || initialCustomer;
+  // Core API has already projected records by authenticated ownership. Names are display labels.
+  const orders = d?.orders || [],
     tickets = d?.tickets.filter((t) => t.customer === name) || [],
     devices = d?.devices.filter((t) => t.customer === name) || [],
-    documents = d?.documents.filter((t) => t.customer === name && t.status === "Принят" && !!t.finalFile) || [];
+    documents = d?.documents.filter((t) => t.status === "Принят" && !!t.finalFile) || [];
+  const alerts = (d?.serviceAlerts ?? []).filter((a) => customerAlertEnabled(a.kind, d?.profile));
+  const forms = orderForms(core, orders);
+  const pendingCount = forms.filter((doc) => !["Принят", "На проверке"].includes(doc.status)).length;
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (!core.busy && !form && !order) void core.refresh();
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [core, form, order]);
   const nav: NavGroup[] = [
     {
       label: "Мой бизнес",
@@ -62,13 +58,14 @@ export default function CustomerPortal({
           icon: "ShoppingCart",
           count: orders.length,
         },
+        { id: "forms", label: "На заполнение", icon: "FileText", count: pendingCount },
         { id: "devices", label: "Устройства", icon: "Monitor" },
         { id: "plans", label: "Финансы", icon: "Wallet" },
         {
           id: "documents",
           label: "Документация",
           icon: "FileText",
-          count: documents.filter((x) => x.status !== "Принят").length,
+          count: documents.length,
         },
       ],
     },
@@ -84,17 +81,22 @@ export default function CustomerPortal({
       ],
     },
   ];
+  function openTicket(t: Ticket) {
+    setTicket(t);
+    setPage("support");
+    if ((t.messages ?? []).filter((m) => m.author !== "Клиент").length > (t.customerReadCount ?? 0)) {
+      void core.mutate({ type: "readTicket", id: t.id });
+    }
+  }
   const titles: Record<string, [string, string]> = {
-    dashboard: [
-      "Мой бизнес",
-      "Ваши заказы, оборудование и необходимые действия",
-    ],
+    dashboard: ["Мой бизнес", "Ваши заказы, оборудование и необходимые действия"],
     profile: ["Профиль", "Ваши личные данные"],
     orders: ["Мои заказы", "Отслеживайте комплектацию, оплату и подключение"],
     devices: ["Мои устройства", "Цифровые паспорта оборудования"],
     locations: ["Торговые точки", "Оборудование по местам эксплуатации"],
     payments: ["Платёжные подключения", "Заявки и этапы активации"],
     plans: ["Финансы", "Покупки, тарифы и сроки обслуживания"],
+    forms: ["На заполнение", "Анкеты и документы по текущим заказам"],
     documents: ["Документация", "Итоговые документы клиента"],
     notifications: ["Уведомления", "Новые ответы и сроки обслуживания"],
     support: ["Поддержка", "Вопросы по покупке, подключению и работе"],
@@ -103,12 +105,10 @@ export default function CustomerPortal({
     settings: ["Настройки", "Уведомления и безопасность"],
   };
   const [page, setPage] = useSection(titles);
-  const current = orders.find(
-    (o) => o.stage !== "Завершён" && o.stage !== "Отменён",
-  );
+  const current = orders.find((o) => o.stage !== "Завершён" && o.stage !== "Отменён");
   const orderTable = (
     <Table
-      columns={["Номер", "Решение", "Сумма", "Статус"]}
+      columns={["Номер", "Решение", "Сумма", "Статус", "Оплата"]}
       rows={orders.map((o) => [
         <LinkButton key="id" onClick={() => setOrder(o)}>
           {o.id}
@@ -116,6 +116,7 @@ export default function CustomerPortal({
         o.product,
         money(o.amount),
         <Badge key="s">{o.stage}</Badge>,
+        <Badge key="p">{paymentStatusLabel(o, core.data ?? undefined)}</Badge>,
       ])}
     />
   );
@@ -131,46 +132,40 @@ export default function CustomerPortal({
       subtitle={titles[page][1]}
       core={core}
       identity="Личный кабинет"
-      accountItems={[{id: "profile", label: "Профиль", icon: "Users"}, {id: "settings", label: "Настройки", icon: "Settings"}]}
+      accountItems={[
+        { id: "profile", label: "Профиль", icon: "Users" },
+        { id: "settings", label: "Настройки", icon: "Settings" },
+      ]}
       notificationPage="notifications"
-      notificationCount={(d?.profile?.notifyFiscal === false ? 0 : orders.filter(o=>d?.fiscalReminderIds?.includes(o.id)).length) + (d?.profile?.notifyReplies === false ? 0 : tickets.reduce((sum,t) => sum + Math.max(0, (t.messages ?? []).filter(m => m.author !== "Клиент").length - (t.customerReadCount ?? 0)),0))}
+      notificationCount={
+        d?.notificationCenter?.filter((n) => !n.read).length ??
+        alerts.length +
+          (d?.profile?.notifyReplies === false
+            ? 0
+            : tickets.reduce(
+                (sum, t) =>
+                  sum +
+                  Math.max(
+                    0,
+                    (t.messages ?? []).filter((m) => m.author !== "Клиент").length - (t.customerReadCount ?? 0),
+                  ),
+                0,
+              ))
+      }
       actions={
-        ["profile", "settings"].includes(page) ? undefined : <>
-          <select
-            aria-label="Демонстрационная организация"
-            style={{ width: "auto", maxWidth: 220 }}
-            value={name}
-            onChange={(e) => setCustomer(e.target.value)}
-          >
-            {d?.customers.map((c) => (
-              <option key={c.id}>{c.name}</option>
-            ))}
-          </select>
-          <Button
-            onClick={() =>
-              ["support", "repair"].includes(page)
-                ? setNewTicket(true)
-                : setCheckout(true)
-            }
-          >
-            {["support", "repair"].includes(page)
-              ? "Новое обращение"
-              : "Новый заказ"}
-          </Button>
-        </>
+        ["profile", "settings"].includes(page) ? undefined : (
+          <>
+            <Button onClick={() => (["support", "repair"].includes(page) ? setNewTicket(true) : setCheckout(true))}>
+              {["support", "repair"].includes(page) ? "Новое обращение" : "Новый заказ"}
+            </Button>
+          </>
+        )
       }
     >
       {!d ? null : page === "dashboard" ? (
         <>
           <div className="two-col">
-            <Card
-              title="Текущий заказ"
-              extra={
-                <LinkButton onClick={() => setPage("orders")}>
-                  Все заказы
-                </LinkButton>
-              }
-            >
+            <Card title="Текущий заказ" extra={<LinkButton onClick={() => setPage("orders")}>Все заказы</LinkButton>}>
               {current ? (
                 <>
                   <div className="row between">
@@ -181,13 +176,13 @@ export default function CustomerPortal({
                     <Badge>{current.stage === "Комплектация" ? "Сборка и настройка" : current.stage}</Badge>
                   </div>
                   <div className="separator" />
-                  <Progress
-                    stages={stages.slice(0, -1)}
-                    current={current.stage}
-                  />
+                  <Progress stages={stages.slice(0, -1)} current={current.stage} />
                   <Button variant="secondary" onClick={() => setOrder(current)}>
                     Детали заказа
                   </Button>
+                  {current.payment !== "Оплачено" && (
+                    <Button onClick={() => setPage("orders")}>Перейти к оплате</Button>
+                  )}
                 </>
               ) : (
                 <Empty text="Нет открытых заказов" />
@@ -195,48 +190,86 @@ export default function CustomerPortal({
             </Card>
             <div>
               <Card title="Требуются действия">
-                {documents.length ? (
-                  documents.map((x) => (
-                    <div className="list-item" key={x.id}>
-                      <a href={x.finalFile?.url} download={x.finalFile?.name}>{x.title}</a>
-                      <div className="row between">
-                        <span className="small muted">{x.orderId}</span>
-                        <Badge>{x.status}</Badge>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <Empty text="Нет ожидающих документов" />
+                <PendingForms forms={forms} onOpen={setForm} />
+                {pendingCount > 0 && (
+                  <Button variant="secondary" onClick={() => setPage("forms")}>
+                    Все документы на заполнение
+                  </Button>
                 )}
               </Card>
-              <Card
-                title="Поддержка"
-                extra={
-                  <LinkButton onClick={() => setPage("support")}>
-                    Все обращения
-                  </LinkButton>
-                }
-              >
-                {tickets.filter((t) => t.status !== "Закрыта").map((t) => (
-                  <div className="list-item row between" key={t.id}>
-                    <LinkButton onClick={() => { setTicket(t); setPage("support"); if ((t.messages ?? []).filter(m => m.author !== "Клиент").length > (t.customerReadCount ?? 0)) void core.mutate({type:"readTicket",id:t.id}); }}>
-                      {t.subject}
-                    </LinkButton>
-                    <Badge>{t.status}</Badge>
-                  </div>
-                ))}
+              <Card title="Поддержка" extra={<LinkButton onClick={() => setPage("support")}>Все обращения</LinkButton>}>
+                {tickets
+                  .filter((t) => t.status !== "Закрыта")
+                  .map((t) => (
+                    <div className="list-item row between" key={t.id}>
+                      <LinkButton onClick={() => openTicket(t)}>{t.subject}</LinkButton>
+                      <Badge>{t.status}</Badge>
+                    </div>
+                  ))}
               </Card>
             </div>
           </div>
         </>
       ) : page === "notifications" ? (
-        <Card title="Напоминания">{orders.filter(o=>d?.fiscalReminderIds?.includes(o.id)).map(o=><div className="list-item" key={o.id}><p>Замена ФН: {o.id} · {o.fiscalExpiresOn}</p><Button variant="secondary" onClick={()=>void core.mutate({type:"dismissFiscalReminder",id:o.id})}>Прочитано</Button></div>)}<Button onClick={()=>setPage("support")}>Ответы поддержки</Button></Card>
+        d?.notificationCenter ? (
+          <NotificationCenter core={core} role="customer" />
+        ) : (
+          <Card title="Напоминания">
+            {alerts.map((a) => (
+              <div className="list-item" key={a.orderId + a.kind + a.date}>
+                <p>
+                  {serviceLabels[a.kind]}: {a.orderId} · {a.date} ·{" "}
+                  {a.daysLeft < 0 ? "Просрочено на " + -a.daysLeft + " дн." : "Осталось " + a.daysLeft + " дн."}
+                </p>
+                <Button
+                  variant="secondary"
+                  onClick={() =>
+                    void core.mutate({ type: "dismissServiceReminder", id: a.orderId, kind: a.kind, date: a.date })
+                  }
+                >
+                  Прочитано
+                </Button>
+              </div>
+            ))}
+            {!alerts.length && <p className="muted">Нет новых напоминаний</p>}
+            <Button onClick={() => setPage("support")}>Ответы поддержки</Button>
+          </Card>
+        )
       ) : page === "profile" ? (
         <Profile core={core} />
       ) : page === "settings" ? (
         <CustomerSettings core={core} />
       ) : page === "orders" ? (
-        <Card>{orderTable}</Card>
+        <>
+          <Card>{orderTable}</Card>
+          {orders.some((o) => o.shipmentTracking?.length) && (
+            <Card title="Доставка">
+              <Table
+                columns={["Заказ", "Перевозчик", "Трек-номер", "Статус", "Ожидается"]}
+                rows={orders.flatMap((o) =>
+                  (o.shipmentTracking ?? []).map((t) => [
+                    o.id,
+                    t.carrier || "—",
+                    t.trackingNumber || "—",
+                    t.status,
+                    t.expectedOn || "—",
+                  ]),
+                )}
+              />
+            </Card>
+          )}
+          {orders
+            .filter(
+              (o) =>
+                o.stage !== "Отменён" &&
+                (o.payment !== "Оплачено" || o.paymentMethod || d.ops?.invoices.some((i) => i.order === o.id)),
+            )
+            .map((o) => (
+              <InvoiceSummary key={o.id} core={core} order={o} />
+            ))}
+        </>
+      ) : page === "forms" ? (
+        <OrderForms forms={forms} onOpen={setForm} />
       ) : page === "devices" || page === "locations" ? (
         <div className="three-col">
           {devices.length ? (
@@ -255,7 +288,12 @@ export default function CustomerPortal({
                       ["Серийный номер", dev.serial],
                       ["Торговая точка", dev.location],
                       ["Версия ПО", dev.version],
-                      ["Гарантия", dev.warranty],
+                      [
+                        "Гарантия",
+                        dev.warranty ||
+                          (!dev.returnedAt ? orders.find((o) => o.id === dev.orderId)?.warrantyExpiresOn : "") ||
+                          "Не задано",
+                      ],
                     ].map(([k, v]) => (
                       <div key={k}>
                         <small>{k}</small>
@@ -265,7 +303,10 @@ export default function CustomerPortal({
                   </div>
                   <Button
                     variant="secondary"
-                    onClick={() => { setTopic(dev.model + " · " + dev.serial); setNewTicket(true); }}
+                    onClick={() => {
+                      setTopic(dev.model + " · " + dev.serial);
+                      setNewTicket(true);
+                    }}
                   >
                     Обращение по устройству
                   </Button>
@@ -278,48 +319,65 @@ export default function CustomerPortal({
         </div>
       ) : page === "documents" ? (
         <Card>
-          <p className="muted">Окончательные чеки и договоры клиента.</p>
+          <p className="muted">Постоянный архив договоров, чеков, соглашений и документов об оказании услуг.</p>
           <Table
-            columns={["Документ", "Заказ", "Файл"]}
+            columns={["Документ", "Заказ", "Дата", "Файл"]}
             rows={documents.map((x) => [
               x.title,
               x.orderId,
-              <a key="file" href={x.finalFile?.url} download={x.finalFile?.name}>Скачать</a>,
+              new Date(x.updated).toLocaleDateString("ru-RU"),
+              <a key="file" href={x.finalFile?.url + "?role=customer"} download={x.finalFile?.name}>
+                Скачать
+              </a>,
             ])}
           />
         </Card>
       ) : page === "support" || page === "repair" ? (
-        ticket ? <CustomerChat core={core} ticket={ticket} onClose={() => setTicket(null)} /> : <Card>
-          <div className="row wrap" role="group" aria-label="Обращения">
-            <Button variant={ticketTab === "active" ? "primary" : "secondary"} onClick={() => setTicketTab("active")}>Активные обращения</Button>
-            <Button variant={ticketTab === "closed" ? "primary" : "secondary"} onClick={() => setTicketTab("closed")}>Завершённые</Button>
-          </div>
-          <Table
-            columns={["Обращение", "Номер", "Категория", "Статус"]}
-            rows={tickets
-              .filter((t) => ticketTab === "closed" ? t.status === "Закрыта" : t.status !== "Закрыта")
-              .map((t) => [
-                <LinkButton key="t" onClick={() => { setTicket(t); setPage("support"); if ((t.messages ?? []).filter(m => m.author !== "Клиент").length > (t.customerReadCount ?? 0)) void core.mutate({type:"readTicket",id:t.id}); }}>
-                  {t.subject}
-                </LinkButton>,
-                t.id,
-                t.kind,
-                <Badge key="s">{t.status}</Badge>,
-              ])}
-          />
-          <div style={{ marginTop: 16 }}>
-            <Button onClick={() => setNewTicket(true)}>
-              Создать обращение
-            </Button>
-          </div>
-        </Card>
+        ticket ? (
+          <CustomerChat core={core} ticket={ticket} onClose={() => setTicket(null)} />
+        ) : (
+          <Card>
+            <div className="row wrap" role="group" aria-label="Обращения">
+              <Button variant={ticketTab === "active" ? "primary" : "secondary"} onClick={() => setTicketTab("active")}>
+                Активные обращения
+              </Button>
+              <Button variant={ticketTab === "closed" ? "primary" : "secondary"} onClick={() => setTicketTab("closed")}>
+                Завершённые
+              </Button>
+            </div>
+            <Table
+              columns={["Обращение", "Номер", "Категория", "Статус"]}
+              rows={tickets
+                .filter((t) => (ticketTab === "closed" ? t.status === "Закрыта" : t.status !== "Закрыта"))
+                .map((t) => [
+                  <LinkButton key="t" onClick={() => openTicket(t)}>
+                    {t.subject}
+                  </LinkButton>,
+                  t.id,
+                  t.kind,
+                  <Badge key="s">{t.status}</Badge>,
+                ])}
+            />
+            <div style={{ marginTop: 16 }}>
+              <Button onClick={() => setNewTicket(true)}>Создать обращение</Button>
+            </div>
+          </Card>
+        )
       ) : page === "plans" ? (
-        <Finance core={core} orders={orders} onReplacement={() => {setReplacement(true); setTopic("Замена фискального накопителя"); setNewTicket(true);}} />
+        <Finance
+          core={core}
+          orders={orders}
+          onSettings={() => setPage("settings")}
+          onReplacement={(id) => {
+            setReplacement(id);
+            setTopic("Замена фискального накопителя");
+            setNewTicket(true);
+          }}
+        />
       ) : page === "payments" ? (
         <Card title="Подключения">
           <div className="banner-note">
-            Реальные банковские подключения не активированы. Статус отражает
-            этап заказа.
+            Реальные банковские подключения не активированы. Статус отражает этап заказа.
           </div>
           {orderTable}
         </Card>
@@ -352,25 +410,27 @@ export default function CustomerPortal({
               <strong>{org?.email}</strong>
             </div>
           </div>
-          <div className="banner-note">
-            Переключение организаций демонстрирует интерфейс. Настоящие
-            клиентские учётные записи и права ещё не подключены.
-          </div>
         </Card>
       )}
-      {checkout && <Checkout core={core} onClose={() => setCheckout(false)} />}
-      {order && (
-        <OrderDetail order={order} core={core} onClose={() => setOrder(null)} />
-      )}
+      {checkout && <CustomerCheckout onClose={() => setCheckout(false)} onCreated={() => void core.refresh()} />}
+      {order && <OrderDetail order={order} core={core} onClose={() => setOrder(null)} />}
 
+      {form && forms.some((d) => d.id === form.id) && (
+        <DocumentDetail doc={form} core={core} onClose={() => setForm(null)} />
+      )}
       {newTicket && (
         <TicketCreate
           core={core}
-          selectedCustomer={name}
-          customers={[name]}
-          repair={page === "repair" || replacement}
+          selectedCustomer={orders.find((o) => o.id === replacement)?.customer || name}
+          customers={[orders.find((o) => o.id === replacement)?.customer || name]}
+          initialOrder={replacement}
+          repair={page === "repair" || !!replacement}
           subject={topic}
-          onClose={() => { setNewTicket(false); setTopic(""); setReplacement(false); }}
+          onClose={() => {
+            setNewTicket(false);
+            setTopic("");
+            setReplacement("");
+          }}
         />
       )}
     </Shell>

@@ -3,25 +3,14 @@ import { useState } from "react";
 import { useSection } from "../../packages/ui/use-section";
 import { useCore } from "../../packages/api-client";
 import { type Ticket } from "../../packages/contracts";
-import {
-  Badge,
-  Button,
-  Card,
-  Empty,
-  LinkButton,
-  Shell,
-  Stat,
-  Table,
-  type NavGroup,
-} from "../../packages/ui";
+import { Badge, Button, Card, Empty, LinkButton, Shell, Stat, Table, type NavGroup } from "../../packages/ui";
 import { Engineers } from "../../packages/ui/engineers";
 import { TicketDetail } from "../../packages/ui/order-tools";
 export default function ServicePortal() {
-  const core = useCore(),
+  const core = useCore("service"),
     d = core.data;
-  const [center, setCenter] = useState("sc1"),
-    [ticket, setTicket] = useState<Ticket | null>(null);
-  const partner = d?.partners.find((p) => p.id === center) || d?.partners[0],
+  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const partner = d?.partners[0],
     tickets = d?.tickets.filter((t) => t.partner === partner?.id) || [];
   const active = tickets.filter((t) => t.status !== "Закрыта");
   const nav: NavGroup[] = [
@@ -60,10 +49,7 @@ export default function ServicePortal() {
     reports: ["Отчётность", "Показатели по назначенным заявкам"],
     documents: ["Аккредитация", "Статус партнёрской программы"],
     knowledge: ["Документация", "Доступные инструкции"],
-    support: [
-      "Связь с производителем",
-      "Передайте обращение производителю через карточку ремонта",
-    ],
+    support: ["Связь с производителем", "Передайте обращение производителю через карточку ремонта"],
     settings: ["Настройки центра", "Сведения об организации"],
   };
   const [page, setPage] = useSection(title);
@@ -97,23 +83,10 @@ export default function ServicePortal() {
       subtitle={title[page][1]}
       core={core}
       identity="Портал сервиса"
-      actions={
-        <select
-          aria-label="Демонстрационный сервисный центр"
-          style={{ width: "auto" }}
-          value={partner?.id || center}
-          onChange={(e) => setCenter(e.target.value)}
-        >
-          {d?.partners.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      }
+      actions={partner?.name}
     >
       {!d ? null : !partner ? (
-        <Empty text="Нет зарегистрированных партнёров" />
+        <Empty text="Учётная запись не привязана к аккредитованному сервисному центру. Обратитесь к администратору." />
       ) : page === "dashboard" ? (
         <>
           <div className="dashboard-welcome">
@@ -126,12 +99,7 @@ export default function ServicePortal() {
             <Badge>{partner.status}</Badge>
           </div>
           <div className="stat-grid">
-            <Stat
-              label="Активные"
-              value={active.length}
-              detail="Назначенные обращения"
-              icon="ClipboardList"
-            />
+            <Stat label="Активные" value={active.length} detail="Назначенные обращения" icon="ClipboardList" />
             <Stat
               label="Диагностика"
               value={tickets.filter((t) => t.status === "Диагностика").length}
@@ -151,14 +119,7 @@ export default function ServicePortal() {
               icon="Activity"
             />
           </div>
-          <Card
-            title="Текущие заявки"
-            extra={
-              <LinkButton onClick={() => setPage("requests")}>
-                Все заявки
-              </LinkButton>
-            }
-          >
+          <Card title="Текущие заявки" extra={<LinkButton onClick={() => setPage("requests")}>Все заявки</LinkButton>}>
             {table(active)}
           </Card>
           <Card title="Информация о центре">
@@ -169,9 +130,7 @@ export default function ServicePortal() {
               </div>
               <div>
                 <small>Выезд</small>
-                <strong>
-                  {partner.fieldService ? "Доступен" : "Не предоставляется"}
-                </strong>
+                <strong>{partner.fieldService ? "Доступен" : "Не предоставляется"}</strong>
               </div>
               <div>
                 <small>Прайс</small>
@@ -188,57 +147,32 @@ export default function ServicePortal() {
         <Card>
           {page === "support" && (
             <div className="banner-note">
-              В карточке выберите исполнителя «Производитель / служба поддержки»
-              и сохраните. Заявка вернётся в главную админку.
+              В карточке выберите исполнителя «Производитель / служба поддержки» и сохраните. Заявка вернётся в главную
+              админку.
             </div>
           )}
-          {table(
-            page === "repairs"
-              ? tickets.filter((t) => t.kind === "Ремонт")
-              : tickets,
-          )}
+          {table(page === "repairs" ? tickets.filter((t) => t.kind === "Ремонт") : tickets)}
         </Card>
       ) : page === "reports" ? (
         <>
           <div className="stat-grid">
-            <Stat
-              label="Всего"
-              value={tickets.length}
-              detail="Назначено центру"
-              icon="ClipboardList"
-            />
+            <Stat label="Всего" value={tickets.length} detail="Назначено центру" icon="ClipboardList" />
             <Stat
               label="Закрыто"
               value={tickets.filter((t) => t.status === "Закрыта").length}
               detail="По текущим статусам"
               icon="Activity"
             />
-            <Stat
-              label="Активно"
-              value={active.length}
-              detail="Открытые работы"
-              icon="Wrench"
-            />
+            <Stat label="Активно" value={active.length} detail="Открытые работы" icon="Wrench" />
           </div>
           <Card title="По статусам">
-            {[
-              "Новая",
-              "В работе",
-              "Диагностика",
-              "Ожидает запчасти",
-              "Готова",
-              "Закрыта",
-            ].map((s) => (
+            {["Новая", "В работе", "Диагностика", "Ожидает запчасти", "Готова", "Закрыта"].map((s) => (
               <div className="bar-row" key={s}>
                 <span>{s}</span>
                 <div className="bar">
                   <span
                     style={{
-                      width:
-                        (tickets.filter((t) => t.status === s).length /
-                          Math.max(1, tickets.length)) *
-                          100 +
-                        "%",
+                      width: (tickets.filter((t) => t.status === s).length / Math.max(1, tickets.length)) * 100 + "%",
                     }}
                   />
                 </div>
@@ -281,23 +215,11 @@ export default function ServicePortal() {
                 </div>
               ))}
             </div>
-            <div className="banner-note">
-              Информация управляется производителем в главной админке. Реальный
-              договор, выставление счёта и учётные записи партнёров подключаются
-              после демо-этапа.
-            </div>
+            <div className="banner-note">Информация управляется производителем в главной админке.</div>
           </div>
         </Card>
       )}
-      {ticket && (
-        <TicketDetail
-          ticket={ticket}
-          core={core}
-          onClose={() => setTicket(null)}
-          editable
-          service
-        />
-      )}
+      {ticket && <TicketDetail ticket={ticket} core={core} onClose={() => setTicket(null)} editable service />}
     </Shell>
   );
 }

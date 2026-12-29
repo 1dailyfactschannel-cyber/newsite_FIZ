@@ -1,20 +1,12 @@
 import { upload } from "../../../packages/api-client";
 import { useState } from "react";
-export function Attachment({
-  name,
-  v,
-  set,
-}: {
-  name: string;
-  v: string;
-  set: (v: string) => void;
-}) {
+export function Attachment({ name, v, set }: { name: string; v: string; set: (v: string) => void }) {
   const [msg, report] = useState("");
   return (
     <div>
       {name}
       {v && v.startsWith("/api/media/") && (
-        <a href={v} target="_blank" rel="noreferrer">
+        <a href={v + "?role=admin"} target="_blank" rel="noreferrer">
           {" "}
           · Открыть
         </a>

@@ -1,3 +1,5 @@
+import { operatorAccessSchema } from "./operator-access-schema";
+import { workScheduleSchema, routingSchema, queueLimitSchema, type OperatorState } from "./operator-line";
 import { z } from "zod";
 import { stages, ticketStages } from "./index";
 const label = z.string().trim().min(1).max(100),
@@ -59,6 +61,7 @@ export const events = [
   "Новая заявка",
   "Передача",
   "Оплата получена",
+  "Запрошен счёт",
   "Документ на проверке",
   "Этап изменён",
   "Комментарий",
@@ -98,17 +101,7 @@ const field = named.extend({
 });
 const condition = z.object({
   field: key,
-  op: z.enum([
-    "=",
-    "≠",
-    "содержит",
-    ">",
-    "<",
-    "пусто",
-    "сегодня",
-    "вчера",
-    "за 7 дней",
-  ]),
+  op: z.enum(["=", "≠", "содержит", ">", "<", "пусто", "сегодня", "вчера", "за 7 дней"]),
   value: text,
 });
 const filter = named.extend({
@@ -130,21 +123,20 @@ const person = named.extend({
   department: text,
   role: label,
   schedule: text,
+  workSchedule: workScheduleSchema.optional(),
+  queueLimit: queueLimitSchema.optional(),
   active: z.boolean(),
 });
 const rule = named.extend({
   event: z.enum(events),
-  conditions: z.array(z.object({field:key, op:z.enum(["=","≠","содержит","пусто"]), value:text})).max(10).optional(),
+  conditions: z
+    .array(z.object({ field: key, op: z.enum(["=", "≠", "содержит", "пусто"]), value: text }))
+    .max(10)
+    .optional(),
   matchAll: z.boolean().optional(),
   field: key,
   value: text,
-  action: z.enum([
-    "Назначить",
-    "Добавить задачу",
-    "Уведомить",
-    "Установить приоритет",
-    "Распределить по нагрузке",
-  ]),
+  action: z.enum(["Назначить", "Добавить задачу", "Уведомить", "Установить приоритет", "Распределить по нагрузке"]),
   target: label,
   enabled: z.boolean(),
 });
@@ -157,17 +149,16 @@ export const configSchema = z.object({
   filters: z.array(filter).max(60),
   rules: z.array(rule).max(50),
   people: z.array(person).min(1).max(100),
+  routing: routingSchema.optional(),
   departments: z.array(label).max(50),
-  roles: z.array(named.extend({ rights: z.array(label).max(30) })).max(30),
+  roles: z.array(named.extend({ rights: z.array(label).max(30), access: operatorAccessSchema.optional() })).max(30),
   card: z.array(key).max(50),
   hidden: z.array(label).max(40),
   compact: z.boolean(),
   empty: z.boolean(),
   background: color,
   font: z.number().min(14).max(20),
-  service: z
-    .array(named.extend({ stage: z.enum(ticketStages), color }))
-    .max(20),
+  service: z.array(named.extend({ stage: z.enum(ticketStages), color })).max(20),
   name: label,
   phone: text,
   email: text,
@@ -206,7 +197,7 @@ const item = z.object({
 });
 export type Item = z.infer<typeof item> & {
   started?: boolean;
-  changes?: {at:string,text:string}[];
+  changes?: { at: string; text: string }[];
   steps?: { name: string; done: boolean }[];
   parent?: string;
   author?: string;
@@ -238,6 +229,7 @@ export type RecordData = {
   revision: number;
 };
 export type CRM = {
+  operators?: OperatorState;
   config: Config;
   previous: Config[];
   version: number;
@@ -269,6 +261,12 @@ export const crmCommands = [
     column: key,
     reason: z.string().trim().max(250).optional(),
   }),
+  z.object({
+    type: z.literal("setBankStatus"),
+    id: key,
+    revision: count,
+    bankStatus: z.enum(["Ожидание", "На проверке", "Одобрено", "Отклонено", "Подключено"]),
+  }),
   z.object({ type: z.literal("addCRM"), id: key, item }),
   z.object({ type: z.literal("finishCRM"), id: key, itemId: key }),
   z.object({ type: z.literal("readCRM"), id: key }),
@@ -279,28 +277,16 @@ export const crmCommands = [
   }),
 ] as const;
 export type CrmCommand = z.infer<(typeof crmCommands)[number]>;
-const palette = [
-  "#7356c8",
-  "#2877cb",
-  "#c28a24",
-  "#cf6932",
-  "#159b93",
-  "#4179ac",
-  "#528646",
-  "#128360",
-  "#9b5965",
-];
+const palette = ["#7356c8", "#2877cb", "#c28a24", "#cf6932", "#159b93", "#4179ac", "#528646", "#128360", "#9b5965"];
 export function defaults(): Config {
-  const priorities = ["Низкий", "Обычный", "Высокий", "Срочный", "VIP"].map(
-    (name, i) => ({
-      name,
-      id: "p" + i,
-      color: ["#74818c", "#168869", "#d9840c", "#c23c49", "#7951c4"][i],
-      response: [1440, 240, 60, 15, 10][i],
-      hours: [120, 72, 24, 4, 8][i],
-      escalate: i > 1,
-    }),
-  );
+  const priorities = ["Низкий", "Обычный", "Высокий", "Срочный", "VIP"].map((name, i) => ({
+    name,
+    id: "p" + i,
+    color: ["#74818c", "#168869", "#d9840c", "#c23c49", "#7951c4"][i],
+    response: [1440, 240, 60, 15, 10][i],
+    hours: [120, 72, 24, 4, 8][i],
+    escalate: i > 1,
+  }));
   const columns: Column[] = stages.map((stage, i) => ({
     stage,
     paidOnly: false,
@@ -317,11 +303,7 @@ export function defaults(): Config {
   columns.splice(
     4,
     0,
-    ...[
-      "Заполнение документов",
-      "Проверка документов",
-      "Подключение банка",
-    ].map((name, i) => ({
+    ...["Заполнение документов", "Проверка документов", "Подключение банка"].map((name, i) => ({
       ...columns[3],
       paidOnly: true,
       name,
@@ -350,34 +332,16 @@ export function defaults(): Config {
       },
       { id: "sales", name: "Менеджер", rights: ["Заявки"] },
     ],
-    people: ["Администратор", "Анна Волкова", "Иван Петров"].map((name, i) => ({
+    people: ["Администратор"].map((name, i) => ({
       id: i ? "u" + i : "me",
       name,
       department: "Продажи",
       role: i ? "Менеджер" : "Администратор",
-      schedule: "Пн–Пт 09:00–18:00",
+      schedule: "",
       active: true,
     })),
-    card: [
-      "customer",
-      "product",
-      "amount",
-      "priority",
-      "manager",
-      "payment",
-      "next",
-    ],
-    hidden: [
-      "remind",
-      "waiting",
-      "unpaid",
-      "idle",
-      "watch",
-      "won",
-      "lost",
-      "archive",
-      "today",
-    ],
+    card: ["customer", "product", "amount", "priority", "manager", "payment", "next"],
+    hidden: ["remind", "waiting", "unpaid", "idle", "watch", "won", "lost", "archive", "today"],
     compact: false,
     empty: true,
     background: "#edf3f1",

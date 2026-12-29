@@ -1,0 +1,346 @@
+/* POSCORE admin visual system: one local font, semantic palette, density and spacing. */
+@font-face {
+  font-family: "POSCORE Inter";
+  src: url("/fonts/inter/inter-regular.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "POSCORE Inter";
+  src: url("/fonts/inter/inter-bold.woff") format("woff");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+.admin-crm {
+  --ink: #203330;
+  --muted: #526d66;
+  --green: #086c5d;
+  --green-light: #e0f2e9;
+  --line: #d7e1dd;
+  --bg: #f3f6f5;
+  --nav: #143234;
+  --white: #fff;
+  --crm-surface: #fff;
+  --crm-surface-soft: #edf2f0;
+  --crm-input-border: #bfcfc9;
+  --crm-hover: #e8f3ee;
+  --crm-control-height: 34px;
+  --crm-control-gap: 8px;
+  --crm-space-1: 4px;
+  --crm-space-2: 8px;
+  --crm-space-3: 12px;
+  --crm-space-4: 16px;
+  --crm-radius: 8px;
+  --op-left: 224px;
+  --op-second: 236px;
+  --op-right: 320px;
+  --crm-positive-bg: #dcf4e7;
+  --crm-positive: #176444;
+  --crm-info-bg: #e7f0ff;
+  --crm-info: #245c98;
+  --crm-warning-bg: #fff1d2;
+  --crm-warning: #805100;
+  --crm-danger-bg: #ffebe7;
+  --crm-danger: #a3312b;
+  font:
+    1rem/1.5 "POSCORE Inter",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+}
+.admin-crm.crm-dark {
+  color-scheme: dark;
+  --ink: #e3eeea;
+  --muted: #a8bdb6;
+  --green: #80dfc2;
+  --green-light: #1c4438;
+  --line: #3b514d;
+  --bg: #182522;
+  --nav: #102b2b;
+  --white: #22332f;
+  --crm-surface: #22332f;
+  --crm-surface-soft: #293d37;
+  --crm-input-border: #536f66;
+  --crm-hover: #314d43;
+  --crm-positive-bg: #234b39;
+  --crm-positive: #a4eac3;
+  --crm-info-bg: #243f5b;
+  --crm-info: #afd5ff;
+  --crm-warning-bg: #513e1b;
+  --crm-warning: #ffd789;
+  --crm-danger-bg: #522d2c;
+  --crm-danger: #ffb9ae;
+}
+.admin-crm :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="hidden"], [type="file"]), select) {
+  height: var(--crm-control-height);
+  min-height: 0;
+  padding: 5px 9px;
+  border-radius: var(--crm-radius);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.admin-crm select:not([multiple]) {
+  padding-right: 28px;
+  background-position: right 8px center;
+  cursor: pointer;
+}
+.admin-crm :is(input:not([type="checkbox"], [type="radio"]), select, textarea):not(:disabled):hover {
+  border-color: #9ebbb4;
+}
+.admin-crm textarea {
+  min-height: 56px;
+  padding: 6px 9px;
+  font-size: 14px;
+  border-radius: var(--crm-radius);
+}
+.admin-crm .record-content textarea {
+  min-height: 72px;
+}
+.admin-crm .field {
+  gap: 3px;
+}
+.admin-crm :is(.stack, .form-grid, .crm-grid, .toolbar, .row) {
+  gap: var(--crm-control-gap);
+}
+.admin-crm .toolbar {
+  margin-bottom: 12px;
+}
+.admin-crm .btn {
+  min-height: var(--crm-control-height);
+  padding: 5px 11px;
+  gap: 6px;
+}
+.admin-crm .searchbox input {
+  height: 32px;
+  padding: 5px 0;
+}
+.admin-crm .card {
+  padding: var(--crm-space-4);
+  margin-bottom: var(--crm-space-3);
+}
+.admin-crm .card-header {
+  margin-bottom: 10px;
+}
+.admin-crm .record-workspace :is(.record-content, .record-settings) {
+  gap: var(--crm-space-3);
+  padding: var(--crm-space-4);
+}
+.admin-crm .record-workspace :is(.record-content, .record-settings) > .card {
+  margin: 0;
+}
+.admin-crm .crm-block {
+  padding: 8px 0;
+}
+.admin-crm :is(.crm-block .stack, .edit-line .crm-grid) {
+  padding-top: 8px;
+}
+.admin-crm .save-config {
+  padding: 8px 0;
+}
+.admin-crm .compact-select-trigger {
+  width: 100%;
+  height: var(--crm-control-height);
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  padding: 4px 9px;
+  border: 1px solid var(--crm-input-border);
+  border-radius: var(--crm-radius);
+  background: var(--crm-surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.4;
+}
+.admin-crm .compact-select-trigger:not(:disabled):hover,
+.admin-crm .compact-select-trigger[data-popup-open] {
+  border-color: #6aa99b;
+}
+.admin-crm .compact-select-trigger[data-popup-open] {
+  box-shadow: 0 0 0 2px #08756820;
+}
+.compact-select-value {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.compact-select-value > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.compact-select-placeholder,
+.compact-select-chevron {
+  color: #718581;
+}
+.compact-select-chevron {
+  flex-shrink: 0;
+  display: flex;
+}
+.compact-select-trigger[data-popup-open] .compact-select-chevron {
+  transform: rotate(180deg);
+}
+.compact-select-chip,
+.compact-select-count {
+  background: #e4f3ef;
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: #12675b;
+  font-size: 12px;
+  font-weight: 600;
+}
+.compact-select-count {
+  flex-shrink: 0;
+}
+.compact-select-positioner {
+  z-index: 120;
+  width: max-content;
+  min-width: var(--anchor-width);
+  max-width: min(360px, var(--available-width));
+}
+.compact-select-popup {
+  background: #fff;
+  border: 1px solid #cfdcda;
+  border-radius: 9px;
+  padding: 4px;
+  box-shadow: 0 10px 24px #172a2c25;
+  color: #172a2c;
+  font-size: 14px;
+  outline: none;
+}
+.compact-select-list {
+  overflow: auto;
+  max-height: min(280px, var(--available-height));
+  overscroll-behavior: contain;
+}
+.compact-select-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  outline: none;
+}
+.compact-select-item[data-highlighted] {
+  background: #edf6f3;
+}
+.compact-select-item[data-selected] {
+  color: #096959;
+  font-weight: 600;
+}
+.compact-select-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.compact-select-check {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid #b5c8c3;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.compact-select-item[data-selected] .compact-select-check {
+  background: #087568;
+  color: white;
+  border-color: #087568;
+}
+.compact-select-indicator {
+  display: flex;
+}
+.compact-select-empty {
+  padding: 8px;
+  color: #718581;
+}
+/* Select is portalled to body; the palette mirrors the scoped admin theme. */
+body:has(.admin-crm.crm-dark) .compact-select-popup {
+  color-scheme: dark;
+  background: #22332f;
+  border-color: #536f66;
+  color: #e3eeea;
+}
+body:has(.admin-crm.crm-dark) .compact-select-item[data-highlighted] {
+  background: #314d43;
+}
+body:has(.admin-crm.crm-dark) .compact-select-item[data-selected] {
+  color: #80dfc2;
+}
+body:has(.admin-crm.crm-dark) .compact-select-empty {
+  color: #a8bdb6;
+}
+@media (pointer: coarse) {
+  .admin-crm {
+    --crm-control-height: 44px;
+  }
+  .compact-select-item {
+    min-height: 44px;
+  }
+}
+.admin-crm .toolbar > .compact-select-trigger {
+  width: auto;
+  min-width: 136px;
+  max-width: 220px;
+}
+@media (max-width: 760px) {
+  .admin-crm .toolbar > .compact-select-trigger {
+    flex: 1 1 136px;
+    max-width: 100%;
+  }
+}
+.admin-crm input[type="color"] {
+  padding: 3px 5px;
+}
+.admin-crm input[type="file"] {
+  min-height: var(--crm-control-height);
+  padding: 4px 8px;
+}
+/* Section identity lives in the existing navigation bar, not a second heading. */
+.admin-crm .compact-header .breadcrumb {
+  min-width: 0;
+}
+.admin-crm .compact-header .breadcrumb strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-crm .compact-header .top-actions {
+  flex-shrink: 0;
+}
+.admin-crm .crm-create-action {
+  width: var(--crm-control-height);
+  height: var(--crm-control-height);
+  min-width: var(--crm-control-height);
+  padding: 0;
+  flex: 0 0 var(--crm-control-height);
+}
+.admin-crm .toolbar > .searchbox {
+  flex: 1 1 200px;
+  min-width: min(200px, 100%);
+}
+.admin-crm .toolbar > .segmented {
+  flex-shrink: 0;
+}
+@media (min-width: 761px) {
+  .admin-crm .crm-lanes {
+    height: max(420px, calc(100dvh - 258px));
+  }
+  .admin-crm .record-workspace {
+    min-height: calc(100dvh - 112px);
+  }
+}
+/* Compact client information in the separate secondary workspace sidebar. */

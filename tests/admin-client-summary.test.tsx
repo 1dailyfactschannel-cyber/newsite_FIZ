@@ -1,0 +1,22 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderToStaticMarkup } from "react-dom/server";
+import { ClientSummary } from "../apps/admin-portal/crm/client-summary";
+import { applyCommand } from "../apps/core-api/application/commands";
+import { seed } from "./fixtures/seed";
+import type { Identity } from "../packages/contracts/identity";
+test("order customer panel resolves the owner by ID instead of the contact email",()=>{
+  const data=structuredClone(seed);
+  const first:Identity={id:"a",email:"account-a@example.test",role:"customer",mustChange:false};
+  const second:Identity={id:"b",email:"account-b@example.test",role:"customer",mustChange:false};
+  const create=(name:string,email:string)=>({type:"createOrder" as const,bankId:"north",bankVersion:1,customer:name,email,phone:"+79990000001",productId:"pos3",planId:"start",quantity:1,extras:[]});
+  applyCommand(data,create("Другой клиент",second.email),second);
+  const {id}=applyCommand(data,create("Владелец заказа",second.email),first);
+  const order=data.orders.find(o=>o.id===id)!;
+  const html=renderToStaticMarkup(<ClientSummary data={data} order={order} details={data.crm!.records[id].details}/>);
+  assert.match(html,/Владелец заказа/);
+  assert.match(html,/account-b@example.test/);
+  assert.match(html,/79990000001/);
+  assert.ok(html.includes("#clients/"+order.customerId));
+  assert.doesNotMatch(html,/Другой клиент/);
+});

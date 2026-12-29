@@ -1,14 +1,10 @@
-# POSCORE / Админка
-Демонстрационный стенд четырёх фронтендов с единым Core API (версия 0.2). Витрина работает без входа; после входа через ChatGPT изменения видны только в личном пространстве.
-Реализация проекта продолжается согласно [генеральному плану](docs/MASTER_PLAN.md).
-- `/` сайт; `/news` новости; `/docs` документация.
-- `/lk` личный кабинет; `/admin` CRM; `/service` сервис.
-- `/api/core` общая серверная точка входа; `/api/media` загрузка изображений.
-См. [AGENTS.md](AGENTS.md), [статус](docs/PROJECT_STATUS.md), [архитектуру](docs/ARCHITECTURE.md).
+# POSCORE / Админка — публичная DEV-редакция
+Публичный dev-стенд четырёх фронтендов с единым Core API и отдельной D1 БД; файлы в R2. Бизнес-данные не предзаполнены. Самостоятельная PostgreSQL редакция не изменена.
+- / — сайт; /news — новости; /docs — документация.
+- /lk — кабинет клиента; /admin — CRM; /service — сервис.
+- /api/core — серверный API; /api/media — защищённое хранилище файлов.
+- Доступ по временным учётным записям, пароль меняется при первом входе. Не вводить реальные персональные или финансовые данные.
 ## Разработка
-Node 22.13+; npm ci; npm run db:generate (только при изменении схемы); npm run dev; npm run lint; npx tsc --noEmit; node --import tsx --test tests/*.test.ts tests/*.test.tsx; npm run build. Локальные миграции: через Wrangler D1 (см. инфраструктуру в docs).
-Демо-данные синтетические и сохраняются отдельно при первом изменении. Не вводить персональные, реальные финансовые или платёжные данные.
-
-## Docker и Portainer
-
-Развёртывание из GitHub использует [docker-compose.yml](docker-compose.yml). Настройка пароля, доступ и тома описаны в [инструкции для Portainer](docs/PORTAINER.md).
+Node 22.13+; npm ci; npm run db:generate (при изменении схемы); npm run dev; npm run lint; npx tsc --noEmit; npm test; npm run check:architecture; npm run build.
+Для публикации используется серверный Workers/Vinext и D1/R2. Секрет DEV_BOOTSTRAP содержит только идентификаторы, email, роли и солёные хеши первоначальных паролей; APP_ORIGIN — точный публичный origin.
+См. [ADR 0015](docs/decisions/0015-clean-public-dev.md), [AGENTS.md](AGENTS.md), [статус](docs/PROJECT_STATUS.md).

@@ -6,26 +6,21 @@ import type { Row } from "../../../packages/contracts/crm-view";
 import { Button, Card, Table, SearchBox } from "../../../packages/ui";
 import { Input } from "../crm/settings";
 import { when } from "./tasks";
-export function Customers({
-  core,
-  rows,
-  id,
-}: {
-  core: Core;
-  rows: Row[];
-  id?: string;
-}) {
+export function Customers({ core, rows, id }: { core: Core; rows: Row[]; id?: string }) {
   const s = core.data!,
     a = ops(s),
     customer = s.customers.find((x) => x.id === id);
   const [q, set] = useState(""),
     [view, pick] = useState("Организации");
   const profiles = s.customers.map((c) => {
-    const group=customerGroup(s,c.id);
-    const orders = rows.filter(
-      (r) =>
-        group.some(member=>r.o.email.toLowerCase() === member.email.toLowerCase() ||
-        (r.o.customer === member.name && !s.customers.some((x) => x !== member && x.name === member.name))),
+    const group = customerGroup(s, c.id);
+    const orders = rows.filter((r) =>
+      group.some((member) =>
+        r.o.customerId
+          ? r.o.customerId === member.id
+          : r.o.email.toLowerCase() === member.email.toLowerCase() ||
+            (r.o.customer === member.name && !s.customers.some((x) => x !== member && x.name === member.name)),
+      ),
     );
     const profile = a.contacts[c.id] || {
       phone: orders.find((r) => r.r.details.phone)?.r.details.phone || "",
@@ -38,7 +33,7 @@ export function Customers({
       ...new Set(
         [
           ...s.devices
-            .filter((d) => group.some(x=>d.customerId?d.customerId===x.id:d.customer===x.name))
+            .filter((d) => group.some((x) => (d.customerId ? d.customerId === x.id : d.customer === x.name)))
             .map((d) => d.location),
           ...profile.places.split("\n"),
         ].filter(Boolean),
@@ -50,8 +45,11 @@ export function Customers({
       profile,
       orders,
       points,
-      paid: orders.reduce((n,r)=>n+paidAmount(s,r.o),0),
-      debt: orders.reduce((n,r)=>n+(r.o.stage==="Отменён"?0:Math.max(0,r.o.amount-paidAmount(s,r.o))),0),
+      paid: orders.reduce((n, r) => n + paidAmount(s, r.o), 0),
+      debt: orders.reduce(
+        (n, r) => n + (r.o.stage === "Отменён" ? 0 : Math.max(0, r.o.amount - paidAmount(s, r.o))),
+        0,
+      ),
     };
   });
   const p = profiles.find((x) => x.c === customer);
@@ -70,17 +68,9 @@ export function Customers({
     return (
       <div className="stack">
         <div className="toolbar">
-          <SearchBox
-            value={q}
-            onChange={set}
-            placeholder="Клиент, телефон, ИНН, адрес"
-          />
+          <SearchBox value={q} onChange={set} placeholder="Клиент, телефон, ИНН, адрес" />
           {["Организации", "Контакты", "Торговые точки", "Дубли"].map((x) => (
-            <Button
-              variant={x === view ? "primary" : "secondary"}
-              key={x}
-              onClick={() => pick(x)}
-            >
+            <Button variant={x === view ? "primary" : "secondary"} key={x} onClick={() => pick(x)}>
               {x}
             </Button>
           ))}
@@ -89,11 +79,7 @@ export function Customers({
           <Table
             columns={[
               "Клиент",
-              view === "Торговые точки"
-                ? "Адреса"
-                : view === "Контакты"
-                  ? "Контактные лица"
-                  : "ИНН",
+              view === "Торговые точки" ? "Адреса" : view === "Контакты" ? "Контактные лица" : "ИНН",
               "Телефон",
               "Выручка",
               "К оплате",
@@ -101,11 +87,12 @@ export function Customers({
             rows={profiles
               .filter(
                 (x) =>
-                  !a.customerAliases?.[x.c.id] && (view !== "Дубли" || matches(x).length) &&
+                  !a.customerAliases?.[x.c.id] &&
+                  (view !== "Дубли" || matches(x).length) &&
                   [
                     ...Object.values(x.c),
                     ...Object.values(x.profile),
-                    ...(x.profile.people||[]).flatMap(p=>Object.values(p)),
+                    ...(x.profile.people || []).flatMap((p) => Object.values(p)),
                     ...x.points,
                   ]
                     .join(" ")
@@ -121,7 +108,9 @@ export function Customers({
                 (view === "Торговые точки"
                   ? x.points.join(", ")
                   : view === "Контакты"
-                    ? [x.profile.contacts,...(x.profile.people||[]).map(p=>p.name+" "+p.position)].filter(Boolean).join(", ")
+                    ? [x.profile.contacts, ...(x.profile.people || []).map((p) => p.name + " " + p.position)]
+                        .filter(Boolean)
+                        .join(", ")
                     : x.profile.inn) || "—",
                 x.profile.phone || "—",
                 money(x.paid),
@@ -132,14 +121,9 @@ export function Customers({
       </div>
     );
   const v = draft || p.profile,
-    dupes = matches(p, v).filter(x=>!p.group.some(member=>member.id===x.c.id)),
-    field = (key: Exclude<keyof Contact,"people">, name: string, area = false) => (
-      <Input
-        name={name}
-        type={area ? "textarea" : "text"}
-        v={v[key]}
-        set={(value) => update({ ...v, [key]: value })}
-      />
+    dupes = matches(p, v).filter((x) => !p.group.some((member) => member.id === x.c.id)),
+    field = (key: Exclude<keyof Contact, "people">, name: string, area = false) => (
+      <Input name={name} type={area ? "textarea" : "text"} v={v[key]} set={(value) => update({ ...v, [key]: value })} />
     );
   const ids = p.orders.map((r) => r.o.id);
   return (
@@ -157,12 +141,59 @@ export function Customers({
               Возможный дубль · {x.c.name}
             </a>
           ))}
-          {p.group.length>1&&<p>Связанные организации: {p.group.map(x=>x.name).join(" · ")}</p>}
-          {dupes.filter(x=>!a.customerAliases?.[x.c.id]&&!a.customerAliases?.[p.c.id]).map(x=><div key={x.c.id} className="row"><Button variant="secondary" disabled={core.busy} onClick={()=>{if(confirm("Связать "+x.c.name+" с этой карточкой? Исходные данные сохранятся."))void core.mutate({type:"linkCustomer",id:x.c.id,target:p.c.id});}}>Объединить · {x.c.name}</Button></div>)}
+          {p.group.length > 1 && <p>Связанные организации: {p.group.map((x) => x.name).join(" · ")}</p>}
+          {dupes
+            .filter((x) => !a.customerAliases?.[x.c.id] && !a.customerAliases?.[p.c.id])
+            .map((x) => (
+              <div key={x.c.id} className="row">
+                <Button
+                  variant="secondary"
+                  disabled={core.busy}
+                  onClick={() => {
+                    if (confirm("Связать " + x.c.name + " с этой карточкой? Исходные данные сохранятся."))
+                      void core.mutate({ type: "linkCustomer", id: x.c.id, target: p.c.id });
+                  }}
+                >
+                  Объединить · {x.c.name}
+                </Button>
+              </div>
+            ))}
         </Card>
         <Card title="Контактные лица">
-          {(v.people||[]).map((person,i)=><div className="crm-grid list-item" key={person.id}>{(["name","position","phone","email"] as const).map((k,j)=><Input key={k} name={["Имя","Должность","Телефон","Email"][j]} v={person[k]} set={value=>update({...v,people:(v.people||[]).map((x,n)=>n===i?{...x,[k]:value}:x)})}/>)}<Button variant="secondary" onClick={()=>update({...v,people:(v.people||[]).filter(x=>x.id!==person.id)})}>Удалить контакт</Button></div>)}
-          <Button variant="secondary" onClick={()=>update({...v,people:[...(v.people||[]),{id:crypto.randomUUID(),name:"",position:"",phone:"",email:""}]})}>+ Контактное лицо</Button>
+          {(v.people || []).map((person, i) => (
+            <div className="crm-grid list-item" key={person.id}>
+              {(["name", "position", "phone", "email"] as const).map((k, j) => (
+                <Input
+                  key={k}
+                  name={["Имя", "Должность", "Телефон", "Email"][j]}
+                  v={person[k]}
+                  set={(value) =>
+                    update({ ...v, people: (v.people || []).map((x, n) => (n === i ? { ...x, [k]: value } : x)) })
+                  }
+                />
+              ))}
+              <Button
+                variant="secondary"
+                onClick={() => update({ ...v, people: (v.people || []).filter((x) => x.id !== person.id) })}
+              >
+                Удалить контакт
+              </Button>
+            </div>
+          ))}
+          <Button
+            variant="secondary"
+            onClick={() =>
+              update({
+                ...v,
+                people: [
+                  ...(v.people || []),
+                  { id: crypto.randomUUID(), name: "", position: "", phone: "", email: "" },
+                ],
+              })
+            }
+          >
+            + Контактное лицо
+          </Button>
         </Card>
         <Card title="Заявки и подписки">
           <Table
@@ -181,10 +212,13 @@ export function Customers({
         <Card title="Оборудование и торговые точки">
           <p>{p.points.join(" · ")}</p>
           {s.devices
-            .filter((d) => p.group.some(x=>d.customerId?d.customerId===x.id:d.customer===x.name))
+            .filter((d) => p.group.some((x) => (d.customerId ? d.customerId === x.id : d.customer === x.name)))
             .map((d) => (
               <p key={d.id}>
-                <a href={"#devices/"+d.id}>{d.model} · {d.serial}</a> · {d.status}
+                <a href={"#devices/" + d.id}>
+                  {d.model} · {d.serial}
+                </a>{" "}
+                · {d.status}
               </p>
             ))}
         </Card>
@@ -211,8 +245,22 @@ export function Customers({
             ))}
         </Card>
         <Card title="Задачи и история взаимодействий">
-          {tasks(s).filter(t=>t.link==="clients/"+p.c.id||ids.some(i=>t.link==="deals/"+i)).map(t=><p key={t.id}><a href={"#tasks/"+t.id}>{t.body}</a> · {t.done?"Выполнено":"Открыта"}</p>)}
-          {p.orders.flatMap(r=>r.r.log.map((h,i)=>({...h,id:r.o.id+"-"+i,order:r.o.id}))).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,40).map(h=><p key={h.id}>{when(h.at)} · <a href={"#deals/"+h.order}>{h.order}</a> · {h.text}</p>)}
+          {tasks(s)
+            .filter((t) => t.link === "clients/" + p.c.id || ids.some((i) => t.link === "deals/" + i))
+            .map((t) => (
+              <p key={t.id}>
+                <a href={"#tasks/" + t.id}>{t.body}</a> · {t.done ? "Выполнено" : "Открыта"}
+              </p>
+            ))}
+          {p.orders
+            .flatMap((r) => r.r.log.map((h, i) => ({ ...h, id: r.o.id + "-" + i, order: r.o.id })))
+            .sort((a, b) => b.at.localeCompare(a.at))
+            .slice(0, 40)
+            .map((h) => (
+              <p key={h.id}>
+                {when(h.at)} · <a href={"#deals/" + h.order}>{h.order}</a> · {h.text}
+              </p>
+            ))}
         </Card>
         <Card title="История платежей">
           {a.payments

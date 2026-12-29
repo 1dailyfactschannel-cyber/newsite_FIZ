@@ -1,0 +1,345 @@
+.paymob-reference .lk-chat-form {
+  display: flex;
+  gap: 9px;
+}
+.paymob-reference .lk-support {
+  height: calc(100vh - 170px);
+  height: calc(100dvh - 170px);
+  min-height: 460px;
+}
+.paymob-reference .lk-support > .lk-card {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.paymob-reference .lk-support .lk-card-h {
+  flex-shrink: 0;
+}
+.paymob-reference .lk-support .lk-msgs {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  align-content: start;
+  overscroll-behavior: contain;
+}
+.paymob-reference .lk-support .lk-chat-form {
+  flex-shrink: 0;
+  margin-top: auto;
+}
+.paymob-reference .lk-chat-compose {
+  display: block;
+}
+.paymob-reference .lk-chat-input-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.paymob-reference .lk-chat-input-row .in {
+  flex: 1;
+  min-width: 0;
+}
+.paymob-reference .lk-attach {
+  flex: 0 0 46px;
+  border-color: var(--line-p);
+  color: var(--violet-deep);
+}
+.paymob-reference .lk-pending {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 10px;
+}
+.paymob-reference .lk-file-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 260px;
+  padding: 7px 8px;
+  border: 1px solid var(--line-p);
+  border-radius: 11px;
+  background: var(--paper-2);
+  color: var(--violet-deep);
+}
+.paymob-reference .lk-file-chip > img {
+  width: 32px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 7px;
+}
+.paymob-reference .lk-file-chip > span {
+  min-width: 0;
+  display: grid;
+}
+.paymob-reference .lk-file-chip b {
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 650 11px var(--font-b);
+  color: var(--tx-p);
+}
+.paymob-reference .lk-file-chip small {
+  font: 500 9.5px var(--font-m);
+  color: var(--mut-p);
+}
+.paymob-reference .lk-file-chip button {
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--mut-p);
+  cursor: pointer;
+}
+.paymob-reference .lk-msg-files {
+  display: grid;
+  gap: 7px;
+  margin-top: 7px;
+}
+.paymob-reference .lk-msg-files:first-child {
+  margin-top: 0;
+}
+.paymob-reference .lk-file-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 190px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  text-align: left;
+}
+.paymob-reference .lk-msg-m .lk-file-row {
+  background: var(--card);
+  color: var(--violet-deep);
+}
+.paymob-reference .lk-file-row > span {
+  display: grid;
+  min-width: 0;
+}
+.paymob-reference .lk-file-row b {
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 650 11.5px var(--font-b);
+  color: inherit;
+}
+.paymob-reference .lk-file-row small {
+  font: 500 9.5px var(--font-m);
+  opacity: 0.72;
+}
+.paymob-reference .lk-file-img {
+  display: block;
+  width: min(240px, 100%);
+  border-radius: 11px;
+  overflow: hidden;
+}
+.paymob-reference .lk-file-img img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+}
+.paymob-reference .lk-notif {
+  position: relative;
+  display: flex;
+}
+.paymob-reference .lk-bell {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--line-d);
+  background: transparent;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.18s;
+}
+.paymob-reference .lk-bell:hover,
+.paymob-reference .lk-bell[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.paymob-reference.light .lk-bell {
+  border-color: rgba(23, 11, 46, 0.14);
+  color: var(--ink);
+}
+.paymob-reference.light .lk-bell:hover,
+.paymob-reference.light .lk-bell[aria-expanded="true"] {
+  background: var(--paper-2);
+}
+.paymob-reference .lk-notif-n {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--berry);
+  color: #fff;
+  border: 2px solid var(--plum);
+  font: 800 10px/15px var(--font-m);
+  text-align: center;
+}
+.paymob-reference .lk-notif-drop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 11px);
+  z-index: 30;
+  width: min(390px, calc(100vw - 28px));
+  border: 1.5px solid var(--line-p);
+  border-radius: 18px;
+  background: var(--card);
+  color: var(--tx-p);
+  box-shadow: 0 24px 70px rgba(23, 11, 46, 0.22);
+  overflow: hidden;
+  display: none;
+}
+.paymob-reference .lk-notif-drop.open {
+  display: block;
+}
+.paymob-reference .lk-notif-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 16px;
+  border-bottom: 1px solid var(--line-p);
+}
+.paymob-reference .lk-notif-h > b {
+  font: 800 15px var(--font-d);
+}
+.paymob-reference .lk-notif-h button {
+  border: 0;
+  background: transparent;
+  color: var(--violet-deep);
+  font: 700 11.5px var(--font-b);
+  cursor: pointer;
+}
+.paymob-reference .lk-notif-list {
+  max-height: 410px;
+  overflow-y: auto;
+}
+.paymob-reference .lk-notif-it {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--line-p);
+  background: var(--card);
+  color: var(--tx-p);
+  text-align: left;
+  cursor: pointer;
+}
+.paymob-reference .lk-notif-it:hover {
+  background: var(--paper-2);
+}
+.paymob-reference .lk-notif-it.unread {
+  background: rgba(84, 22, 198, 0.055);
+}
+.paymob-reference .lk-notif-ic {
+  flex: 0 0 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: rgba(84, 22, 198, 0.1);
+  color: var(--violet-deep);
+  display: grid;
+  place-items: center;
+}
+.paymob-reference .lk-notif-b {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.paymob-reference .lk-notif-b b {
+  font: 750 12px var(--font-b);
+}
+.paymob-reference .lk-notif-b > span {
+  font: 400 12px/1.45 var(--font-b);
+  color: var(--mut-p);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.paymob-reference .lk-notif-b time {
+  font: 500 10.5px var(--font-m);
+  color: var(--mut-p);
+}
+.paymob-reference .lk-notif-dot {
+  position: absolute;
+  right: 13px;
+  top: 17px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--violet-btn);
+}
+.paymob-reference .lk-notif-empty {
+  padding: 30px 18px;
+  text-align: center;
+  font: 500 13px/1.6 var(--font-b);
+  color: var(--mut-p);
+}
+.paymob-reference .lk-ap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.paymob-reference .lk-ap-head h3 {
+  font: 800 22px var(--font-d);
+  padding: 0;
+}
+.paymob-reference .lk-ap-head p {
+  margin: 7px 0 0;
+  font: 400 13px/1.55 var(--font-b);
+  color: var(--mut-p);
+}
+.paymob-reference .lk-ap-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.paymob-reference .lk-ap-unread {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--berry);
+  color: #fff;
+  font: 800 10px/20px var(--font-m);
+  font-style: normal;
+  text-align: center;
+}
+.paymob-reference .lk-ap-empty {
+  padding: 30px 18px;
+  border: 1.5px dashed var(--line-p);
+  border-radius: 16px;
+  text-align: center;
+  font: 500 13px var(--font-b);
+  color: var(--mut-p);
+}
+.paymob-reference .lk-back {
+  display: inline-flex;
+  padding: 0;
+  margin: 0 0 13px;
+  border: 0;
+  background: transparent;
+  color: var(--violet-deep);
+  font: 700 12px var(--font-b);
+  cursor: pointer;
+}
+.paymob-reference .lk-appeal-form {
+  display: grid;
+  gap: 16px;
+}

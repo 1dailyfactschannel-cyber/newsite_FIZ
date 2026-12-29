@@ -91,8 +91,8 @@
 .op-desk button,
 .op-add,
 .op-quick button,
-.op-fields button:not(.btn),
-.admin-crm .crm-grid .row > button:not(.btn) {
+.op-fields button:not(.btn, .compact-select-trigger),
+.admin-crm .crm-grid .row > button:not(.btn, .compact-select-trigger) {
   color: inherit;
   border: 0;
   background: transparent;
@@ -159,17 +159,7 @@
   border-radius: 9px;
   box-shadow: none;
 }
-.admin-crm .page-heading h1 {
-  font-size: 25px;
-}
-.op-tight
-  :is(
-    .record-settings,
-    .record-content,
-    .card,
-    .stat,
-    .workspace-main:not(.record-layout)
-  ) {
+.op-tight :is(.record-settings, .record-content, .card, .stat, .workspace-main:not(.record-layout)) {
   padding: 14px;
 }
 .op-tight :is(td, th, .crm-tile, .nav-item) {
@@ -181,7 +171,7 @@
 .op-tight .crm-lanes {
   gap: 8px;
 }
-@media (min-width: 1051px) {
+@media (min-width: 1101px) {
   .admin-crm .shell:not(.collapsed) {
     grid-template-columns: var(--op-left) minmax(0, 1fr);
   }
@@ -198,16 +188,7 @@
   }
 }
 @media print {
-  .admin-crm
-    :is(
-      .sidebar,
-      header,
-      .toolbar,
-      button,
-      .op-tabs,
-      .page-heading .heading-actions,
-      .op-shortcuts
-    ) {
+  .admin-crm :is(.sidebar, header, .toolbar, button, .op-tabs, .op-shortcuts) {
     display: none !important;
   }
   .admin-crm .shell,
@@ -220,6 +201,17 @@
   }
   .admin-crm table {
     min-width: 0;
+    width: 100%;
+  }
+}
+
+@media print {
+  .admin-crm:has(.finance-invoice-print)
+    .workspace-main
+    :not(.finance-invoice-print, .finance-invoice-print *):not(:has(.finance-invoice-print)) {
+    display: none !important;
+  }
+  .admin-crm .finance-invoice-print {
     width: 100%;
   }
 }

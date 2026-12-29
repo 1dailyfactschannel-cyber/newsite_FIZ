@@ -1,11 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed, fixtureDefaults } from "./fixtures/seed";
 import { applyCommand } from "../apps/core-api/application/commands";
 import { commandSchema } from "../apps/core-api/presentation/validation";
 import { catalog } from "../apps/core-api/application/catalog";
 import { balances, ops, tasks, type Work } from "../packages/contracts/operations";
-import { defaults } from "../packages/contracts/crm";
 import { timedEvents } from "../packages/contracts/crm-view";
 
 function setup() {
@@ -71,7 +70,7 @@ test("Moving back needs the current stamp and cannot repeat",()=>{
   assert.throws(()=>run(undo));
 });
 test("Timed automation fires once per renewal date",()=>{
-  const {s,run}=setup(),config=defaults();
+  const {s,run}=setup(),config=fixtureDefaults();
   s.orders[0].nextBillingOn=new Date(Date.now()+86400000).toISOString();
   config.rules.push({name:"Продление",id:"renew",event:"Продление подписки",field:"source",value:"",action:"Добавить задачу",target:"Позвонить",enabled:true});
   run({type:"configureCRM",version:0,config});
@@ -92,7 +91,7 @@ test("Renewals clamp month end, preserve revenue and reject replay", () => {
   assert.throws(()=>run(payment));
 });
 test("Stage changes with automation cannot be undone without addressing side effects",()=>{
-  const {s,run}=setup(),id=s.orders[1].id,config=defaults();
+  const {s,run}=setup(),id=s.orders[1].id,config=fixtureDefaults();
   config.rules.push({name:"Проверка",id:"onmove",event:"Этап изменён",field:"source",value:"",action:"Добавить задачу",target:"Согласовать",enabled:true});
   run({type:"configureCRM",version:0,config});
   run({type:"moveCRM",id,column:"s1"});
@@ -148,19 +147,19 @@ test("Customer linking preserves source records and prevents cycles",()=>{
   assert.throws(()=>run({type:"linkCustomer",id:b.id,target:a.id}),/основные/);
 });
 test("Workflow supports AND and OR conditions",()=>{
-  const {s,run}=setup(),config=defaults(),o=s.orders[1];
+  const {s,run}=setup(),config=fixtureDefaults(),o=s.orders[1];
   config.rules.push({id:"multi",name:"Условия",event:"Этап изменён",field:"source",value:"",action:"Добавить задачу",target:"Позвонить",enabled:true,matchAll:true,conditions:[{field:"source",op:"=",value:"Сайт"},{field:"customer",op:"=",value:"Не существует"}]});
   run({type:"configureCRM",version:0,config});
   run({type:"moveCRM",id:o.id,column:"s1"});
   assert.equal(tasks(s).filter(t=>t.link==="deals/"+o.id).length,0);
 });
 test("Staff configuration rejects missing roles and departments",()=>{
-  const {run}=setup(),config=defaults();
+  const {run}=setup(),config=fixtureDefaults();
   config.people[1].role="Нет роли";
   assert.throws(()=>run({type:"configureCRM",version:0,config}),/отдел и роль/);
 });
 test("Staff transfer moves assigned deals and unfinished work",()=>{
-  const {s,run}=setup(), config=defaults(),o=s.orders[0];
+  const {s,run}=setup(), config=fixtureDefaults(),o=s.orders[0];
   run({type:"configureCRM",version:0,config});
   s.crm!.records[o.id].details.owner="u1";
   run({type:"taskSave",id:"",stamp:"",data:{...task,who:"u1",link:"deals/"+o.id}});

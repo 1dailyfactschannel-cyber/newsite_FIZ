@@ -1,5 +1,6 @@
-// Canonical rich text allowlist. No scripts, inline event handlers, or arbitrary URLs.
-const allowed = new Set([
+import sanitize from "sanitize-html";
+
+const allowedTags = [
   "p",
   "h2",
   "h3",
@@ -28,38 +29,29 @@ const allowed = new Set([
   "tr",
   "th",
   "td",
-]);
-const esc = (x: string) =>
-  x
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+];
 export function sanitizeHtml(html: string) {
-  return html
-    .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(
-      /<(script|style|iframe|object|svg|math)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,
-      "",
-    )
-    .replace(/<[^>]*>/g, (tag) => {
-      const m = tag.match(/^<(\/?)([a-zA-Z0-9]+)([\s\S]*?)>$/);
-      if (!m) return "";
-      const [, close, raw, attrs] = m;
-      const name = raw.toLowerCase();
-      if (!allowed.has(name)) return "";
-      if (close) return "</" + name + ">";
-      let result = "<" + name;
-      if (name === "img") {
-        const src = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
-        if (!src || !/^\/api\/media\/[a-f0-9-]+$/.test(src)) return "";
-        result += ' src="' + esc(src) + '" alt="Иллюстрация"';
-      }
-      if (name === "a") {
-        const href = attrs.match(/\bhref\s*=\s*["']([^"']+)["']/i)?.[1];
-        if (href && /^(https:\/\/|\/(?!\/)|#)/.test(href))
-          result += ' href="' + esc(href) + '" rel="noopener noreferrer"';
-      }
-      return result + ">";
-    });
+  return sanitize(html, {
+    allowedTags,
+    allowedAttributes: { img: ["src", "alt"], a: ["href", "rel"] },
+    allowedSchemes: ["https"],
+    allowProtocolRelative: false,
+    nonTextTags: ["script", "style", "iframe", "object", "svg", "math", "textarea", "option"],
+    transformTags: {
+      img: (_tag, attributes): sanitize.Tag => ({
+        tagName: "img",
+        attribs: /^\/api\/media\/[a-f0-9-]+$/.test(attributes.src ?? "")
+          ? { src: attributes.src, alt: "Иллюстрация" }
+          : {},
+      }),
+      a: (_tag, attributes): sanitize.Tag => {
+        const href = attributes.href ?? "";
+        return {
+          tagName: "a",
+          attribs: /^(https:\/\/|\/(?![\/\\])|#)/.test(href) ? { href, rel: "noopener noreferrer" } : {},
+        };
+      },
+    },
+    exclusiveFilter: (frame) => frame.tag === "img" && !frame.attribs.src,
+  });
 }

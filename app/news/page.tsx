@@ -1,9 +1,5 @@
 import Website from "@/apps/website";
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ article?: string }>;
-}) {
+export default async function Page({ searchParams }: { searchParams: Promise<{ article?: string }> }) {
   const { article } = await searchParams;
   return <Website mode="news" initialArticle={article} />;
 }

@@ -1,0 +1,344 @@
+/* Scoped owner-supplied reference stylesheet. */
+.paymob-reference {
+  --ink: #170b2e;
+  --plum: #150a28;
+  --plum-2: #1d1038;
+  --plum-3: #2a1854;
+  --paper: #f7f4fb;
+  --paper-2: #efeaf7;
+  --card: #ffffff;
+  --violet-2: #b79aff;
+  --violet-3: #5b18d6;
+  --violet-deep: #5416c6;
+  --violet-deep-2: #4711ae;
+  --fiscal: #ffd84d;
+  --fiscal-2: #f5c518;
+  --magenta-2: #ff7ad1;
+  --berry: #c42c8f;
+  --berry-3: #7e1359;
+  --emerald: #0fa968;
+  --emerald-2: #35c98d;
+  --amber: #f59e0b;
+  --amber-2: #b45309;
+  --red: #e5484d;
+  --red-2: #ff8a8e;
+  --mauve: #6e6494;
+  --mauve-2: #a79bc8;
+  --tx-d: #f5f2fb;
+  --mut-d: #a89bc4;
+  --line-d: rgba(183, 154, 255, 0.2);
+  --tx-p: #170b2e;
+  --mut-p: #6e6494;
+  --line-p: rgba(23, 11, 46, 0.13);
+  --violet-btn: linear-gradient(180deg, #6a21de 0%, #5416c6 58%, #4711ae 100%);
+  --violet-btn-hover: linear-gradient(180deg, #7728ee 0%, #5e1ad4 58%, #4e13be 100%);
+  --berry-grad: linear-gradient(180deg, #c42c8f 0%, #a11e74 58%, #7e1359 100%);
+  --nav-h: 92px;
+  --font-d: "Onest Variable", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-b: "Golos Text Variable", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  --font-m: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.paymob-reference.light {
+  --plum: #ffffff;
+  --plum-2: #f7f4fb;
+  --plum-3: #ede7f7;
+  --tx-d: #170b2e;
+  --mut-d: #635a82;
+  --line-d: rgba(23, 11, 46, 0.13);
+}
+:where(.paymob-reference) * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+.paymob-reference [hidden] {
+  display: none !important;
+}
+.paymob-reference {
+  scroll-behavior: smooth;
+}
+.paymob-reference {
+  font-family: var(--font-b);
+  background: var(--paper);
+  color: var(--tx-p);
+  font-size: 15.5px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+.paymob-reference.lock {
+  overflow: hidden;
+}
+.paymob-reference ::selection {
+  background: var(--fiscal);
+  color: var(--ink);
+}
+.paymob-reference * {
+  scrollbar-width: none;
+}
+.paymob-reference *::-webkit-scrollbar {
+  display: none;
+}
+.paymob-reference button {
+  font-family: inherit;
+}
+.paymob-reference a {
+  color: inherit;
+}
+.paymob-reference svg {
+  display: block;
+}
+.paymob-reference .container {
+  width: min(1200px, 100% - 48px);
+  margin-inline: auto;
+}
+.paymob-reference .mono {
+  font-family: var(--font-m);
+}
+.paymob-reference .ic {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.paymob-reference .s12 {
+  width: 12px;
+  height: 12px;
+}
+.paymob-reference .s14 {
+  width: 14px;
+  height: 14px;
+}
+.paymob-reference .s16 {
+  width: 16px;
+  height: 16px;
+}
+.paymob-reference .s18 {
+  width: 18px;
+  height: 18px;
+}
+.paymob-reference .s22 {
+  width: 22px;
+  height: 22px;
+}
+.paymob-reference .th-dark {
+  --tx: var(--tx-d);
+  --mut: var(--mut-d);
+  --line: var(--line-d);
+  color: var(--tx);
+}
+.paymob-reference .th-paper {
+  --tx: var(--tx-p);
+  --mut: var(--mut-p);
+  --line: var(--line-p);
+  color: var(--tx);
+}
+.paymob-reference section {
+  scroll-margin-top: calc(var(--nav-h) + 10px);
+  position: relative;
+}
+.paymob-reference .grain {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+.paymob-reference.light .grain {
+  opacity: 0.02;
+}
+.paymob-reference .fx {
+  position: fixed;
+  width: 6px;
+  height: 9px;
+  border-radius: 2px;
+  z-index: 1200;
+  pointer-events: none;
+}
+.paymob-reference .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font: 600 14.5px var(--font-b);
+  padding: 13px 28px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    background 0.18s,
+    border-color 0.18s,
+    color 0.18s;
+  text-decoration: none;
+  position: relative;
+  white-space: nowrap;
+}
+.paymob-reference .btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+.paymob-reference .btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.paymob-reference .btn-lime {
+  background: var(--violet-btn);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(67, 16, 163, 0.26);
+}
+.paymob-reference .btn-lime:hover {
+  background: var(--violet-btn-hover);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(67, 16, 163, 0.34);
+}
+.paymob-reference .btn-ink {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(21, 10, 40, 0.24);
+}
+.paymob-reference .btn-ink:hover {
+  background: #2a1854;
+  transform: translateY(-2px);
+}
+.paymob-reference .btn-ghost {
+  border-color: var(--line);
+  color: var(--tx);
+  background: transparent;
+}
+.paymob-reference .btn-ghost:hover {
+  border-color: var(--violet-deep);
+  color: var(--violet-deep);
+  background: rgba(84, 22, 198, 0.06);
+}
+.paymob-reference .th-dark .btn-ghost:hover {
+  border-color: var(--violet-2);
+  color: var(--violet-2);
+  background: rgba(183, 154, 255, 0.1);
+}
+.paymob-reference .btn-s {
+  padding: 9px 18px;
+  font-size: 13px;
+  gap: 7px;
+}
+.paymob-reference .btn-block {
+  width: 100%;
+}
+.paymob-reference .btn-icon {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  flex: none;
+  border-radius: 50%;
+}
+.paymob-reference .btn.loading {
+  color: transparent !important;
+  pointer-events: none;
+}
+.paymob-reference .btn.loading::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border: 2.5px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: rot 0.7s linear infinite;
+}
+.paymob-reference .btn-ghost.loading::after {
+  border-color: rgba(84, 22, 198, 0.25);
+  border-top-color: var(--violet-deep);
+}
+.paymob-reference .spin {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: rot 0.7s linear infinite;
+  vertical-align: -2px;
+}
+@keyframes rot {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.paymob-reference .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font: 600 11.5px var(--font-b);
+  border: 1px solid;
+  white-space: nowrap;
+}
+.paymob-reference .chip-lime {
+  background: rgba(84, 22, 198, 0.08);
+  color: var(--violet-deep-2);
+  border-color: rgba(84, 22, 198, 0.3);
+}
+.paymob-reference .chip-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--amber-2);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.paymob-reference .chip-teal {
+  background: rgba(15, 169, 104, 0.1);
+  color: #0b7a4c;
+  border-color: rgba(15, 169, 104, 0.35);
+}
+.paymob-reference .chip-blue {
+  background: rgba(161, 30, 116, 0.08);
+  color: var(--berry-3);
+  border-color: rgba(161, 30, 116, 0.3);
+}
+.paymob-reference .th-dark .chip-lime {
+  background: rgba(183, 154, 255, 0.14);
+  color: var(--violet-2);
+  border-color: rgba(183, 154, 255, 0.4);
+}
+.paymob-reference .th-dark .chip-amber {
+  color: #ffc65c;
+}
+.paymob-reference .th-dark .chip-teal {
+  color: var(--emerald-2);
+}
+.paymob-reference .th-dark .chip-blue {
+  color: var(--magenta-2);
+  border-color: rgba(255, 122, 209, 0.4);
+}
+.paymob-reference .in {
+  width: 100%;
+  background: #fff;
+  border: 1.5px solid var(--line-p);
+  border-radius: 12px;
+  padding: 12px 15px;
+  font: 500 14.5px var(--font-b);
+  color: var(--tx-p);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.paymob-reference .in:focus {
+  outline: none;
+  border-color: var(--violet-deep);
+  box-shadow: 0 0 0 3px rgba(84, 22, 198, 0.16);
+}
+.paymob-reference .in.err {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(229, 72, 77, 0.14);
+}
+.paymob-reference textarea.in {
+  resize: vertical;
+  min-height: 76px;
+}

@@ -1,0 +1,170 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {renderToStaticMarkup} from "react-dom/server";
+import {fixtureDefaults,seed} from "./fixtures/seed";
+import {applyCommand} from "../apps/core-api/application/commands";
+import {permitted,project} from "../apps/core-api/application/access";
+import {signOutOperator} from "../apps/core-api/application/operator-signout";
+import {operatorAccountId,sessionCookieFor,type Identity} from "../packages/contracts/identity";
+import {selectRoleSession} from "../app/session-selection";
+import {lineStatus,eligibleOperator} from "../packages/contracts/operator-routing";
+import {getCRM} from "../packages/contracts/crm-view";
+import {OperatorOrders} from "../apps/admin-portal/operator-workspace";
+import type {Core} from "../packages/api-client";
+import type {Command} from "../packages/contracts";
+
+const admin:Identity={id:"admin",role:"admin",email:"admin@example.test",mustChange:false};
+const a:Identity={id:operatorAccountId("u1"),role:"operator",email:"a@example.test",mustChange:false};
+const b:Identity={id:operatorAccountId("u2"),role:"operator",email:"b@example.test",mustChange:false};
+function setup(){
+  const s=structuredClone(seed);s.orders=[];s.documents=[];s.crm=undefined;
+  const config=fixtureDefaults();config.roles.find(r=>r.id==="sales")!.rights=["Заявки","Документы","Финансы"];
+  applyCommand(s,{type:"configureCRM",version:0,config},admin);
+  const add=(name:string,owner:string)=>{
+    const {id}=applyCommand(s,{type:"createOrder",bankId:"north",bankVersion:1,productId:"pos3",planId:"start",customer:name,email:name+"@example.test",quantity:1,extras:[]},admin);
+    const r=s.crm!.records[id];applyCommand(s,{type:"editCRM",id,revision:r.revision,details:{...r.details,owner},reason:"Назначение"},admin);
+    return id;
+  };
+  return {s,id:add("Alpha","u1"),other:add("Beta","u2")};
+}
+test("operator account uses CRM session but cannot select other portals or owner account",async()=>{
+  const read=(key:string)=>key===sessionCookieFor("admin")?"test-token":undefined;
+  assert.equal((await selectRoleSession("admin",read,async()=>a))?.user.role,"operator");
+  assert.equal(await selectRoleSession("customer",read,async()=>a),null);
+  assert.equal(await selectRoleSession("service",read,async()=>a),null);
+});
+test("projection and commands are restricted by assigned request and enabled role",()=>{
+  const {s,id,other}=setup();
+  const cmd:Command={type:"assignBankTemplate",orderId:id,templateId:"north-1",version:1};
+  assert.equal(permitted(s,a,cmd),true);assert.equal(permitted(s,b,cmd),false);
+  assert.throws(()=>applyCommand(s,cmd,b),/Недостаточно прав/);
+  const doc=applyCommand(s,cmd,a).id;
+  assert.equal(permitted(s,a,{type:"reviewBankForm",id:doc,revision:0,accept:true,comment:""}),true);
+  assert.equal(permitted(s,a,{type:"openBankForm",id:doc,revision:0}),false);
+  const view=project(s,a);
+  assert.deepEqual(view.orders.map(o=>o.id),[id]);
+  assert.deepEqual(view.documents.map(d=>d.id),[doc]);
+  assert.ok(!JSON.stringify(view).includes(other));assert.equal(view.customers.length,0);
+  assert.deepEqual(view.crm?.config.people.map(p=>p.id),["u1"]);
+  assert.equal(permitted(s,a,{type:"configureCRM",config:getCRM(s).config,version:1}),false);
+  assert.equal(permitted(s,a,{type:"invoice",id:other}),false);
+  assert.equal(permitted(s,a,{type:"invoice",id}),true);
+  assert.equal(permitted(s,a,{type:"updatePayment",id,payment:"Оплачено"}),false);
+  const r=s.crm!.records[id];
+  assert.equal(permitted(s,a,{type:"editCRM",id,revision:r.revision,details:{...r.details,owner:"u2",bankStatus:"На проверке"},reason:""}),false);
+  assert.equal(permitted(s,a,{type:"editCRM",id,revision:r.revision,details:{...r.details,bankStatus:"На проверке"},reason:""}),true);
+  const comment:Command={type:"addCRM",id,item:{kind:"Комментарий",body:"Проверено",who:"",due:"",repeat:"Нет"}};
+  applyCommand(s,comment,a);assert.equal(r.items[0].author,"u1");assert.equal(s.audit[0].actorId,a.id);
+  const core:Core={data:view,busy:false,error:"",notice:"",locked:false,signedIn:true,refresh:async()=>{},mutate:async()=>null};
+  const html=renderToStaticMarkup(<OperatorOrders core={core}/>);assert.ok(html.includes(id));assert.ok(!html.includes(other));
+  const role=getCRM(s).config.roles.find(r=>r.id==="sales")!;
+  role.rights=["Заявки"];
+  assert.equal(permitted(s,a,cmd),false);assert.equal(project(s,a).documents.length,0);
+  assert.equal(permitted(s,a,{type:"invoice",id}),false);
+  role.rights=[];
+  assert.equal(project(s,a).orders.length,0);assert.equal(permitted(s,a,comment),false);
+  role.rights=["Заявки"];
+  getCRM(s).config.people.find(p=>p.id==="u1")!.active=false;
+  assert.equal(project(s,a).operator,undefined);assert.equal(permitted(s,a,comment),false);
+});
+test("self-service line records real actor, enforces permissions, and logout goes offline",()=>{
+  const {s}=setup(),crm=getCRM(s);
+  const online={type:"setLineStatus" as const,employeeId:"u1",status:"online" as const};
+  assert.equal(permitted(s,a,online),true);assert.equal(permitted(s,b,online),false);
+  assert.throws(()=>applyCommand(s,online,b),/Недостаточно прав/);
+  assert.equal(permitted(s,{...a,mustChange:true},online),false);
+  applyCommand(s,online,a);
+  assert.equal(lineStatus(crm,"u1"),"online");
+  assert.equal(crm.operators?.history[0].actorId,a.id);
+  assert.equal(permitted(s,a,{type:"dispatchQueue"}),true);
+  assert.equal(signOutOperator(s,a),true);assert.equal(lineStatus(crm,"u1"),"offline");
+  assert.equal(permitted(s,a,{type:"dispatchQueue"}),false);
+  assert.equal(signOutOperator(s,a),false);
+  crm.config.roles.find(r=>r.id==="sales")!.rights=[];
+  assert.equal(permitted(s,a,online),false);
+  assert.equal(eligibleOperator(crm,"u1",Date.now()),false);
+});
+
+test("explicit role matrix scopes department by authoritative owner, with instant revocation",()=>{
+ const {s,id,other}=setup(),crm=getCRM(s),role=crm.config.roles.find(r=>r.id==="sales")!;
+ const first=crm.config.people.find(p=>p.id==="u1")!,second=crm.config.people.find(p=>p.id==="u2")!;
+ first.department="Продажи";second.department="Сервис";
+ const comment=(id:string):Command=>({type:"addCRM",id,item:{kind:"Комментарий",body:"Test",who:"",due:"",repeat:"Нет"}});
+ role.access={scope:"department",sections:["Заявки"],actions:["comment"]};
+ assert.deepEqual(project(s,a).orders.map(o=>o.id),[id]);
+ assert.equal(permitted(s,a,comment(other)),false);
+ second.department=first.department;
+ assert.equal(project(s,a).orders.length,2);
+ assert.equal(permitted(s,a,comment(other)),true);
+ assert.equal(permitted(s,a,{type:"setLineStatus",employeeId:"u1",status:"online"}),false);
+ assert.equal(permitted(s,a,{type:"configureCRM",config:crm.config,version:crm.version}),false);
+ role.access.scope="own";
+ assert.equal(project(s,a).orders.length,1);assert.equal(permitted(s,a,comment(other)),false);
+ role.access.scope="all";
+ assert.equal(project(s,a).orders.length,2);
+ role.access.actions=[];
+ assert.equal(permitted(s,a,comment(id)),false);
+ assert.throws(()=>applyCommand(s,comment(id),a),/прав/);
+});
+
+test("view-only and section-only roles do not expose financial values or ungranted actions",()=>{
+ const {s,id,other}=setup(),crm=getCRM(s),role=crm.config.roles.find(r=>r.id==="sales")!;
+ const o=s.orders.find(o=>o.id===id)!;
+ o.amount=756321;o.monthlyPrice=98765;o.history="PRIVATE_AMOUNT_MARKER";
+ crm.records[id].details.values.test="RESTRICTED_CUSTOM_VALUE";
+ crm.records[id].log.push({at:"2026-12-27",text:"PRIVATE_AMOUNT_MARKER"});
+ const doc=applyCommand(s,{type:"assignBankTemplate",orderId:id,templateId:"north-1",version:1},admin).id;
+ role.access={scope:"own",sections:["Заявки"],actions:["invoice","sendDocuments","finalDocument"]};
+ const view=project(s,a);
+ assert.equal(view.orders[0].amount,0);assert.equal(view.orders[0].payment,"Недоступно");assert.equal(view.orders[0].monthlyPrice,undefined);
+ assert.ok(!JSON.stringify(view).includes("PRIVATE_AMOUNT_MARKER"));
+ assert.ok(!JSON.stringify(view).includes("RESTRICTED_CUSTOM_VALUE"));
+ assert.equal(view.documents.length,0);assert.equal(view.ops,undefined);
+ assert.equal(permitted(s,a,{type:"invoice",id}),false);
+ assert.equal(permitted(s,a,{type:"assignBankTemplate",orderId:id,templateId:"north-1",version:1}),false);
+ role.access={scope:"own",sections:["Документы"],actions:[]};
+ const docs=project(s,a);assert.equal(docs.documents[0].id,doc);assert.equal(docs.orders[0].amount,0);
+ assert.equal(docs.bankTemplates.length,0);assert.equal(permitted(s,a,{type:"reviewBankForm",id:doc,revision:0,accept:true,comment:""}),false);
+ role.access={scope:"own",sections:["Финансы"],actions:["invoice"]};
+ assert.equal(project(s,a).orders[0].amount,756321);
+ assert.equal(permitted(s,a,{type:"invoice",id}),true);assert.equal(permitted(s,a,{type:"invoice",id:other}),false);
+ assert.equal(permitted(s,a,{type:"updatePayment",id,payment:"Оплачено"}),false);
+ role.access={scope:"own",sections:["Отчёты"],actions:[]};
+ const report=project(s,a);assert.equal(report.orders.length,0);assert.equal(report.operator?.reportRows[0].count,1);
+ assert.equal(report.operator?.reportRows[0].amount,undefined);
+ assert.equal(Object.keys(report.crm!.records).length,0);
+});
+
+test("legacy roles never gain previously decorative rights; role matrix requires section and final finance",async()=>{
+ const {s,id}=setup(),crm=getCRM(s),role=crm.config.roles.find(r=>r.id==="sales")!;
+ role.rights=["Заявки","Склад","Клиенты","Отчёты","Настройки"];
+ assert.deepEqual(project(s,a).operator?.rights,["Заявки"]);
+ const {roleAccess}=await import("../packages/contracts/operator-access");
+ const {RoleMatrix}=await import("../apps/admin-portal/crm/role-matrix");
+ role.access={scope:"own",sections:["Документы"],actions:["finalDocument","bankStatus"]};
+ assert.deepEqual(roleAccess(role).actions,["bankStatus"]);
+ const html=renderToStaticMarkup(<RoleMatrix role={role} onChange={()=>{}}/>);
+ assert.match(html,/Область доступа/);assert.match(html,/Владел|владел/);
+ assert.equal(permitted(s,a,{type:"setBankStatus",id,revision:crm.records[id].revision,bankStatus:"Ожидание"}),true);
+ assert.equal(permitted(s,a,{type:"publishFinalDocument",orderId:id,title:"Final",file:{url:"/api/media/test",name:"test.pdf",kind:"receipt"}}),false);
+});
+
+test("service and task rights are order-bound and cannot update unrelated objects",()=>{
+ const {s,id,other}=setup(),crm=getCRM(s),role=crm.config.roles.find(r=>r.id==="sales")!;
+ const t=structuredClone(seed.tickets[0]),t2={...structuredClone(t),id:"outside",orderId:other};
+ t.orderId=id;t.status="В работе";s.tickets=[t,t2];
+ crm.records[id].items.push({id:"mine",kind:"Задача",body:"My task",who:"u1",due:"",repeat:"Нет",created:"2026-12-27",done:false},
+ {id:"theirs",kind:"Задача",body:"Other task",who:"u2",due:"",repeat:"Нет",created:"2026-12-27",done:false});
+ role.access={scope:"own",sections:["Сервис","Задачи"],actions:["serviceReply","completeTask"]};
+ const view=project(s,a);assert.equal(view.orders.length,0);assert.deepEqual(view.tickets.map(x=>x.id),[t.id]);
+ assert.equal(view.crm!.records[id].details.phone,"");
+ assert.equal(permitted(s,a,{type:"replyCRM",id:t.id,body:"Ответ"}),true);
+ assert.equal(permitted(s,a,{type:"replyCRM",id:t2.id,body:"Ответ"}),false);
+ assert.equal(permitted(s,a,{type:"finishCRM",id,itemId:"mine"}),true);
+ assert.equal(permitted(s,a,{type:"finishCRM",id,itemId:"theirs"}),false);
+ applyCommand(s,{type:"finishCRM",id,itemId:"mine"},a);
+ assert.equal(crm.records[id].items.find(i=>i.id==="mine")!.done,true);
+ applyCommand(s,{type:"replyCRM",id:t.id,body:"Ответ"},a);
+ assert.equal(t.messages?.at(-1)?.text,"Ответ");
+ assert.equal(s.audit[0].actorId,a.id);
+});

@@ -5,18 +5,13 @@ import { Switcher, PageLink } from "../packages/ui/navigation";
 
 const routes = ["/", "/lk", "/admin", "/service"];
 
-test("each front exposes all four independent document links without client routing", () => {
+test("public navigation does not advertise administrative portals; portals have logout", () => {
   for (const active of routes) {
     const html = renderToStaticMarkup(<Switcher active={active} />);
-    const links = [...html.matchAll(/<a href="([^"]*)"([^>]*)>/g)];
-    assert.deepEqual(links.map((link) => link[1]), routes);
-    assert.deepEqual(
-      links.filter((link) => link[2].includes('aria-current="page"')).map((link) => link[1]),
-      [active],
-    );
+    assert.doesNotMatch(html, /href="\/admin"|href="\/service"/);
+    if(active!=="/") assert.match(html,/action="\/api\/auth\/logout"/);
   }
 });
-
 test("shared page links retain URL fragments and encoded query parameters", () => {
   const href = "/news?article=release%2F1#details";
   assert.match(renderToStaticMarkup(<PageLink href={href}>Новость</PageLink>), /href="\/news\?article=release%2F1#details"/);

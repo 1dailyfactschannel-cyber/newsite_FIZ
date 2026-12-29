@@ -1,0 +1,170 @@
+.paymob-reference.light .proc-step.cur {
+  background: linear-gradient(180deg, rgba(84, 22, 198, 0.08), var(--paper));
+  border-color: rgba(84, 22, 198, 0.45);
+  color: var(--ink);
+}
+.paymob-reference.light .proc-step.cur::after {
+  background: linear-gradient(90deg, var(--violet-deep), var(--berry));
+}
+.paymob-reference.light .proc-step.cur .pn {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .proc-step.done .pn {
+  color: #0b7a4c;
+}
+.paymob-reference.light .proc-detail {
+  background: var(--paper);
+  border-color: rgba(23, 11, 46, 0.1);
+  border-left-color: var(--violet-deep);
+}
+.paymob-reference.light .proc-d-ic {
+  background: rgba(84, 22, 198, 0.08);
+  border-color: rgba(84, 22, 198, 0.3);
+  color: var(--violet-deep);
+}
+.paymob-reference.light .proc-need {
+  border-color: rgba(23, 11, 46, 0.12);
+}
+.paymob-reference.light .proc-need b {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .quote {
+  background: linear-gradient(120deg, rgba(84, 22, 198, 0.07), rgba(161, 30, 116, 0.04));
+  border-color: rgba(84, 22, 198, 0.2);
+}
+.paymob-reference.light .quote::before {
+  color: var(--violet-deep);
+  opacity: 0.25;
+}
+.paymob-reference.light .quote p {
+  color: #3b3358;
+}
+.paymob-reference.light .quote footer b {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .sec-card {
+  background: var(--paper);
+  border-color: rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .sec-card h3 {
+  color: var(--ink);
+}
+.paymob-reference.light .sec-card .feat-ic {
+  background: rgba(84, 22, 198, 0.08);
+  color: var(--violet-deep);
+  border-color: rgba(84, 22, 198, 0.25);
+}
+.paymob-reference.light .sec-card .fi {
+  color: var(--violet-deep);
+  opacity: 0.1;
+}
+.paymob-reference.light .mock {
+  background: var(--card);
+  border-color: rgba(23, 11, 46, 0.12);
+  box-shadow: 0 30px 70px rgba(23, 11, 46, 0.12);
+}
+.paymob-reference.light .mock-url,
+.paymob-reference.light .lk-crumb {
+  background: var(--paper-2);
+  color: #635a82;
+}
+.paymob-reference.light .mode-tab {
+  border-color: rgba(23, 11, 46, 0.12);
+  color: #635a82;
+}
+.paymob-reference.light .mode-tab.sel {
+  color: var(--violet-deep);
+  border-color: rgba(84, 22, 198, 0.45);
+  background: rgba(84, 22, 198, 0.07);
+}
+.paymob-reference.light .mk-row {
+  background: var(--paper);
+  border-color: rgba(23, 11, 46, 0.1);
+  color: var(--ink);
+}
+.paymob-reference.light .mk-row .ic {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .mk-st {
+  border-color: rgba(23, 11, 46, 0.12);
+  color: #635a82;
+}
+.paymob-reference.light .mk-st.done {
+  color: #0b7a4c;
+  border-color: rgba(15, 169, 104, 0.4);
+}
+.paymob-reference.light .mk-spark {
+  background: var(--paper);
+  border-color: rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .mk-spark .lbl b {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .q-card {
+  background: var(--card);
+  border-color: rgba(23, 11, 46, 0.12);
+  box-shadow: 0 24px 60px rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .q-card h3 {
+  color: var(--ink);
+}
+.paymob-reference.light .q-card .f-label {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .lk-head {
+  background: var(--card);
+  border-color: rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .lk-actions .btn-ghost {
+  border-color: rgba(23, 11, 46, 0.14);
+  color: var(--ink);
+}
+.paymob-reference.light .lk-mode.pre {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--amber-2);
+  border-color: rgba(245, 158, 11, 0.4);
+}
+.paymob-reference.light .lk-mode.on {
+  background: rgba(15, 169, 104, 0.1);
+  color: #0b7a4c;
+  border-color: rgba(15, 169, 104, 0.4);
+}
+.paymob-reference.light .lk-ap-head p {
+  color: var(--mut-p);
+}
+.paymob-reference.light .mobile-bar {
+  background: var(--card);
+  border-color: rgba(84, 22, 198, 0.3);
+}
+.paymob-reference.light .mobile-bar b {
+  color: var(--ink);
+}
+.paymob-reference.light .drawer {
+  background: var(--paper);
+  border-left-color: rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .drawer-head {
+  border-color: rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .drawer-head h3 {
+  color: var(--ink);
+}
+.paymob-reference.light .drawer-head .ov-x {
+  border-color: rgba(23, 11, 46, 0.14);
+  color: var(--ink);
+}
+.paymob-reference.light .footer {
+  background: var(--paper);
+  border-top: 1px solid rgba(23, 11, 46, 0.1);
+}
+.paymob-reference.light .foot-col h4 {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .foot-col a:hover,
+.paymob-reference.light .foot-col button:hover {
+  color: var(--violet-deep);
+}
+.paymob-reference.light .foot-req {
+  color: #635a82;
+  border-color: rgba(23, 11, 46, 0.1);
+}

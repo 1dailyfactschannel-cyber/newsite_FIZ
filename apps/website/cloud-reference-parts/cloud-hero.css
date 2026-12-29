@@ -1,0 +1,320 @@
+.paymob-cloud .use-case:nth-child(1),
+.paymob-cloud .use-case:nth-child(4) {
+  grid-column: span 7;
+}
+.paymob-cloud .use-case:nth-child(2),
+.paymob-cloud .use-case:nth-child(3) {
+  grid-column: span 5;
+}
+.paymob-cloud .use-number {
+  color: var(--text-tertiary);
+  font: 450 10px/1 var(--font-meta);
+}
+.paymob-cloud .use-case h3 {
+  margin-top: var(--space-5);
+  font: 400 28px/1.15 var(--font-display);
+  letter-spacing: -0.025em;
+}
+.paymob-cloud .use-case p {
+  max-width: 47ch;
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.paymob-cloud .pricing-note {
+  max-width: 38ch;
+  justify-self: end;
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.paymob-cloud .pricing-note b {
+  color: var(--text-primary);
+}
+.paymob-cloud .pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line-default);
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .price-plan {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--space-8);
+}
+.paymob-cloud .price-plan:first-child {
+  padding-left: 0;
+}
+.paymob-cloud .price-plan:last-child {
+  padding-right: 0;
+}
+.paymob-cloud .price-plan:not(:last-child) {
+  border-right: 1px solid var(--line-default);
+}
+.paymob-cloud .plan-index {
+  color: var(--text-tertiary);
+  font: 450 10px/1 var(--font-meta);
+}
+.paymob-cloud .price-plan h3 {
+  margin-top: var(--space-5);
+  font: 400 34px/1.1 var(--font-display);
+  letter-spacing: -0.035em;
+}
+.paymob-cloud .plan-tag {
+  margin-top: var(--space-2);
+  color: var(--text-accent);
+  font: 500 10px/1.5 var(--font-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.paymob-cloud .plan-price {
+  margin-top: var(--space-8);
+  font: 650 36px/1 var(--font-ui);
+  letter-spacing: -0.04em;
+}
+.paymob-cloud .plan-price small {
+  font: 500 12px/1 var(--font-body);
+  letter-spacing: 0;
+  color: var(--text-tertiary);
+}
+.paymob-cloud .plan-desc {
+  min-height: 52px;
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.paymob-cloud .plan-features {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-6) 0 var(--space-8);
+  list-style: none;
+  flex: 1;
+}
+.paymob-cloud .plan-features li {
+  position: relative;
+  padding-left: 20px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.paymob-cloud .plan-features li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--text-accent);
+  font-weight: 700;
+}
+.paymob-cloud .price-plan .button {
+  width: 100%;
+}
+.paymob-cloud .pricing-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-6);
+  margin-top: var(--space-5);
+  color: var(--text-tertiary);
+  font: 450 10px/1.6 var(--font-meta);
+}
+.paymob-cloud .onboard-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.25fr);
+  gap: clamp(48px, 8vw, 110px);
+}
+.paymob-cloud .onboard-intro {
+  position: sticky;
+  top: 120px;
+  align-self: start;
+}
+.paymob-cloud .onboard-intro p {
+  max-width: 40ch;
+  margin-top: var(--space-6);
+  color: var(--text-secondary);
+}
+.paymob-cloud .onboard-intro .button {
+  margin-top: var(--space-6);
+}
+.paymob-cloud .onboard-steps {
+  border-top: 1px solid var(--line-default);
+}
+.paymob-cloud .onboard-step {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  gap: var(--space-5);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .onboard-step > span {
+  color: var(--text-accent);
+  font: 500 12px/1.5 var(--font-meta);
+}
+.paymob-cloud .onboard-step h3 {
+  font: 650 19px/1.35 var(--font-ui);
+}
+.paymob-cloud .onboard-step p {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.7;
+}
+.paymob-cloud .faq-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.7fr) minmax(0, 1.3fr);
+  gap: clamp(48px, 8vw, 110px);
+}
+.paymob-cloud .faq-list {
+  border-top: 1px solid var(--line-default);
+}
+.paymob-cloud .faq-item {
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .faq-item summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 72px;
+  cursor: pointer;
+  list-style: none;
+  font: 650 15px/1.45 var(--font-ui);
+}
+.paymob-cloud .faq-item summary::-webkit-details-marker {
+  display: none;
+}
+.paymob-cloud .faq-item summary::after {
+  content: "+";
+  font: 400 24px/1 var(--font-ui);
+  color: var(--text-accent);
+  transition: transform 0.2s ease-out;
+}
+.paymob-cloud .faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+.paymob-cloud .faq-answer {
+  max-width: 66ch;
+  padding: 0 var(--space-8) var(--space-6) 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.paymob-cloud .final-cta {
+  position: relative;
+  margin: 0 14px 14px;
+  overflow: hidden;
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+  background: var(--surface-dark);
+  color: var(--text-on-dark);
+}
+.paymob-cloud .final-cta::after {
+  content: "";
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  right: -140px;
+  top: -280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--surface-accent) 35%, transparent), transparent 68%);
+  pointer-events: none;
+}
+.paymob-cloud .final-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-10);
+  padding-top: var(--space-16);
+  padding-bottom: var(--space-16);
+}
+.paymob-cloud .final-inner h2 {
+  max-width: 14ch;
+  font: 400 clamp(38px, 4.4vw, 58px) / 1.05 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.paymob-cloud .final-inner p {
+  max-width: 50ch;
+  margin-top: var(--space-4);
+  color: color-mix(in oklab, var(--text-on-dark) 68%, transparent);
+}
+.paymob-cloud .final-inner .button {
+  flex: none;
+}
+.paymob-cloud .site-footer {
+  background: var(--surface-dark);
+  color: var(--text-on-dark);
+  padding: var(--space-12) 0 var(--space-6);
+}
+.paymob-cloud .footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: var(--space-12);
+  padding-bottom: var(--space-10);
+}
+.paymob-cloud .footer-brand p {
+  max-width: 44ch;
+  margin-top: var(--space-4);
+  color: color-mix(in oklab, var(--text-on-dark) 65%, transparent);
+  font-size: 14px;
+}
+.paymob-cloud .footer-column h2 {
+  margin-bottom: var(--space-3);
+  font: 600 12px/1.4 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.paymob-cloud .footer-column a {
+  display: block;
+  width: max-content;
+  min-height: 32px;
+  color: color-mix(in oklab, var(--text-on-dark) 72%, transparent);
+  font-size: 14px;
+  text-decoration: none;
+}
+.paymob-cloud .footer-column a:hover {
+  color: var(--text-on-dark);
+  text-decoration: underline;
+}
+.paymob-cloud .footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-on-dark);
+  color: color-mix(in oklab, var(--text-on-dark) 58%, transparent);
+  font-size: 12px;
+}
+.paymob-cloud .top-button {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-on-dark);
+  font: 550 12px/1 var(--font-body);
+}
+@media (max-width: 1120px) {
+  .paymob-cloud .site-nav {
+    gap: 0;
+  }
+  .paymob-cloud .nav-link {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+  .paymob-cloud .header-inner {
+    gap: var(--space-2);
+  }
+  .paymob-cloud .hero-inner {
+    grid-template-columns: minmax(0, 1fr) 400px;
+    gap: var(--space-6);
+  }
+  .paymob-cloud .hero-copy h1 {
+    font-size: 62px;
+  }
+  .paymob-cloud .phone-shell {
+    left: -12px;
+  }
+  .paymob-cloud .cloud-panel {
+    width: 300px;
+  }
+}

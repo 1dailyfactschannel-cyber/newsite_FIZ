@@ -1,0 +1,344 @@
+.paymob-reference .st-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-p);
+  background: #fff;
+  color: var(--tx-p);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.15s;
+}
+.paymob-reference .st-btn:hover {
+  border-color: var(--violet-deep);
+  color: var(--violet-deep);
+  background: rgba(84, 22, 198, 0.07);
+}
+.paymob-reference .st-val {
+  font: 700 17px var(--font-m);
+  width: 32px;
+  text-align: center;
+}
+.paymob-reference .toggle {
+  width: 50px;
+  height: 27px;
+  border-radius: 999px;
+  background: #dcd4ea;
+  border: 1.5px solid var(--line-p);
+  position: relative;
+  cursor: pointer;
+  transition: 0.22s;
+  flex: none;
+}
+.paymob-reference .toggle::before {
+  content: "";
+  position: absolute;
+  inset: -9px -5px;
+}
+.paymob-reference .toggle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(23, 11, 46, 0.3);
+  transition: 0.22s;
+}
+.paymob-reference .toggle.on {
+  background: var(--violet-btn);
+  border-color: var(--violet-deep-2);
+}
+.paymob-reference .toggle.on::after {
+  transform: translateX(23px);
+}
+.paymob-reference .toggle.mixed {
+  background: #b79aff;
+  border-color: var(--violet-deep-2);
+}
+.paymob-reference .toggle.mixed::after {
+  transform: translateX(11px);
+}
+.paymob-reference .toggle-s {
+  width: 44px;
+  height: 24px;
+}
+.paymob-reference .toggle-s::after {
+  width: 16px;
+  height: 16px;
+}
+.paymob-reference .toggle-s.on::after {
+  transform: translateX(20px);
+}
+.paymob-reference .toggle-s.mixed::after {
+  transform: translateX(10px);
+}
+.paymob-reference .fn-switch {
+  display: flex;
+  gap: 3px;
+  padding: 4px;
+  background: rgba(84, 22, 198, 0.07);
+  border: 1px solid var(--line-p);
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.paymob-reference .fn-opt {
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mut-p);
+  font: 700 11.5px var(--font-b);
+  cursor: pointer;
+  transition: 0.18s;
+}
+.paymob-reference .fn-opt:hover {
+  color: var(--violet-deep);
+  background: rgba(255, 255, 255, 0.65);
+}
+.paymob-reference .fn-opt.sel {
+  color: #fff;
+  background: var(--violet-btn);
+  box-shadow: 0 4px 12px rgba(84, 22, 198, 0.2);
+}
+.paymob-reference .cfg-service {
+  margin-top: -3px;
+}
+.paymob-reference .cfg-service > .cfg-row {
+  position: relative;
+  z-index: 1;
+  border-radius: 16px 16px 0 0;
+}
+.paymob-reference .cfg-service > .cfg-row:hover {
+  box-shadow: none;
+}
+.paymob-reference .cfg-service-list {
+  display: grid;
+  margin: 0 12px;
+  padding: 5px 16px 9px 75px;
+  background: rgba(84, 22, 198, 0.035);
+  border: 1.5px solid var(--line-p);
+  border-top: 0;
+  border-radius: 0 0 16px 16px;
+}
+.paymob-reference .cfg-service-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--line-p);
+}
+.paymob-reference .cfg-service-row:last-child {
+  border-bottom: 0;
+}
+.paymob-reference .cfg-service-row b {
+  display: block;
+  font: 600 13.5px var(--font-b);
+  color: var(--tx-p);
+}
+.paymob-reference .cfg-service-row span:not(.cfg-service-price) {
+  display: block;
+  margin-top: 3px;
+  font: 400 11.5px var(--font-b);
+  color: var(--mut-p);
+}
+.paymob-reference .cfg-service-price {
+  font: 600 13.5px var(--font-m);
+  color: var(--ink);
+  white-space: nowrap;
+}
+.paymob-reference .lock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font: 600 11.5px var(--font-b);
+  color: var(--mauve);
+  border: 1px dashed var(--line-p);
+  padding: 8px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.paymob-reference .cfg-sub {
+  font: 700 11px var(--font-m);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--violet-deep);
+  margin: 26px 0 12px;
+}
+.paymob-reference .plan-radios {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  align-items: stretch;
+}
+.paymob-reference .plan-radio {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 286px;
+  text-align: left;
+  background: var(--card);
+  border: 1.5px solid var(--line-p);
+  border-radius: 18px;
+  padding: 20px 17px 17px;
+  cursor: pointer;
+  transition:
+    transform 0.18s,
+    border-color 0.18s,
+    box-shadow 0.18s;
+  color: var(--tx-p);
+  overflow: hidden;
+}
+.paymob-reference .plan-radio::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  right: 16px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 2px solid var(--line-p);
+  transition: 0.18s;
+  background: var(--card);
+}
+.paymob-reference .plan-radio:hover {
+  border-color: rgba(84, 22, 198, 0.45);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(23, 11, 46, 0.09);
+}
+.paymob-reference .plan-radio.sel {
+  border-color: var(--violet-deep);
+  box-shadow: 0 16px 36px rgba(84, 22, 198, 0.17);
+  background: linear-gradient(155deg, rgba(84, 22, 198, 0.075), transparent 58%), var(--card);
+}
+.paymob-reference .plan-radio.sel::before {
+  background: var(--violet-btn);
+  border-color: var(--violet-deep-2);
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.paymob-reference .plan-radio .pr-n {
+  font: 750 18px var(--font-d);
+  display: block;
+  margin-bottom: 8px;
+  padding-right: 25px;
+}
+.paymob-reference .plan-radio .pr-tag {
+  display: inline-flex;
+  width: max-content;
+  padding: 4px 8px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: rgba(84, 22, 198, 0.08);
+  color: var(--violet-deep);
+  font: 650 9.5px var(--font-b);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.paymob-reference .plan-radio .pr-p {
+  font: 750 25px var(--font-m);
+  display: block;
+  color: var(--ink);
+  letter-spacing: -0.035em;
+}
+.paymob-reference .plan-radio .pr-p small {
+  font: 500 10.5px var(--font-m);
+  color: var(--mauve);
+  letter-spacing: 0;
+}
+.paymob-reference .plan-radio .pr-d {
+  font: 400 11.5px/1.5 var(--font-b);
+  color: var(--mut-p);
+  display: block;
+  margin: 8px 0 15px;
+  min-height: 35px;
+}
+.paymob-reference .plan-radio .pr-feats {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line-p);
+  list-style: none;
+}
+.paymob-reference .plan-radio .pr-feats li {
+  position: relative;
+  padding-left: 19px;
+  font: 500 11.5px/1.4 var(--font-b);
+  color: var(--tx-p);
+}
+.paymob-reference .plan-radio .pr-feats li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--violet-deep);
+  font-weight: 800;
+}
+/* summary */
+.paymob-reference .summary-slot {
+  position: sticky;
+  top: calc(var(--nav-h) + 16px);
+}
+.paymob-reference .sum-card {
+  background: var(--card);
+  color: var(--tx-p);
+  border: 1.5px solid var(--line-p);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 20px 48px rgba(23, 11, 46, 0.14);
+}
+.paymob-reference .sum-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px solid var(--line-p);
+}
+.paymob-reference .sum-head b {
+  font: 800 19px var(--font-d);
+  display: block;
+  color: var(--ink);
+}
+.paymob-reference .sum-head span {
+  font: 400 12px var(--font-b);
+  color: var(--mut-p);
+  display: block;
+  margin-top: 3px;
+}
+.paymob-reference .sum-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--line-p);
+}
+.paymob-reference .sum-row:last-child {
+  border-bottom: none;
+}
+.paymob-reference .sum-info {
+  min-width: 0;
+}
+.paymob-reference .sum-info b {
+  font: 600 14px var(--font-b);
+  display: block;
+  line-height: 1.4;
+}
+.paymob-reference .sum-info span {
+  font: 400 11.5px var(--font-m);
+  color: var(--mauve);
+  display: block;
+  margin-top: 4px;
+}
+.paymob-reference .sum-val {
+  font: 700 15px var(--font-m);
+  white-space: nowrap;
+  color: var(--ink);
+}

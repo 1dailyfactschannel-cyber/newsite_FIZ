@@ -1,0 +1,330 @@
+.paymob-reference .kb {
+  min-height: 70vh;
+  background: var(--premium-bg);
+  color: var(--premium-text);
+}
+.paymob-reference .kb-header {
+  border-block: 1px solid var(--premium-line);
+  padding: 22px 0;
+  background: var(--premium-panel);
+}
+.paymob-reference .kb-header-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  justify-content: space-between;
+}
+.paymob-reference .kb-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+.paymob-reference .kb-brand svg {
+  color: var(--premium-accent);
+}
+.paymob-reference .kb-brand h1 {
+  font-size: 21px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.paymob-reference .kb-brand p {
+  color: var(--premium-muted);
+  font-size: 12px;
+  margin-top: 3px;
+}
+.paymob-reference .kb-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--premium-line);
+  border-radius: 6px;
+  padding: 0 12px;
+  width: min(410px, 100%);
+  height: 44px;
+  background: var(--premium-bg);
+  color: var(--premium-muted);
+}
+.paymob-reference .kb-search input {
+  border: 0 !important;
+  outline: 0;
+  background: transparent !important;
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--premium-text);
+  padding: 8px 0;
+}
+.paymob-reference .kb-search:focus-within {
+  outline: 2px solid var(--premium-accent);
+  outline-offset: 2px;
+}
+.paymob-reference .kb-search button {
+  border: 0;
+  background: none;
+  color: var(--premium-muted);
+  cursor: pointer;
+  font-size: 22px;
+}
+.paymob-reference .kb-support {
+  font-size: 14px;
+  color: var(--premium-accent);
+  white-space: nowrap;
+}
+.paymob-reference .kb-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 205px;
+  gap: clamp(22px, 3vw, 48px);
+  padding-block: 42px 80px;
+  align-items: start;
+}
+.paymob-reference .kb-sidebar,
+.paymob-reference .kb-toc {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.paymob-reference .kb-sidebar {
+  border-right: 1px solid var(--premium-line);
+  padding-right: 17px;
+}
+.paymob-reference .kb-sidebar a,
+.paymob-reference .kb-toc a {
+  display: block;
+  text-decoration: none;
+  padding: 8px 10px;
+  line-height: 1.35;
+  color: var(--premium-muted);
+  font-size: 14px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.paymob-reference .kb-sidebar a:hover,
+.paymob-reference .kb-toc a:hover {
+  color: var(--premium-text);
+  background: var(--premium-panel);
+}
+.paymob-reference .kb-sidebar .kb-index-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--premium-text);
+  font-weight: 620;
+  padding-left: 9px;
+}
+.paymob-reference .kb-group {
+  margin-top: 24px;
+}
+.paymob-reference .kb-group h2,
+.paymob-reference .kb-resources h2,
+.paymob-reference .kb-toc h2 {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--premium-text);
+  margin: 0 0 7px 10px;
+}
+.paymob-reference .kb-sidebar a.active {
+  background: var(--premium-raised);
+  color: var(--premium-text);
+  border-left: 2px solid var(--premium-accent);
+  padding-left: 8px;
+  font-weight: 620;
+}
+.paymob-reference .kb-results {
+  font-size: 13px;
+  color: var(--premium-muted);
+  padding: 14px 10px 0;
+}
+.paymob-reference .kb-resources {
+  border-top: 1px solid var(--premium-line);
+  margin-top: 26px;
+  padding-top: 20px;
+}
+.paymob-reference .kb-menu-toggle {
+  display: none;
+}
+.paymob-reference .kb-article {
+  min-width: 0;
+  max-width: 820px;
+  width: 100%;
+  margin-inline: auto;
+}
+.paymob-reference .kb-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--premium-muted);
+  font-size: 13px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+.paymob-reference .kb-title {
+  font-size: clamp(30px, 3.8vw, 46px);
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+  font-weight: 700;
+}
+.paymob-reference .kb-summary {
+  color: var(--premium-muted);
+  font-size: 18px;
+  line-height: 1.65;
+  padding: 16px 0 24px;
+  border-bottom: 1px solid var(--premium-line);
+}
+.paymob-reference .kb-body {
+  font-size: 16px;
+  line-height: 1.8;
+  padding: 22px 0 12px;
+  color: var(--premium-text);
+}
+.paymob-reference .kb-body :is(h2, h3) {
+  scroll-margin-top: 100px;
+  margin: 28px 0 12px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+.paymob-reference .kb-body h2 {
+  font-size: 25px;
+}
+.paymob-reference .kb-body h3 {
+  font-size: 20px;
+}
+.paymob-reference .kb-body p {
+  margin: 0 0 16px;
+}
+.paymob-reference .kb-body a {
+  color: var(--premium-accent);
+  text-decoration: underline;
+}
+.paymob-reference .kb-body :is(pre, table) {
+  max-width: 100%;
+  overflow: auto;
+}
+.paymob-reference .kb-toc {
+  border-left: 1px solid var(--premium-line);
+  padding-left: 12px;
+}
+.paymob-reference .kb-toc a {
+  border-radius: 0;
+}
+.paymob-reference .kb-toc a.indent {
+  padding-left: 24px;
+  font-size: 13px;
+}
+.paymob-reference .kb-toc p {
+  font-size: 13px;
+  color: var(--premium-muted);
+  padding: 8px 10px;
+}
+.paymob-reference .kb-article-meta {
+  border-top: 1px solid var(--premium-line);
+  padding: 20px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  color: var(--premium-muted);
+  font-size: 13px;
+}
+.paymob-reference .kb-feedback {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.paymob-reference .kb-feedback button {
+  padding: 5px 12px;
+  background: transparent;
+  color: var(--premium-text);
+  border: 1px solid var(--premium-line);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.paymob-reference .kb-feedback button[aria-pressed="true"] {
+  background: var(--premium-raised);
+  border-color: var(--premium-accent);
+}
+.paymob-reference .kb-prev-next {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.paymob-reference .kb-prev-next a {
+  padding: 17px;
+  border: 1px solid var(--premium-line);
+  border-radius: 5px;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.paymob-reference .kb-prev-next a:hover {
+  border-color: var(--premium-accent);
+}
+.paymob-reference .kb-prev-next small {
+  color: var(--premium-muted);
+  font-size: 12px;
+}
+.paymob-reference .kb-prev-next strong {
+  font-size: 15px;
+  line-height: 1.4;
+}
+@media (max-width: 1100px) {
+  .paymob-reference .kb-grid {
+    grid-template-columns: 205px minmax(0, 1fr);
+    gap: 26px;
+  }
+  .paymob-reference .kb-toc {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .paymob-reference .kb-header-inner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .paymob-reference .kb-search {
+    order: 3;
+    width: 100%;
+  }
+  .paymob-reference .kb-grid {
+    grid-template-columns: 1fr;
+    padding-block: 22px 48px;
+    gap: 25px;
+  }
+  .paymob-reference .kb-sidebar {
+    position: static;
+    border-right: 0;
+    border-bottom: 1px solid var(--premium-line);
+    padding: 0 0 12px;
+    max-height: none;
+    overflow: visible;
+  }
+  .paymob-reference .kb-menu-toggle {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    width: 100%;
+    background: transparent;
+    color: var(--premium-text);
+    border: 0;
+    cursor: pointer;
+    text-align: left;
+    padding: 8px 0;
+    font-weight: 600;
+  }
+  .paymob-reference .kb-sidebar-content {
+    display: none;
+  }
+  .paymob-reference .kb-sidebar.open .kb-sidebar-content {
+    display: block;
+  }
+  .paymob-reference .kb-prev-next {
+    grid-template-columns: 1fr;
+  }
+}

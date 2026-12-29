@@ -1,53 +1,41 @@
 "use client";
-import "./crm/admin.css";
-import "./operations/operations.css";
-import { Tasks } from "./operations/tasks";
-import { Customers } from "./operations/customers";
-import { Devices } from "./operations/devices";
-import { Stock, Finance, Reports } from "./operations/business";
-import { Dashboard } from "./operations/desk";
-import { ops, defaultDesk, tasks } from "../../packages/contracts/operations";
+import { ArrowLeft, Kanban, LayoutList } from "lucide-react";
 import type { CSSProperties } from "react";
-import { Engineers } from "../../packages/ui/engineers";
-import { PasswordPanel } from "../../packages/ui/password";
-import { getCRM, rowFor, timedEvents } from "../../packages/contracts/crm-view";
-import { defaults } from "../../packages/contracts/crm";
-import { Deal } from "./crm/detail";
-import { Board, ServiceBoard, filters } from "./crm/board";
-import { Settings } from "./crm/settings";
-import {
-  groups,
-  Profile,
-  pages,
-  SearchAll,
-  Inbox,
-  notifications,
-} from "./crm/menu";
-import { DocumentsWorkspace } from "./documents";
-import { BanksManager } from "./banks";
-import { useState, useEffect, useRef, useCallback } from "react";
-import { Kanban, LayoutList, Plus, ArrowLeft } from "lucide-react";
-import { useSection } from "../../packages/ui/use-section";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCore } from "../../packages/api-client";
-import { money, products, extras, type Ticket } from "../../packages/contracts";
-import {
-  Badge,
-  Button,
-  Card,
-  LinkButton,
-  SearchBox,
-  Shell,
-  Table,
-  type NavGroup,
-} from "../../packages/ui";
-import {
-  Checkout,
-  TicketCreate,
-  TicketDetail,
-} from "../../packages/ui/order-tools";
-import { ContentManager, PlansManager, PartnersManager } from "./content";
+import { type Ticket } from "../../packages/contracts";
+import { defaults } from "../../packages/contracts/crm";
+import { getCRM, rowFor, timedEvents } from "../../packages/contracts/crm-view";
+import { lifecycleAlerts, serviceLabels } from "../../packages/contracts/lifecycle";
+import { defaultDesk, ops } from "../../packages/contracts/operations";
+import { queueCanDispatch } from "../../packages/contracts/operator-routing";
+import { Badge, Card, LinkButton, SearchBox, Shell, Table } from "../../packages/ui";
+import { CreateAction } from "../../packages/ui/create-action";
+import { Engineers } from "../../packages/ui/engineers";
+import { NotificationCenter } from "../../packages/ui/notification-center";
+import { Checkout, TicketCreate, TicketDetail } from "../../packages/ui/order-tools";
+import { PasswordPanel } from "../../packages/ui/password";
+import { useSection } from "../../packages/ui/use-section";
+import { AdminSecondary, DealFilters, adminNavigation } from "./admin-navigation";
+import { BanksManager } from "./banks";
+import { CatalogManager } from "./catalog-manager";
+import { ContentManager, PartnersManager, PlansManager } from "./content";
+import { Board, ServiceBoard, filters } from "./crm/board";
+import { DealSidebar } from "./crm/deal-sidebar";
+import { Deal } from "./crm/detail";
+import { Inbox, Profile, SearchAll, groups, notifications, pages } from "./crm/menu";
+import { Settings } from "./crm/settings";
+import { DocumentsWorkspace } from "./documents";
+import { Stock } from "./operations/business";
+import { Customers } from "./operations/customers";
+import { Dashboard } from "./operations/desk";
+import { Devices } from "./operations/devices";
+import { Finance } from "./operations/finance";
+import { Lifecycle } from "./operations/lifecycle";
+import { Reports } from "./operations/reports";
+import { Tasks } from "./operations/tasks";
 export default function Admin() {
-  const core = useCore(),
+  const core = useCore("admin"),
     sync = core.sync,
     d = core.data;
   const [search, setSearch] = useState(""),
@@ -55,11 +43,16 @@ export default function Admin() {
     [view, setView] = useState("board"),
     [serviceView, setServiceView] = useState(false),
     [selected, setSelected] = useState("all"),
+    [operators, setOperators] = useState<string[]>([]),
     [center, setCenter] = useState(""),
     [time, tick] = useState(() => Date.now()),
     [newTicket, setNewTicket] = useState(false);
   const [route, setPage] = useSection(pages, true);
   const [base, id, initialColumn] = route.split("/");
+  const dismissFeedback = core.dismissFeedback;
+  useEffect(() => {
+    dismissFeedback();
+  }, [route, dismissFeedback]);
   const page = base === "orders" ? "deals" : base;
   const crm = d
       ? getCRM(d)
@@ -73,56 +66,13 @@ export default function Admin() {
     c = crm.config;
   const rows = d?.orders.map((o) => rowFor(d, o, crm, time)) || [];
   const row = page === "deals" ? rows.find((x) => x.o.id === id) : undefined;
-  const ticket = ["support", "repairs"].includes(page)
-    ? d?.tickets.find((x) => x.id === id)
-    : undefined;
-  const group = groups.find((g) =>
-    g.links.includes(page === "documents" ? "banks" : page),
-  );
+  const ticket = ["support", "repairs"].includes(page) ? d?.tickets.find((x) => x.id === id) : undefined;
+  const group = groups.find((g) => g.links.includes(page));
   const items = notifications(crm, rows, time);
-  const unread = items.filter((x) => !x.read).length;
-  const nav: NavGroup[] = [
-    {
-      label: "Рабочее пространство",
-      items: [{ id: "dashboard", label: "Главная", icon: "LayoutDashboard" }],
-    },
-    {
-      label: "",
-      items: [
-        {
-          id: "deals",
-          label: "Заявки",
-          icon: "ClipboardList",
-          count: rows.filter((r) => r.belongs("new")).length,
-        },
-      ],
-    },
-    {
-      label: "",
-      items: [
-        {
-          id: "tasks",
-          label: "Задачи",
-          icon: "FileText",
-          count: d
-            ? tasks(d).filter((t) => !t.done && t.who === "me").length
-            : 0,
-        },
-        { id: "clients", label: "Клиенты", icon: "Users" },
-        { id: "devices", label: "Продукты", icon: "Package" },
-        { id: "warehouse", label: "Склад", icon: "Store" },
-        {
-          id: "support",
-          label: "Сервис",
-          icon: "Headphones",
-          count: d?.tickets.filter((t) => t.status === "Новая").length,
-        },
-        { id: "finance", label: "Финансы", icon: "Wallet" },
-        { id: "reports", label: "Аналитика", icon: "Activity" },
-        { id: "layout", label: "Управление", icon: "Settings" },
-      ],
-    },
-  ];
+  const serviceDue = lifecycleAlerts(d?.orders ?? [], d?.serviceToday ?? "", false, { devices: d?.devices });
+  const unread =
+    d?.notificationCenter?.filter((n) => !n.read).length ?? items.filter((x) => !x.read).length + serviceDue.length;
+  const nav = adminNavigation(d, rows);
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 30000);
     return () => clearInterval(timer);
@@ -133,62 +83,37 @@ export default function Admin() {
     setSearch("");
     setFilter("Все");
   }
-  const currentFilter = filters(c).some((f) => f.id === selected)
-    ? selected
-    : "all";
+  const currentFilter = filters(c).some((f) => f.id === selected) ? selected : "all";
   const subnav =
     page === "deals" && d ? (
-      <div className="crm-filters">
-        {filters(c)
-          .filter((f) => f.pin)
-          .map((f) => (
-            <button
-              className={currentFilter === f.id ? "chosen" : ""}
-              key={f.id}
-              onClick={() => {
-                setSelected(f.id);
-                setPage("deals");
-              }}
-            >
-              <span style={{ color: f.color || undefined }}>{f.icon}</span>
-              {f.name}
-              {f.counter && <b>{rows.filter((r) => r.belongs(f.id)).length}</b>}
-            </button>
-          ))}
-        <a href="#filters">Настроить фильтры</a>
-      </div>
+      <DealFilters
+        c={c}
+        currentFilter={currentFilter}
+        rows={rows}
+        select={(id) => {
+          setSelected(id);
+          setPage("deals");
+        }}
+      />
     ) : null;
+  const [dealSections, setDealSections] = useState<Record<string, string>>({});
+  const selectDealSection = (id: string, tab: string) => setDealSections((prev) => ({ ...prev, [id]: tab }));
   const second =
-    group && !ticket && page !== "documents" ? (
-      <nav className="crm-secondary">
-        <h3>{group.name}</h3>
-        {group.links.map((k) => (
-          <div key={k}>
-            {["staff", "news", "prefs"].includes(k) && (
-              <small>
-                {k === "staff"
-                  ? "Команда"
-                  : k === "news"
-                    ? "Клиентский сайт"
-                    : "Система"}
-              </small>
-            )}
-            <button
-              className={k === page ? "chosen" : ""}
-              onClick={() => navigate(k)}
-            >
-              {pages[k]}
-            </button>
-          </div>
-        ))}
-      </nav>
+    row && d ? (
+      <DealSidebar
+        key={row.o.id}
+        data={d}
+        row={row}
+        core={core}
+        onDocuments={() => selectDealSection(row.o.id, "Документы")}
+      />
+    ) : group && !ticket && page !== "documents" ? (
+      <AdminSecondary group={group} page={page} navigate={navigate} />
     ) : null;
   const tickets =
     d?.tickets.filter(
       (t) =>
-        (t.subject + t.customer + t.id)
-          .toLowerCase()
-          .includes(search.toLowerCase()) &&
+        (t.subject + t.customer + t.id).toLowerCase().includes(search.toLowerCase()) &&
         (page !== "repairs" || t.kind === "Ремонт") &&
         (filter === "Все" || t.status === filter),
     ) || [];
@@ -198,14 +123,17 @@ export default function Admin() {
       ? id === "new"
         ? "Новая задача"
         : "Карточка задачи"
-      : page === "devices" && id ? (id==="new"?"Новое устройство":d?.devices.find(x=>x.id===id)?.serial)
-      : page === "clients" && id
-        ? d?.customers.find((x) => x.id === id)?.name
-        : creating
-          ? "Новая заявка"
-          : row
-            ? row.o.id + " · " + row.o.customer
-            : ticket?.subject;
+      : page === "devices" && id
+        ? id === "new"
+          ? "Новое устройство"
+          : d?.devices.find((x) => x.id === id)?.serial
+        : page === "clients" && id
+          ? d?.customers.find((x) => x.id === id)?.name
+          : creating
+            ? "Новая заявка"
+            : row
+              ? row.o.id + " · " + row.o.customer
+              : ticket?.subject;
   const closeDetail = () => setPage(page);
   const openTicket = (t: Ticket) => {
     setPage((page === "repairs" ? "repairs" : "support") + "/" + t.id);
@@ -213,10 +141,12 @@ export default function Admin() {
   const desk = d ? ops(d).desk : defaultDesk;
   const [tabs, updateTabs] = useState<string[]>([]),
     [recent, remember] = useState<string[]>([]);
-  const dirtyDeals=useRef(new Set<string>());
-  const onDirty=useCallback((id:string,dirty:boolean)=>{if(dirty)dirtyDeals.current.add(id);else dirtyDeals.current.delete(id)},[]);
-  const visibleTabs =
-    row && !tabs.includes(row.o.id) ? [...tabs, row.o.id] : tabs;
+  const dirtyDeals = useRef(new Set<string>());
+  const onDirty = useCallback((id: string, dirty: boolean) => {
+    if (dirty) dirtyDeals.current.add(id);
+    else dirtyDeals.current.delete(id);
+  }, []);
+  const visibleTabs = row && !tabs.includes(row.o.id) ? [...tabs, row.o.id] : tabs;
   const current = row?.o.id;
   useEffect(() => {
     if (!current) return;
@@ -240,16 +170,21 @@ export default function Admin() {
     return () => window.removeEventListener("keydown", key);
   }, [setPage]);
   useEffect(() => {
-    if (page !== "deals" || id || core.busy || core.error) return;
+    if (core.busy || core.error) return;
     const timer = setInterval(() => {
       if (!document.hidden) void sync();
-    }, 20000);
+    }, 10000);
     return () => clearInterval(timer);
-  }, [page, id, core.busy, core.error, sync]);
+  }, [core.busy, core.error, sync]);
   useEffect(() => {
     if (!d || core.busy || core.error || !timedEvents(d, time).length) return;
     const t = setTimeout(() => void core.mutate({ type: "runTimers" }), 500);
     return () => clearTimeout(t);
+  }, [core, d, time]);
+  useEffect(() => {
+    if (!d || core.busy || core.error || !queueCanDispatch(d, getCRM(d), time)) return;
+    const timer = setTimeout(() => void core.mutate({ type: "dispatchQueue" }), 500);
+    return () => clearTimeout(timer);
   }, [core, d, time]);
   const starred = desk.favorites.includes(page);
   return (
@@ -261,11 +196,7 @@ export default function Admin() {
           "--op-second": desk.second + "px",
         } as CSSProperties
       }
-      className={
-        "admin-crm" +
-        (desk.density ? " op-tight" : "") +
-        (c.theme ? " crm-dark" : "")
-      }
+      className={"admin-crm" + (desk.density ? " op-tight" : "") + (c.theme ? " crm-dark" : "")}
     >
       <Shell
         active="/admin"
@@ -295,7 +226,7 @@ export default function Admin() {
                   </details>
                 )}
               </div>
-              <Profile c={c} count={unread} />
+              <Profile c={c} count={unread} crm={crm} core={core} />
             </>
           ) : null
         }
@@ -313,9 +244,7 @@ export default function Admin() {
                     type: "desk",
                     data: {
                       ...desk,
-                      favorites: starred
-                        ? desk.favorites.filter((x) => x !== page)
-                        : [...desk.favorites, page],
+                      favorites: starred ? desk.favorites.filter((x) => x !== page) : [...desk.favorites, page],
                     },
                   })
                 }
@@ -326,37 +255,22 @@ export default function Admin() {
           ) : null
         }
         title={detailTitle || pages[page]}
-        subtitle={
-          row
-            ? "Заявка · " + row.col.name
-            : ticket
-              ? ticket.id
-              : page === "deals"
-                ? "Воронка продаж"
-                : page === "dashboard"
-                  ? "Продажи, оборудование и сервис"
-                  : ""
-        }
+        subtitle=""
+        compactHeader
         recordLayout={!!detailTitle}
         core={core}
         identity="Главная админка"
         actions={
           detailTitle ? (
-            <Button variant="secondary" onClick={closeDetail}>
-              <ArrowLeft size={17} /> Назад к списку
-            </Button>
-          ) : page === "tasks" ? (
-            <Button onClick={() => navigate("tasks/new")}>
-              + Новая задача
-            </Button>
-          ) : ["dashboard", "deals", "orders"].includes(page) ? (
-            <Button onClick={() => navigate("deals/create")}>
-              <Plus size={17} /> Новая заявка
-            </Button>
-          ) : ["support", "repairs"].includes(page) ? (
-            <Button onClick={() => setNewTicket(true)}>
-              <Plus size={17} /> Обращение
-            </Button>
+            <button
+              type="button"
+              className="icon-btn"
+              title="Назад к списку"
+              aria-label="Назад к списку"
+              onClick={closeDetail}
+            >
+              <ArrowLeft size={18} />
+            </button>
           ) : undefined
         }
       >
@@ -370,8 +284,10 @@ export default function Admin() {
                 <button
                   aria-label={"Закрыть " + x}
                   onClick={() => {
-                    if(dirtyDeals.current.has(x)&&!confirm("Закрыть заявку и отменить несохранённые правки?"))return;
+                    if (dirtyDeals.current.has(x) && !confirm("Закрыть заявку и отменить несохранённые правки?"))
+                      return;
                     updateTabs((v) => v.filter((y) => y !== x));
+                    setDealSections((v) => Object.fromEntries(Object.entries(v).filter(([key]) => key !== x)));
                     if (current === x) setPage("deals");
                   }}
                 >
@@ -386,44 +302,36 @@ export default function Admin() {
             const entry = rows.find((y) => y.o.id === x);
             return entry ? (
               <div key={x} hidden={x !== current}>
-                <Deal row={entry} core={core} c={c} active={x===current} onDirty={onDirty}/>
+                <Deal
+                  row={entry}
+                  core={core}
+                  c={c}
+                  tab={dealSections[x] ?? "Обзор"}
+                  go={(tab) => selectDealSection(x, tab)}
+                  active={x === current}
+                  onDirty={onDirty}
+                />
               </div>
             ) : null;
           })}
         {!d ? null : creating ? (
           <Card>
-            <Checkout
-              operator
-              initialColumn={initialColumn}
-              core={core}
-              onCreated={(id) => navigate("deals/" + id)}
-            />
+            <Checkout operator initialColumn={initialColumn} core={core} onCreated={(id) => navigate("deals/" + id)} />
           </Card>
         ) : row ? null : ticket ? (
-          <TicketDetail
-            key={ticket.id}
-            ticket={ticket}
-            core={core}
-            onClose={closeDetail}
-            editable
-            page
-          />
+          <TicketDetail key={ticket.id} ticket={ticket} core={core} onClose={closeDetail} editable page />
         ) : page === "dashboard" ? (
-          <Dashboard key="dashboard" core={core} rows={rows} time={time} />
+          <Dashboard key="dashboard" core={core} rows={rows} time={time} onCreate={() => navigate("deals/create")} />
         ) : page === "tasks" ? (
-          <Tasks
-            key={route}
-            id={id} parentId={initialColumn}
-            core={core}
-            go={navigate}
-            time={time}
-          />
+          <Tasks key={route} id={id} parentId={initialColumn} core={core} go={navigate} time={time} />
         ) : page === "warehouse" ? (
-          <Stock core={core} />
+          <Stock key={id || "stock"} core={core} initialOrder={id} />
+        ) : page === "reg0" ? (
+          <Lifecycle key={id || "registry"} core={core} id={id} />
         ) : page === "finance" ? (
           <Finance core={core} />
         ) : page.startsWith("reports") ? (
-          <Reports key={page} page={page} rows={rows} core={core} />
+          <Reports key={page} page={page} rows={rows} core={core} now={time} />
         ) : page === "deals" ? (
           <Board
             core={core}
@@ -432,6 +340,8 @@ export default function Admin() {
             open={(id) => setPage("deals/" + id)}
             filter={currentFilter}
             setFilter={setSelected}
+            operators={operators}
+            setOperators={setOperators}
             go={navigate}
             search={search}
             setSearch={setSearch}
@@ -441,73 +351,40 @@ export default function Admin() {
         ) : page === "clients" ? (
           <Customers key={id || "list"} id={id} core={core} rows={rows} />
         ) : page === "devices" ? (
-          <Devices key={id||"list"} core={core} id={id}/>
+          <Devices key={id || "list"} core={core} id={id} />
         ) : page === "documents" ? (
-          <DocumentsWorkspace
-            key={id}
-            bankId={id || d.banks[0]?.id}
-            core={core}
-          />
+          <DocumentsWorkspace key={route} setup={initialColumn === "setup"} bankId={id || d.banks[0]?.id} core={core} />
         ) : page === "support" || page === "repairs" ? (
           <Card>
             <div className="toolbar">
-              <SearchBox
-                value={search}
-                onChange={setSearch}
-                placeholder="Тема, клиент, номер"
-              />
-              <select
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              >
-                {[
-                  "Все",
-                  "Новая",
-                  "В работе",
-                  "Диагностика",
-                  "Ожидает запчасти",
-                  "Готова",
-                  "Закрыта",
-                ].map((s) => (
+              <SearchBox value={search} onChange={setSearch} placeholder="Тема, клиент, номер" />
+              <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+                {["Все", "Новая", "В работе", "Диагностика", "Ожидает запчасти", "Готова", "Закрыта"].map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
-            </div>
-            <div className="segmented">
-              <button
-                className={serviceView ? "active" : ""}
-                onClick={() => setServiceView(true)}
-              >
-                <Kanban size={16} /> Доска
-              </button>
-              <button
-                className={!serviceView ? "active" : ""}
-                onClick={() => setServiceView(false)}
-              >
-                <LayoutList size={16} /> Список
-              </button>
+              <CreateAction
+                label={page === "repairs" ? "Новый ремонт" : "Новое обращение"}
+                onClick={() => setNewTicket(true)}
+              />
+              <div className="grow" />
+              <div className="segmented">
+                <button className={serviceView ? "active" : ""} onClick={() => setServiceView(true)}>
+                  <Kanban size={16} /> Доска
+                </button>
+                <button className={!serviceView ? "active" : ""} onClick={() => setServiceView(false)}>
+                  <LayoutList size={16} /> Список
+                </button>
+              </div>
             </div>
             {serviceView ? (
-              <ServiceBoard
-                tickets={tickets}
-                open={openTicket}
-                core={core}
-                c={c}
-              />
+              <ServiceBoard tickets={tickets} open={openTicket} core={core} c={c} />
             ) : (
               <Table
-                columns={[
-                  "Обращение",
-                  "Клиент",
-                  "Категория",
-                  "Статус",
-                  "Исполнитель",
-                ]}
+                columns={["Обращение", "Клиент", "Категория", "Статус", "Исполнитель"]}
                 rows={tickets.map((t) => [
                   <>
-                    <LinkButton onClick={() => openTicket(t)}>
-                      {t.subject}
-                    </LinkButton>
+                    <LinkButton onClick={() => openTicket(t)}>{t.subject}</LinkButton>
                     <small>{t.id}</small>
                   </>,
                   t.customer,
@@ -519,7 +396,7 @@ export default function Admin() {
             )}
           </Card>
         ) : page === "banks" ? (
-          <BanksManager core={core} />
+          <BanksManager key={id} core={core} initialBank={id} />
         ) : page === "partners" ? (
           <PartnersManager core={core} />
         ) : page === "plans" ? (
@@ -533,55 +410,60 @@ export default function Admin() {
               rows={d.audit
                 .slice()
                 .sort((a, b) => b.created.localeCompare(a.created))
-                .map((a) => [
-                  new Date(a.created).toLocaleString("ru-RU"),
-                  a.action,
-                  a.entity,
-                ])}
+                .map((a) => [new Date(a.created).toLocaleString("ru-RU"), a.action, a.entity])}
             />
           </Card>
         ) : page === "inbox" ? (
-          <Inbox items={items} core={core} />
+          d?.notificationCenter ? (
+            <NotificationCenter core={core} role="admin" />
+          ) : (
+            <>
+              <Card title="Требуют обслуживания">
+                {serviceDue.length ? (
+                  serviceDue.map((a) => (
+                    <div className="list-item" key={a.orderId + a.kind + a.date}>
+                      <a href={"#reg0/" + a.orderId}>
+                        {a.orderId} · {serviceLabels[a.kind]} · {a.date}
+                      </a>
+                      <small>
+                        {a.daysLeft < 0 ? "Просрочено на " + -a.daysLeft + " дн." : "Осталось " + a.daysLeft + " дн."}
+                      </small>
+                    </div>
+                  ))
+                ) : (
+                  <p className="muted">Нет истекающих сроков</p>
+                )}
+              </Card>
+              <Inbox items={items} core={core} />
+            </>
+          )
         ) : page === "engineers" ? (
-          <>
-            <select
-              aria-label="Центр"
-              value={center || d.partners[0]?.id || ""}
-              onChange={(e) => setCenter(e.target.value)}
-            >
-              {d.partners.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <Engineers
-              key={center}
-              core={core}
-              partner={center || d.partners[0]?.id || ""}
-            />
-          </>
+          <Engineers
+            key={center}
+            core={core}
+            partner={center || d.partners[0]?.id || ""}
+            toolbar={
+              <select
+                aria-label="Центр"
+                value={center || d.partners[0]?.id || ""}
+                onChange={(e) => setCenter(e.target.value)}
+              >
+                {d.partners.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            }
+          />
         ) : page === "security" ? (
           <Card title="Дополнительный пароль">
             <PasswordPanel onSuccess={() => void core.refresh()} />
           </Card>
         ) : page === "catalog" || page === "extras" ? (
-          <Card>
-            <Table
-              columns={["Наименование", "Стоимость"]}
-              rows={(page === "catalog" ? products : extras).map((x) => [
-                x.name,
-                money(x.price),
-              ])}
-            />
-          </Card>
+          <CatalogManager core={core} services={page === "extras"} />
         ) : (
-          <Settings
-            key={page + crm.version}
-            core={core}
-            page={page}
-            crm={crm}
-          />
+          <Settings key={page + crm.version} core={core} page={page} crm={crm} />
         )}
         {newTicket && (
           <TicketCreate

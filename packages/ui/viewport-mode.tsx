@@ -8,8 +8,11 @@ const CHANGE_EVENT = "poscore:layout-change";
 let transientPreference: string | null = null;
 
 function readPreference(): string | null {
-  try { return sessionStorage.getItem(STORAGE_KEY) ?? transientPreference; }
-  catch { return transientPreference; }
+  try {
+    return sessionStorage.getItem(STORAGE_KEY) ?? transientPreference;
+  } catch {
+    return transientPreference;
+  }
 }
 function getMode(): LayoutMode | "hidden" {
   if (!navigator.maxTouchPoints && !window.matchMedia("(pointer: coarse)").matches) return "hidden";
@@ -23,7 +26,9 @@ function subscribe(listener: () => void) {
     window.removeEventListener("pageshow", listener);
   };
 }
-function serverMode(): "hidden" { return "hidden"; }
+function serverMode(): "hidden" {
+  return "hidden";
+}
 
 function applyViewport(mode: LayoutMode) {
   const meta = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
@@ -32,7 +37,11 @@ function applyViewport(mode: LayoutMode) {
 }
 function chooseMode(mode: LayoutMode) {
   transientPreference = nativeLayout(navigator.userAgent) + ":" + mode;
-  try { sessionStorage.setItem(STORAGE_KEY, transientPreference); } catch { /* browser storage is optional */ }
+  try {
+    sessionStorage.setItem(STORAGE_KEY, transientPreference);
+  } catch {
+    /* browser storage is optional */
+  }
   applyViewport(mode);
   window.dispatchEvent(new Event(CHANGE_EVENT));
 }
@@ -51,9 +60,16 @@ export function ViewportMode() {
   if (mode === "hidden") return null;
   const desktop = mode === "desktop";
   const label = desktop ? "Мобильная версия" : "Версия ПК";
-  return <button className="viewport-toggle" type="button" aria-label={label} title={label}
-    onClick={() => chooseMode(desktop ? "mobile" : "desktop")}>
-    {desktop ? <Smartphone size={14} aria-hidden="true"/> : <Monitor size={14} aria-hidden="true"/>}
-    <span>{label}</span>
-  </button>;
+  return (
+    <button
+      className="viewport-toggle"
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={() => chooseMode(desktop ? "mobile" : "desktop")}
+    >
+      {desktop ? <Smartphone size={14} aria-hidden="true" /> : <Monitor size={14} aria-hidden="true" />}
+      <span>{label}</span>
+    </button>
+  );
 }

@@ -1,0 +1,350 @@
+.admin-crm .crm-client-summary {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 11px;
+  background: transparent;
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.admin-crm .crm-client-summary-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+}
+.admin-crm .crm-client-avatar {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  color: var(--green);
+  background: var(--green-light);
+  font-size: 12px;
+  font-weight: 700;
+}
+.admin-crm .crm-client-summary-head > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+.admin-crm .crm-client-summary-head strong {
+  font-size: 14px;
+  line-height: 1.28;
+}
+.admin-crm .crm-client-summary-head small {
+  font-size: 12px;
+  color: var(--muted, #687b77);
+}
+.admin-crm .crm-client-open {
+  font-size: 12px;
+  flex: none;
+  color: var(--green, #067966);
+}
+.admin-crm .crm-client-summary dl {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+.admin-crm .crm-client-summary dl > div {
+  display: grid;
+  grid-template-columns: minmax(75px, 36%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.admin-crm .crm-client-summary dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+.admin-crm .crm-client-summary dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.admin-crm .crm-client-summary details {
+  font-size: 12px;
+}
+.admin-crm .crm-client-person {
+  padding: 5px 0;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+}
+/* Operational feedback no longer reserves a permanent row over the board. */
+.admin-crm .workspace-main > .notice {
+  position: fixed;
+  z-index: 40;
+  top: 78px;
+  right: 22px;
+  max-width: min(420px, calc(100vw - 32px));
+  width: max-content;
+  margin: 0;
+  box-shadow: 0 6px 24px #172f2920;
+}
+.admin-crm .feedback-close {
+  margin-left: auto;
+  border: 0;
+  padding: 0 4px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+@media (max-width: 760px) {
+  .admin-crm .workspace-main > .notice {
+    top: 70px;
+    right: 12px;
+  }
+}
+/* The existing Shell secondary column sits immediately after primary navigation. */
+.admin-crm .crm-deal-sidebar {
+  background: var(--crm-surface);
+  border-right: 1px solid var(--line);
+  padding: 12px 10px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+  position: sticky;
+  top: 0;
+  min-height: calc(100dvh - 68px);
+  max-height: 100dvh;
+  overflow-y: auto;
+}
+@media (min-width: 1101px) {
+  .admin-crm .crm-columns:has(> .crm-deal-sidebar) {
+    grid-template-columns: minmax(216px, var(--op-second)) minmax(0, 1fr);
+  }
+}
+.admin-crm .crm-deal-sidebar-body {
+  display: contents;
+}
+.admin-crm .crm-deal-mobile-toggle {
+  display: none;
+}
+.admin-crm .crm-deal-sidebar .crm-client-summary {
+  padding: 9px;
+  gap: 7px;
+}
+.admin-crm .crm-deal-sidebar .crm-client-summary-head {
+  flex-wrap: wrap;
+}
+.admin-crm .crm-deal-sidebar .crm-client-open {
+  margin-left: auto;
+}
+.admin-crm .crm-deal-sidebar .crm-client-summary dl > div {
+  grid-template-columns: minmax(56px, 34%) minmax(0, 1fr);
+  gap: 5px;
+}
+.admin-crm .crm-deal-related,
+.admin-crm .crm-deal-documents {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  min-width: 0;
+  font-size: 12px;
+}
+.admin-crm .crm-deal-related summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.admin-crm .crm-deal-related a {
+  display: grid;
+  gap: 2px;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.admin-crm .crm-deal-documents-heading {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  cursor: pointer;
+  font-size: 13px;
+}
+.admin-crm .crm-deal-documents-heading:hover {
+  color: var(--green);
+}
+.admin-crm .crm-deal-documents-heading span {
+  background: var(--green-light);
+  color: var(--green);
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.admin-crm .crm-deal-documents p {
+  color: var(--muted);
+  margin: 7px 0 0;
+}
+.admin-crm .crm-deal-documents ul {
+  list-style: none;
+  margin: 7px 0 0;
+  padding: 0;
+  max-height: 280px;
+  overflow: auto;
+}
+.admin-crm .crm-deal-documents li {
+  display: grid;
+  gap: 2px;
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+.admin-crm .crm-deal-documents li strong {
+  font-weight: 500;
+}
+.admin-crm .crm-deal-documents small,
+.admin-crm .crm-deal-related small {
+  color: var(--muted);
+}
+@media (max-width: 1100px) {
+  .admin-crm .crm-deal-sidebar {
+    position: static;
+    min-height: 0;
+    max-height: none;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    align-items: start;
+  }
+}
+.admin-crm .operator-line-select {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 132px;
+}
+.admin-crm .operator-line-select select {
+  flex: 1;
+  min-width: 0;
+}
+.admin-crm .line-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #a2afac;
+  flex: none;
+}
+.admin-crm .line-dot.online {
+  background: #3aab78;
+}
+.admin-crm .line-dot.break {
+  background: #d7a23c;
+}
+.admin-crm .profile-line-control {
+  padding: 8px 10px;
+  color: var(--ink);
+  display: grid;
+  gap: 4px;
+}
+.admin-crm .profile-line-control small {
+  color: var(--muted);
+}
+.admin-crm .operator-day {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 7px;
+  font-size: 13px;
+}
+.admin-crm .operator-schedule input[type="time"] {
+  max-width: 122px;
+}
+/* A compact activity disclosure below documents in the deal secondary menu. */
+.admin-crm .crm-deal-history {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 9px;
+  min-width: 0;
+}
+.admin-crm .crm-deal-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-crm button.crm-deal-history-heading {
+  cursor: pointer;
+}
+.admin-crm button.crm-deal-history-heading:hover {
+  color: var(--green);
+}
+.admin-crm .crm-history-chevron {
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  flex: none;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.admin-crm [aria-expanded="true"] > .crm-history-chevron {
+  transform: rotate(225deg);
+}
+.admin-crm .crm-deal-history-content {
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.admin-crm .crm-deal-history-content .timeline > div {
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.admin-crm .crm-deal-history-content .timeline > div:last-child {
+  padding-bottom: 0;
+}
+.admin-crm .crm-deal-history-content .timeline strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.admin-crm .crm-deal-history-content .timeline small {
+  color: var(--muted);
+  line-height: 1.4;
+}
+.admin-crm .crm-deal-history-content p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* Two always-visible deadlines; editor opens only on request. */
+.admin-crm .crm-equipment-terms {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 7px;
+  min-width: 0;
+  display: grid;
+  gap: 3px;
+}
+.admin-crm .crm-equipment-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  font-size: 13px;
+  padding: 0 2px 3px;
+}

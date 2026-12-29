@@ -1,0 +1,181 @@
+.crm-priority {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.late {
+  color: #b33232;
+}
+/* Keep the process path and work tabs in single, independently scrollable rows. */
+.crm-path,
+.crm-tabs {
+  display: flex;
+  gap: 3px;
+  max-width: 100%;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.crm-path {
+  background: white;
+  padding: 4px 10px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.crm-path button,
+.crm-tabs button {
+  font-size: 13px;
+  line-height: 1.35;
+  min-height: 28px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  background: transparent;
+  padding: 4px 8px;
+  color: inherit;
+  border: none;
+  border-radius: 5px;
+}
+.crm-path button {
+  border-bottom: 2px solid;
+  border-radius: 4px 4px 0 0;
+}
+.crm-path button[aria-current="step"] {
+  opacity: 1;
+}
+.crm-path button:not(:disabled):hover,
+.crm-tabs button:hover {
+  background: #e8f4ef;
+}
+@media (pointer: coarse) {
+  .crm-path button,
+  .crm-tabs button {
+    min-height: 34px;
+  }
+}
+.crm-block {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.crm-block summary,
+.edit-line summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.crm-block .stack,
+.edit-line .crm-grid {
+  padding-top: 14px;
+}
+.admin-crm .record-content,
+.admin-crm .record-settings {
+  min-width: 0;
+}
+.admin-crm .record-settings {
+  padding-bottom: 0;
+}
+.admin-crm .record-settings .save-config {
+  margin-top: auto;
+}
+.admin-crm .crm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.crm-grid .wide {
+  grid-column: 1/-1;
+}
+.admin-crm .save-config {
+  position: sticky;
+  bottom: 0;
+  padding: 14px 0;
+  background: white;
+  z-index: 2;
+  border-top: 1px solid var(--line);
+}
+.save-config .notice {
+  margin: 0;
+}
+.edit-line summary {
+  font-size: 14px;
+  color: var(--green);
+}
+.edit-line [draggable] {
+  cursor: grab;
+}
+.admin-crm .toolbar select {
+  max-width: 220px;
+}
+.admin-crm .record-content .segmented {
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.admin-crm .record-content .segmented button {
+  font-size: 14px;
+  padding: 8px;
+}
+.admin-crm .record-content .meta-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+}
+@media (max-width: 1100px) {
+  .crm-columns {
+    display: block;
+  }
+  .crm-secondary {
+    position: static;
+    display: flex;
+    overflow: auto;
+    align-items: center;
+    min-height: 0;
+    padding: 8px;
+    white-space: nowrap;
+  }
+  .crm-secondary small,
+  .crm-secondary h3 {
+    display: none;
+  }
+  .admin-crm .breadcrumb > span,
+  .admin-crm .breadcrumb > svg {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .crm-lanes {
+    height: 65dvh;
+  }
+  .admin-crm .toolbar select {
+    max-width: 100%;
+  }
+  .crm-path {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .crm-path button {
+    white-space: nowrap;
+  }
+  .admin-crm .record-content {
+    padding: 12px;
+  }
+  .admin-crm .save-config {
+    flex-wrap: wrap;
+  }
+  .admin-crm .sidebar.mobile-open {
+    z-index: 60;
+  }
+}
+.crm-lane.drop-blocked {
+  opacity: 0.6;
+  border-top-color: #b54747 !important;
+}
+.crm-lane.drop-ready {
+  outline: 2px solid #229b76;
+  outline-offset: -2px;
+}
+.drop-note {
+  font-size: 13px;
+  padding: 8px;
+  color: #962e2e;
+  background: #fae9e9;
+}

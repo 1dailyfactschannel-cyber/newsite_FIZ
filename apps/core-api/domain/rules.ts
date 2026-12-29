@@ -1,12 +1,8 @@
-import {
-  ticketStages,
-  type TicketStage,
-} from "../../../packages/contracts";
+import { ticketStages, type TicketStage } from "../../../packages/contracts";
 export { quote } from "../../../packages/contracts/configuration";
 export { orderTransition } from "../../../packages/contracts/crm-view";
 export function ticketTransition(from: TicketStage, to: TicketStage) {
-  if (from === "Закрыта" && to !== from)
-    throw new Error("Закрытое обращение нельзя изменить");
+  if (from === "Закрыта" && to !== from) throw new Error("Закрытое обращение нельзя изменить");
   if (!ticketStages.includes(to)) throw new Error("Некорректный статус");
 }
 export const now = () => new Date().toISOString();

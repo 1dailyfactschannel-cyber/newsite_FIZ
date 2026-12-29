@@ -1,0 +1,186 @@
+.admin-crm .crm-equipment-heading button {
+  background: none;
+  border: 0;
+  color: var(--green);
+  font: inherit;
+  font-size: 12px;
+  padding: 1px 0;
+  cursor: pointer;
+}
+.admin-crm .crm-equipment-term {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  border-radius: 4px;
+  padding: 3px 4px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.admin-crm .crm-equipment-term strong {
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-crm .crm-equipment-term small {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.admin-crm .crm-equipment-term[data-state="unset"] {
+  color: var(--muted);
+}
+.admin-crm .crm-equipment-term[data-state="due"] {
+  background: var(--crm-warning-bg);
+  color: var(--crm-warning);
+}
+.admin-crm .crm-equipment-term[data-state="expired"] {
+  background: var(--crm-danger-bg);
+  color: var(--crm-danger);
+}
+.admin-crm .crm-equipment-more {
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-crm .crm-equipment-more summary {
+  cursor: pointer;
+  padding: 3px;
+}
+.admin-crm .crm-equipment-form {
+  display: grid;
+  gap: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+}
+.admin-crm .crm-equipment-form label {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.admin-crm .crm-equipment-form small {
+  font-size: 12px;
+  color: var(--muted);
+}
+/* Shared primitives, including operations and bank library, use the same tokens. */
+.admin-crm :is(.workspace, .workspace-main, .crm-columns) {
+  min-width: 0;
+  background: var(--bg);
+}
+.admin-crm
+  :is(
+    .card,
+    .stat,
+    .crm-tile,
+    .edit-line,
+    .modal,
+    .modal-title,
+    .crm-secondary,
+    .record-settings,
+    .crm-path,
+    .document-workspace,
+    .document-folder,
+    .searchbox,
+    .segmented,
+    .segmented button,
+    .kanban-card,
+    .op-tabs span,
+    .save-config
+  ) {
+  background: var(--crm-surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.admin-crm :is(.card, .stat, .crm-tile, .edit-line, .document-folder, .modal) {
+  border-radius: var(--crm-radius);
+  box-shadow: none;
+}
+.admin-crm :is(.card-header h2, .record-settings-title, .document-workspace-main h2, .modal-title h2) {
+  font-size: 1rem;
+  line-height: 1.4;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.admin-crm .card-header {
+  flex-wrap: wrap;
+  gap: var(--crm-space-2);
+}
+.admin-crm .card-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.admin-crm
+  :is(
+    .topbar,
+    .switcher,
+    .document-tree,
+    .document-fields,
+    .document-field-builder,
+    .order-summary,
+    .op-calendar > div,
+    .op-calendar > strong,
+    .record-layout > .op-tabs
+  ) {
+  background: var(--crm-surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.admin-crm .topbar {
+  min-height: 56px;
+  height: auto;
+  padding: var(--crm-space-2) var(--crm-space-4);
+  gap: var(--crm-space-2);
+}
+.admin-crm .topbar .breadcrumb strong {
+  font-size: 1rem;
+}
+.admin-crm .top-actions {
+  gap: var(--crm-space-1);
+}
+.admin-crm .topbar .icon-btn {
+  position: relative;
+  width: var(--crm-control-height);
+  height: var(--crm-control-height);
+}
+.admin-crm .topbar .icon-btn > b {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  background: #087264;
+  color: white;
+  border: 2px solid var(--crm-surface);
+  border-radius: 11px;
+  min-width: 18px;
+  padding: 0 3px;
+  line-height: 15px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.admin-crm :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 0.88;
+}
+.admin-crm :is(.compact-select-placeholder, .compact-select-chevron) {
+  color: var(--muted);
+}
+.admin-crm :is(.compact-select-chip, .compact-select-count) {
+  background: var(--green-light);
+  color: var(--green);
+}
+.admin-crm .icon-btn:not(.dark) {
+  color: var(--muted);
+}
+.admin-crm .icon-btn:not(.dark):hover {
+  background: var(--crm-hover);
+  color: var(--green);
+}
+.admin-crm .switcher {
+  min-height: 40px;
+  height: auto;
+  padding: 4px 16px;
+}
+.admin-crm .front-tabs a {
+  color: var(--muted);
+}

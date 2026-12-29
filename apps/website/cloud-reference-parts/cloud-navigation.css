@@ -1,0 +1,348 @@
+.paymob-cloud .hero-note span {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.paymob-cloud .hero-note span:not(:last-child)::after {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.paymob-cloud .hero-demo {
+  position: relative;
+  min-height: 570px;
+}
+.paymob-cloud .demo-label {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  right: 12px;
+  color: color-mix(in oklab, var(--text-on-dark) 54%, transparent);
+  font: 450 9px/1.5 var(--font-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.paymob-cloud .phone-shell {
+  position: absolute;
+  z-index: 2;
+  top: 30px;
+  left: 0;
+  width: 278px;
+  height: 548px;
+  padding: 13px;
+  border: 1px solid color-mix(in oklab, var(--text-on-dark) 20%, transparent);
+  border-radius: 40px;
+  background: oklch(14% 0.025 255);
+  box-shadow: 0 34px 70px color-mix(in oklab, var(--surface-dark) 55%, transparent);
+  transform: rotate(-4deg);
+}
+.paymob-cloud .phone-screen {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 29px;
+  background: var(--surface-page);
+  color: var(--text-primary);
+}
+.paymob-cloud .phone-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 18px 10px;
+  font: 600 10px/1 var(--font-meta);
+}
+.paymob-cloud .phone-top i {
+  width: 46px;
+  height: 5px;
+  border-radius: 5px;
+  background: var(--text-primary);
+  opacity: 0.16;
+}
+.paymob-cloud .phone-content {
+  padding: 20px;
+}
+.paymob-cloud .phone-brand {
+  font: 750 14px/1 var(--font-ui);
+  color: var(--text-accent);
+}
+.paymob-cloud .phone-caption {
+  margin-top: 34px;
+  color: var(--text-tertiary);
+  font: 500 10px/1.5 var(--font-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.paymob-cloud .phone-sum {
+  margin-top: 8px;
+  font: 700 40px/1.1 var(--font-ui);
+  letter-spacing: -0.04em;
+}
+.paymob-cloud .phone-method {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  padding: 13px 0;
+  border-top: 1px solid var(--line-default);
+  border-bottom: 1px solid var(--line-default);
+  font-size: 12px;
+}
+.paymob-cloud .phone-method b {
+  font-weight: 650;
+}
+.paymob-cloud .phone-approved {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 34px auto 14px;
+  border-radius: 50%;
+  background: var(--surface-highlight);
+  font: 700 28px/1 var(--font-ui);
+}
+.paymob-cloud .phone-status {
+  text-align: center;
+  font: 700 18px/1.25 var(--font-ui);
+}
+.paymob-cloud .phone-sub {
+  margin-top: 8px;
+  color: var(--text-tertiary);
+  font-size: 11px;
+  text-align: center;
+}
+.paymob-cloud .phone-receipt {
+  margin-top: 28px;
+  padding: 12px;
+  border: 1px dashed var(--line-default);
+  border-radius: var(--radius-s);
+  font: 450 10px/1.7 var(--font-meta);
+  color: var(--text-secondary);
+}
+.paymob-cloud .cloud-panel {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 12px;
+  width: 326px;
+  padding: 24px;
+  border: 1px solid color-mix(in oklab, var(--text-on-dark) 32%, transparent);
+  border-radius: var(--radius-m);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  box-shadow: 0 28px 60px color-mix(in oklab, var(--surface-dark) 45%, transparent);
+}
+.paymob-cloud .cloud-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .cloud-panel-head b {
+  font: 700 15px/1.2 var(--font-ui);
+}
+.paymob-cloud .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--surface-highlight) 48%, var(--surface-card));
+  font: 550 9px/1 var(--font-meta);
+  text-transform: uppercase;
+}
+.paymob-cloud .status-pill::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: oklch(60% 0.17 150);
+}
+.paymob-cloud .cloud-flow {
+  display: grid;
+  margin-top: 18px;
+}
+.paymob-cloud .cloud-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 49px;
+}
+.paymob-cloud .cloud-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 31px;
+  width: 1px;
+  height: 30px;
+  background: var(--line-default);
+}
+.paymob-cloud .cloud-dot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border: 3px solid var(--surface-card);
+  border-radius: 50%;
+  background: var(--surface-accent);
+  box-shadow: 0 0 0 1px var(--line-default);
+}
+.paymob-cloud .cloud-step b {
+  font: 550 11px/1.35 var(--font-body);
+}
+.paymob-cloud .cloud-step time {
+  color: var(--text-tertiary);
+  font: 450 8px/1 var(--font-meta);
+}
+.paymob-cloud .cloud-panel-note {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-default);
+  color: var(--text-tertiary);
+  font: 450 9px/1.6 var(--font-meta);
+}
+.paymob-cloud .section {
+  padding: var(--space-24) 0;
+}
+.paymob-cloud .section-white {
+  background: var(--surface-card);
+}
+.paymob-cloud .section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+  gap: var(--space-12);
+  align-items: end;
+  margin-bottom: var(--space-16);
+}
+.paymob-cloud .section-kicker {
+  display: block;
+  margin-bottom: var(--space-4);
+  color: var(--text-accent);
+  font: 500 10px/1.5 var(--font-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.paymob-cloud .section-title {
+  max-width: 18ch;
+  font: 400 clamp(38px, 4.4vw, 58px) / 1.05 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.paymob-cloud .section-title em {
+  font-weight: 400;
+  color: var(--text-accent);
+}
+.paymob-cloud .section-intro {
+  max-width: 46ch;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.75;
+}
+.paymob-cloud .receipt-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--line-default);
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .flow-step {
+  position: relative;
+  min-width: 0;
+  padding: var(--space-8) var(--space-6) var(--space-10);
+}
+.paymob-cloud .flow-step:first-child {
+  padding-left: 0;
+}
+.paymob-cloud .flow-step:not(:last-child) {
+  border-right: 1px solid var(--line-default);
+}
+.paymob-cloud .flow-number {
+  display: block;
+  color: var(--text-accent);
+  font: 500 11px/1 var(--font-meta);
+}
+.paymob-cloud .flow-step h3 {
+  margin-top: var(--space-8);
+  font: 650 19px/1.3 var(--font-ui);
+  letter-spacing: -0.02em;
+}
+.paymob-cloud .flow-step p {
+  margin-top: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.paymob-cloud .flow-step:last-child {
+  background: color-mix(in oklab, var(--surface-highlight) 22%, transparent);
+}
+.paymob-cloud .architecture-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(48px, 8vw, 110px);
+  align-items: start;
+}
+.paymob-cloud .architecture-sticky {
+  position: sticky;
+  top: 120px;
+}
+.paymob-cloud .architecture-sticky .section-title {
+  font-size: clamp(38px, 4vw, 54px);
+}
+.paymob-cloud .architecture-sticky p {
+  max-width: 39ch;
+  margin-top: var(--space-6);
+  color: var(--text-secondary);
+}
+.paymob-cloud .architecture-list {
+  border-top: 1px solid var(--line-default);
+}
+.paymob-cloud .architecture-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-8);
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--line-default);
+}
+.paymob-cloud .architecture-row dt {
+  color: var(--text-tertiary);
+  font: 500 10px/1.6 var(--font-meta);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.paymob-cloud .architecture-row dd {
+  font-size: 15px;
+  line-height: 1.65;
+}
+.paymob-cloud .architecture-row dd b {
+  display: block;
+  margin-bottom: var(--space-1);
+  font: 650 17px/1.4 var(--font-ui);
+}
+.paymob-cloud .architecture-row dd span {
+  color: var(--text-secondary);
+}
+.paymob-cloud .architecture-callout {
+  margin-top: var(--space-8);
+  padding: var(--space-6);
+  border-left: 3px solid var(--surface-accent);
+  background: var(--surface-page);
+  color: var(--text-secondary);
+  font-size: 14px;
+}
+.paymob-cloud .architecture-callout b {
+  color: var(--text-primary);
+}
+.paymob-cloud .use-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-12) var(--space-6);
+}
+.paymob-cloud .use-case {
+  grid-column: span 6;
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line-default);
+}

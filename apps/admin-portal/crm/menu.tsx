@@ -1,3 +1,5 @@
+import { LineSelect } from "./operator-line";
+import { lineLabels, lineStatus } from "../../../packages/contracts/operator-routing";
 import { tasks } from "../../../packages/contracts/operations";
 import { useState } from "react";
 import { Bell, Ellipsis, Search } from "lucide-react";
@@ -41,26 +43,28 @@ export const pages: Record<string, string> = {
   ...Object.fromEntries(registers.map((v, i) => ["reg" + i, v])),
 };
 export const groups = [
-  { root: "reports", name: "Отчёты", links: ["reports", "reports-sales", "reports-team", "reports-products", "reports-finance", "reports-service", "reports-stock"] },
+  {
+    root: "reports",
+    name: "Отчёты",
+    links: [
+      "reports",
+      "reports-sales",
+      "reports-team",
+      "reports-products",
+      "reports-finance",
+      "reports-service",
+      "reports-stock",
+    ],
+  },
   {
     root: "devices",
     name: "Продукты",
-    links: ["devices", "catalog", "banks", "plans", "extras", "reg2", "reg0"],
+    links: ["devices", "catalog", "banks", "documents", "plans", "extras", "reg2", "reg0"],
   },
   {
     root: "support",
     name: "Сервис",
-    links: [
-      "support",
-      "repairs",
-      "partners",
-      "reg3",
-      "engineers",
-      "reg4",
-      "reg5",
-      "reg6",
-      "reg7",
-    ],
+    links: ["support", "repairs", "partners", "reg3", "engineers", "reg4", "reg5", "reg6", "reg7"],
   },
   {
     root: "layout",
@@ -71,6 +75,7 @@ export const groups = [
       "priorities",
       "filters",
       "rules",
+      "queue",
       "serviceBoard",
       "staff",
       "roles",
@@ -89,16 +94,16 @@ export const groups = [
     links: ["profile", "personal", "alerts", "inbox"],
   },
 ];
-export function Profile({ c, count }: { c: Config; count: number }) {
+export function Profile({ c, count, crm, core }: { c: Config; count: number; crm: CRM; core: Core }) {
   return (
     <div className="crm-foot">
-      <a href="#inbox">
+      <a href="#inbox" aria-label={count ? "Уведомления: " + count + " непрочитанных" : "Уведомления"}>
         <Bell size={18} />
         <span>Уведомления</span>
         {count > 0 && <b>{count}</b>}
       </a>
       <details>
-        <summary>
+        <summary aria-label="Профиль и статус на линии">
           <span
             className="avatar"
             style={
@@ -115,19 +120,26 @@ export function Profile({ c, count }: { c: Config; count: number }) {
           </span>
           <span className="grow">
             {c.name}
-            <small>Администратор</small>
+            <small>
+              <span className={"line-dot " + lineStatus(crm, "me")} /> {lineLabels[lineStatus(crm, "me")]}
+            </small>
           </span>
           <Ellipsis size={18} />
         </summary>
-        <div
-          onClick={(e) =>
-            e.currentTarget.closest("details")?.removeAttribute("open")
-          }
-        >
+        <div onClick={(e) => e.currentTarget.closest("details")?.removeAttribute("open")}>
+          <div className="profile-line-control" onClick={(e) => e.stopPropagation()}>
+            <small>Статус на линии</small>
+            <LineSelect core={core} crm={crm} employeeId="me" />
+          </div>
           <a href="#profile">Мой профиль</a>
           <a href="#personal">Настройки</a>
           <a href="#alerts">Уведомления</a>
-          <a href="/signout-with-chatgpt?return_to=%2F">Выйти</a>
+          <form method="post" action="/api/auth/logout">
+            <input type="hidden" name="role" value="admin" />
+            <button type="submit" className="crm-profile-logout">
+              Выйти
+            </button>
+          </form>
         </div>
       </details>
     </div>
@@ -145,11 +157,17 @@ export function SearchAll({ rows, core }: { rows: Row[]; core: Core }) {
   ].filter(([, label]) => label.toLowerCase().includes(q.trim().toLowerCase()));
   const found = rows.filter((r) => searchRow(r, q, core.data!));
   return (
-    <div className="crm-search">
+    <div
+      className="crm-search"
+      role="search"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) set("");
+      }}
+    >
       <Search size={16} />
       <input
         aria-label="Глобальный поиск"
-        placeholder="Поиск · Ctrl K"
+        placeholder="Поиск по CRM"
         value={q}
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => {
@@ -157,8 +175,12 @@ export function SearchAll({ rows, core }: { rows: Row[]; core: Core }) {
         }}
       />
       {q && (
-        <div>
-          {!found.length && !more.length && "Нет совпадений"}
+        <div className="crm-search-results" aria-label="Результаты поиска">
+          {!found.length && !more.length && (
+            <p className="muted" role="status">
+              Нет совпадений
+            </p>
+          )}
           {more.map(([k, label]) => (
             <a key={k} href={"#" + k} onClick={() => set("")}>
               {label}
@@ -182,12 +204,7 @@ export function notifications(crm: CRM, rows: Row[], time: number) {
         : [
             ...(!crm.config.muted.includes("Напоминание")
               ? r.r.items
-                  .filter(
-                    (i) =>
-                      i.kind !== "Комментарий" &&
-                      !i.done &&
-                      Date.parse(i.due) <= time,
-                  )
+                  .filter((i) => i.kind !== "Комментарий" && !i.done && Date.parse(i.due) <= time)
                   .map((i) => ({
                     id: i.id,
                     order: r.o.id,
@@ -202,10 +219,7 @@ export function notifications(crm: CRM, rows: Row[], time: number) {
                   {
                     id: r.o.id,
                     order: r.o.id,
-                    body:
-                      (r.priority.escalate ? "Руководителю · " : "") +
-                      "Нарушен срок · " +
-                      r.o.customer,
+                    body: (r.priority.escalate ? "Руководителю · " : "") + "Нарушен срок · " + r.o.customer,
                     at: r.cells.due || r.r.entered,
                     read: false,
                     live: true,
@@ -217,21 +231,12 @@ export function notifications(crm: CRM, rows: Row[], time: number) {
     ...crm.alerts.map((a) => ({ ...a, live: false })),
   ];
 }
-export function Inbox({
-  items,
-  core,
-}: {
-  items: ReturnType<typeof notifications>;
-  core: Core;
-}) {
+export function Inbox({ items, core }: { items: ReturnType<typeof notifications>; core: Core }) {
   return (
     <Card
       title="События и сроки"
       extra={
-        <Button
-          variant="secondary"
-          onClick={() => void core.mutate({ type: "readCRM", id: "all" })}
-        >
+        <Button variant="secondary" onClick={() => void core.mutate({ type: "readCRM", id: "all" })}>
           Прочитать события
         </Button>
       }
@@ -248,11 +253,7 @@ export function Inbox({
           </a>
           <small>{new Date(i.at).toLocaleString("ru-RU")}</small>
           {!i.live && !i.read && (
-            <LinkButton
-              onClick={() => void core.mutate({ type: "readCRM", id: i.id })}
-            >
-              Прочитано
-            </LinkButton>
+            <LinkButton onClick={() => void core.mutate({ type: "readCRM", id: i.id })}>Прочитано</LinkButton>
           )}
         </div>
       ))}
