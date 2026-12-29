@@ -1,3 +1,5 @@
+> **24.12.2026 — актуальная self-host редакция.** PostgreSQL + Drizzle/postgres.js вместо D1. Данные не предзаполняются, есть локальные учётные записи с ролями и проверкой владения. Старые описания Cloudflare, Sites identity и демостенда ниже — история, не текущие инструкции. См. [ADR 0014](decisions/0014-postgresql-self-host.md) и корневой README.
+
 # Контракты API
 Типы: packages/contracts/index.ts. GET /api/core — {data: Snapshot, signedIn: boolean} для пользователя. Без входа 401, кроме ?surface=website (публичная проекция).; POST /api/core — discriminated union Command, Zod-валидация, результат {id} или {error}. Команды createOrder/moveOrder/updatePayment, createTicket/updateTicket, saveArticle/deleteArticle, savePlan/savePartner/saveEngineer, createDocument/updateDocument. POST /api/media — multipart file с ограничением формата и размера 5 МБ; GET /api/media/:id — защищённое изображение. Production: разделить read models и команды, ACL каждого объекта, OpenAPI, идемпотентность и корректные HTTP-коды.
 
@@ -17,3 +19,6 @@ POST /api/core:
 - setBankFormStep {id,revision,step}: возврат назад; недопустим переход через незаполненные шаги, несогласованная ревизия и любое изменение подписанного документа.
 - fillBankForm(generate=true) формирует текст после проверки всех полей. Старый массовый черновик оставлен для совместимости; текущий UI использует по одному полю.
 Подпись и отправка — отдельные команды и отдельные статусы. BankForm содержит currentStep?, startedAt?, lastActivityAt?, events?, signatureId?. Ранее подписанная версия сохраняет signatureId/submittedAt при возврате на доработку. Документы возвращаются в приватном снимке только вошедшего аккаунта, не в публичном каталоге.
+
+
+23.12.2026 · Общая форма оформления заявки (сайт, CRM, ЛК): имя, номер телефона, электронная почта. Комплектация заказа и вход в изолированное демопространство без изменений. Телефон валидируется на API и сохраняется в CRM, имя контакта сохраняется в заказе отдельно от связанного клиента. Для новых заявок организация/город запрашиваются в банковском документе, старые заказы совместимы.

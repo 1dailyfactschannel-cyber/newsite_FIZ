@@ -21,6 +21,8 @@ import {
   LinkButton,
 } from "../../../packages/ui";
 import type { Core } from "../../../packages/api-client";
+import { CreateAction } from "../../../packages/ui/create-action";
+import { CompactSelect } from "../../../packages/ui/compact-select";
 export function Lanes({
   lanes,
   move,
@@ -301,6 +303,8 @@ export function Board({
   open,
   filter,
   setFilter,
+  operators,
+  setOperators,
   go,
   search,
   setSearch,
@@ -313,6 +317,8 @@ export function Board({
   open: (id: string) => void;
   filter: string;
   setFilter: (v: string) => void;
+  operators: string[];
+  setOperators: (v: string[]) => void;
   go: (v: string) => void;
   search: string;
   setSearch: (v: string) => void;
@@ -330,7 +336,7 @@ export function Board({
   const a = ops(core.data!);
   const previous = rows.find((x) => x.o.id === last);
   const result = rows
-    .filter((r) => r.belongs(filter) && searchRow(r, search, core.data!))
+    .filter((r) => r.belongs(filter) && searchRow(r, search, core.data!) && (!operators.length || operators.includes(r.r.details.owner)))
     .sort((a, b) =>
       sort === "По сумме"
         ? b.o.amount - a.o.amount
@@ -378,28 +384,10 @@ export function Board({
           onChange={setSearch}
           placeholder="Номер, клиент, ИНН, телефон"
         />
-        <select
-          aria-label="Фильтр заявок"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        >
-          {filters(c).map((f) => (
-            <option key={f.id} value={f.id}>
-              {f.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Сортировка"
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
-          {["Новые сверху", "По сумме", "По приоритету", "По сроку"].map(
-            (x) => (
-              <option key={x}>{x}</option>
-            ),
-          )}
-        </select>
+        <CompactSelect label="Фильтр заявок" options={filters(c).map(f => ({id:f.id,name:f.name}))} value={filter} onChange={setFilter} allowEmpty={false}/>
+        <CompactSelect label="Операторы" placeholder="Все операторы" options={c.people} multiple value={operators} onChange={setOperators}/>
+        <CompactSelect label="Сортировка" options={["Новые сверху", "По сумме", "По приоритету", "По сроку"]} value={sort} onChange={setSort} allowEmpty={false}/>
+        <CreateAction label="Новая заявка" onClick={() => go("deals/create")}/>
         <div className="grow" />
         <div className="segmented">
           {[
@@ -464,17 +452,7 @@ export function Board({
           </label>
           {!!active.length && (
             <>
-              <select
-                value={target}
-                onChange={(e) => setTarget(e.target.value)}
-              >
-                <option value="">Выберите этап</option>
-                {c.columns.map((x) => (
-                  <option key={x.id} value={x.id}>
-                    {x.name}
-                  </option>
-                ))}
-              </select>
+              <CompactSelect label="Этап" placeholder="Выберите этап" options={c.columns} value={target} onChange={setTarget}/>
               <Button
                 disabled={!target || busy}
                 onClick={async () => {
@@ -595,37 +573,8 @@ export function Board({
                           className="stack"
                           onClick={(e) => e.stopPropagation()}
                         >
-                          <select
-                            disabled={core.busy}
-                            aria-label="Менеджер"
-                            value={r.r.details.owner}
-                            onChange={(e) =>
-                              void save(r, { owner: e.target.value })
-                            }
-                          >
-                            <option value="">Не назначен</option>
-                            {c.people
-                              .filter((p) => p.active)
-                              .map((p) => (
-                                <option key={p.id} value={p.id}>
-                                  {p.name}
-                                </option>
-                              ))}
-                          </select>
-                          <select
-                            disabled={core.busy}
-                            aria-label="Приоритет"
-                            value={r.priority.id}
-                            onChange={(e) =>
-                              void save(r, { priority: e.target.value })
-                            }
-                          >
-                            {c.priorities.map((p) => (
-                              <option key={p.id} value={p.id}>
-                                {p.name}
-                              </option>
-                            ))}
-                          </select>
+                          <CompactSelect disabled={core.busy} label="Менеджер" options={c.people.filter(p=>p.active)} placeholder="Не назначен" value={r.r.details.owner} onChange={owner=>void save(r,{owner})}/>
+                          <CompactSelect disabled={core.busy} label="Приоритет" options={c.priorities} value={r.priority.id} onChange={priority=>void save(r,{priority})} allowEmpty={false}/>
                         </div>
                       )}
                     </>

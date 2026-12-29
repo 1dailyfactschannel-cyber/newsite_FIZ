@@ -7,10 +7,8 @@ import { Home } from "./home";
 import { useCore } from "../../packages/api-client";
 import {
   PageLink,
-  Button,
   SearchBox,
   Loading,
-  Empty,
   Feedback,
 } from "../../packages/ui";
 import {
@@ -35,62 +33,32 @@ function NewsTile({ a }: { a: Article }) {
     </PageLink>
   );
 }
-type Selection = { product: string; plan: string; quantity?: number; selected?: string[]; bankId?:string };
+import type { Selection } from "./checkout-selection";
 export default function Website({
   mode = "home",
   initialArticle = "",
   initialCheckout = null,
 }: {
-  mode?: "home" | "news" | "docs";
+  mode?: "home" | "news";
   initialArticle?: string;
   initialCheckout?: Selection | null;
 }) {
   const core = useCore("website"),
     [search, setSearch] = useState(""),
-    [articleId, setArticleId] = useState(initialArticle),
-    [category, setCategory] = useState("Все"),
-    [helpful, setHelpful] = useState<boolean | null>(null);
+    [category, setCategory] = useState("Все");
 
   const articles =
     core.data?.articles.filter((a) => a.status === "published") || [];
   const news = articles
     .filter((a) => a.kind === "news")
     .sort((a, b) => b.updated.localeCompare(a.updated));
-  const docs = articles
-    .filter((a) => a.kind === "docs")
-    .sort((a, b) => a.position - b.position);
-  const selected =
-    mode === "docs"
-      ? docs.find((d) => d.id === articleId) || docs[0]
-      : news.find((d) => d.id === articleId);
-  const docsFiltered = docs.filter((d) =>
-    (d.title + d.category + d.body)
-      .toLowerCase()
-      .includes(search.toLowerCase()),
-  );
-  const headings = selected
-    ? Array.from(selected.body.matchAll(/<h[23][^>]*>(.*?)<\/h[23]>/gi), (m) =>
-        m[1].replace(/<[^>]*>/g, ""),
-      )
-    : [];
-  let headingIndex = 0;
-  const html =
-    selected?.body.replace(
-      /<h([23])(?:\s[^>]*)?>/gi,
-      (_m, n) => "<h" + n + ' id="heading-' + headingIndex++ + '">',
-    ) || "";
-  // IDs are generated only for navigation; stored content remains canonical.
-  function chooseArticle(id: string) {
-    setArticleId(id);
-    setHelpful(null);
-    if (mode !== "docs") window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  const selected = news.find(d=>d.id===initialArticle);
+  const html = selected?.body || "";
   if (mode === "home") return <Home core={core} initialCheckout={initialCheckout} />;
   return (
     <ReferenceFrame><div className="marketing reference-inner">
       <div className="site-container">
         <Feedback core={core} />
-        {mode === "news" ? (
           <section className="marketing-section">
             {selected ? (
               <>
@@ -158,108 +126,6 @@ export default function Website({
               </>
             )}
           </section>
-        ) : (
-          <section className="docs-layout">
-            <aside className="docs-sidebar">
-              <div className="doc-search">
-                <SearchBox
-                  value={search}
-                  onChange={setSearch}
-                  placeholder="Поиск в документации"
-                />
-              </div>
-              {[...new Set(docsFiltered.map((d) => d.category))].map((cat) => (
-                <div key={cat}>
-                  <h3>{cat}</h3>
-                  {docsFiltered
-                    .filter((d) => d.category === cat)
-                    .map((d) => (
-                      <button
-                        key={d.id}
-                        className={selected?.id === d.id ? "active" : ""}
-                        onClick={() => chooseArticle(d.id)}
-                      >
-                        {d.title}
-                      </button>
-                    ))}
-                </div>
-              ))}
-              {!docsFiltered.length && core.data && (
-                <p className="small muted">Нет результатов</p>
-              )}
-            </aside>
-            <article className="docs-article">
-              {selected ? (
-                <>
-                  <div className="small muted">
-                    Документация / {selected.category}
-                  </div>
-                  <h1>{selected.title}</h1>
-                  <p className="subtitle">{selected.summary}</p>
-                  <div
-                    className="article-body"
-                    dangerouslySetInnerHTML={{ __html: html }}
-                  />
-                  <div className="separator" />
-                  <div className="row between wrap">
-                    <span className="small muted">
-                      Обновлено: {shortDate(selected.updated)}
-                    </span>
-                    <div className="row">
-                      <span className="small">Полезно?</span>
-                      <Button
-                        variant={helpful === true ? "primary" : "secondary"}
-                        onClick={() => setHelpful(true)}
-                      >
-                        Да
-                      </Button>
-                      <Button
-                        variant={helpful === false ? "primary" : "secondary"}
-                        onClick={() => setHelpful(false)}
-                      >
-                        Нет
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="row between wrap" style={{ marginTop: 20 }}>
-                    {docs.indexOf(selected) > 0 && (
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          chooseArticle(docs[docs.indexOf(selected) - 1].id)
-                        }
-                      >
-                        Предыдущая
-                      </Button>
-                    )}
-                    {docs.indexOf(selected) < docs.length - 1 && (
-                      <Button
-                        variant="secondary"
-                        onClick={() =>
-                          chooseArticle(docs[docs.indexOf(selected) + 1].id)
-                        }
-                      >
-                        Следующая
-                      </Button>
-                    )}
-                  </div>
-                </>
-              ) : core.data ? (
-                <Empty text="Документация пока не опубликована" />
-              ) : (
-                !core.error && <Loading />
-              )}
-            </article>
-            <aside className="docs-toc">
-              <strong>На этой странице</strong>
-              {headings.map((h, i) => (
-                <PageLink href={"#heading-" + i} key={i}>
-                  {h}
-                </PageLink>
-              ))}
-            </aside>
-          </section>
-        )}
       </div>
     </div></ReferenceFrame>
   );

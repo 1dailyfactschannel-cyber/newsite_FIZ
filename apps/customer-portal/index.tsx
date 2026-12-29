@@ -1,5 +1,7 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { OrderForms, PendingForms, orderForms } from "./order-documents";
+import { InvoiceSummary } from "../../packages/ui/invoice-summary";
 import { Finance } from "./finance";
 import { Profile, CustomerSettings, CustomerChat } from "./customer-tools";
 import { useSection } from "../../packages/ui/use-section";
@@ -7,6 +9,7 @@ import { useCore } from "../../packages/api-client";
 import {
   money,
   stages,
+  type Document,
   type Order,
   type Ticket,
 } from "../../packages/contracts";
@@ -25,10 +28,11 @@ import {
 import {
   Checkout,
   OrderDetail,
+  DocumentDetail,
   TicketCreate,
 } from "../../packages/ui/order-tools";
 export default function CustomerPortal({
-  initialCustomer = "ООО «Вектор»",
+  initialCustomer = "",
   initialOrder,
 }: {
   initialCustomer?: string;
@@ -36,21 +40,27 @@ export default function CustomerPortal({
 }) {
   const core = useCore(),
     d = core.data;
-  const [customer, setCustomer] = useState(""),
-    [topic, setTopic] = useState(""),
+  const [topic, setTopic] = useState(""),
     [replacement, setReplacement] = useState(false),
     [ticketTab, setTicketTab] = useState<"active" | "closed">("active"),
     [order, setOrder] = useState<Order | null>(null),
+    [form, setForm] = useState<Document | null>(null),
     [ticket, setTicket] = useState<Ticket | null>(null),
     [checkout, setCheckout] = useState(false),
     [newTicket, setNewTicket] = useState(false);
-  const target = customer || d?.orders.find((o) => o.id === initialOrder)?.customer || initialCustomer;
+  const target = d?.orders.find((o) => o.id === initialOrder)?.customer || initialCustomer;
   const org = d?.customers.find((c) => c.name === target) || d?.customers[0];
-  const name = org?.name || customer;
+  const name = org?.name || initialCustomer;
   const orders = d?.orders.filter((o) => o.customer === name) || [],
     tickets = d?.tickets.filter((t) => t.customer === name) || [],
     devices = d?.devices.filter((t) => t.customer === name) || [],
     documents = d?.documents.filter((t) => t.customer === name && t.status === "Принят" && !!t.finalFile) || [];
+  const forms = orderForms(core, orders);
+  const pendingCount = forms.filter(doc => !["Принят","На проверке"].includes(doc.status)).length;
+  useEffect(() => {
+    const timer = setInterval(() => { if (!core.busy && !form && !order) void core.refresh(); }, 10000);
+    return () => clearInterval(timer);
+  }, [core, form, order]);
   const nav: NavGroup[] = [
     {
       label: "Мой бизнес",
@@ -62,13 +72,14 @@ export default function CustomerPortal({
           icon: "ShoppingCart",
           count: orders.length,
         },
+        { id: "forms", label: "На заполнение", icon: "FileText", count: pendingCount },
         { id: "devices", label: "Устройства", icon: "Monitor" },
         { id: "plans", label: "Финансы", icon: "Wallet" },
         {
           id: "documents",
           label: "Документация",
           icon: "FileText",
-          count: documents.filter((x) => x.status !== "Принят").length,
+          count: documents.length,
         },
       ],
     },
@@ -95,6 +106,7 @@ export default function CustomerPortal({
     locations: ["Торговые точки", "Оборудование по местам эксплуатации"],
     payments: ["Платёжные подключения", "Заявки и этапы активации"],
     plans: ["Финансы", "Покупки, тарифы и сроки обслуживания"],
+    forms: ["На заполнение", "Анкеты и документы по текущим заказам"],
     documents: ["Документация", "Итоговые документы клиента"],
     notifications: ["Уведомления", "Новые ответы и сроки обслуживания"],
     support: ["Поддержка", "Вопросы по покупке, подключению и работе"],
@@ -136,16 +148,6 @@ export default function CustomerPortal({
       notificationCount={(d?.profile?.notifyFiscal === false ? 0 : orders.filter(o=>d?.fiscalReminderIds?.includes(o.id)).length) + (d?.profile?.notifyReplies === false ? 0 : tickets.reduce((sum,t) => sum + Math.max(0, (t.messages ?? []).filter(m => m.author !== "Клиент").length - (t.customerReadCount ?? 0)),0))}
       actions={
         ["profile", "settings"].includes(page) ? undefined : <>
-          <select
-            aria-label="Демонстрационная организация"
-            style={{ width: "auto", maxWidth: 220 }}
-            value={name}
-            onChange={(e) => setCustomer(e.target.value)}
-          >
-            {d?.customers.map((c) => (
-              <option key={c.id}>{c.name}</option>
-            ))}
-          </select>
           <Button
             onClick={() =>
               ["support", "repair"].includes(page)
@@ -195,19 +197,8 @@ export default function CustomerPortal({
             </Card>
             <div>
               <Card title="Требуются действия">
-                {documents.length ? (
-                  documents.map((x) => (
-                    <div className="list-item" key={x.id}>
-                      <a href={x.finalFile?.url} download={x.finalFile?.name}>{x.title}</a>
-                      <div className="row between">
-                        <span className="small muted">{x.orderId}</span>
-                        <Badge>{x.status}</Badge>
-                      </div>
-                    </div>
-                  ))
-                ) : (
-                  <Empty text="Нет ожидающих документов" />
-                )}
+                <PendingForms forms={forms} onOpen={setForm} />
+                {pendingCount > 0 && <Button variant="secondary" onClick={() => setPage("forms")}>Все документы на заполнение</Button>}
               </Card>
               <Card
                 title="Поддержка"
@@ -236,7 +227,9 @@ export default function CustomerPortal({
       ) : page === "settings" ? (
         <CustomerSettings core={core} />
       ) : page === "orders" ? (
-        <Card>{orderTable}</Card>
+        <><Card>{orderTable}</Card>{orders.filter(o => o.stage !== "Отменён" && (o.payment !== "Оплачено" || d.ops?.invoices.some(i => i.order === o.id))).map(o => <InvoiceSummary key={o.id} core={core} order={o} />)}</>
+      ) : page === "forms" ? (
+        <OrderForms forms={forms} onOpen={setForm} />
       ) : page === "devices" || page === "locations" ? (
         <div className="three-col">
           {devices.length ? (
@@ -278,12 +271,13 @@ export default function CustomerPortal({
         </div>
       ) : page === "documents" ? (
         <Card>
-          <p className="muted">Окончательные чеки и договоры клиента.</p>
+          <p className="muted">Постоянный архив договоров, чеков, соглашений и документов об оказании услуг.</p>
           <Table
-            columns={["Документ", "Заказ", "Файл"]}
+            columns={["Документ", "Заказ", "Дата", "Файл"]}
             rows={documents.map((x) => [
               x.title,
               x.orderId,
+              new Date(x.updated).toLocaleDateString("ru-RU"),
               <a key="file" href={x.finalFile?.url} download={x.finalFile?.name}>Скачать</a>,
             ])}
           />
@@ -352,10 +346,6 @@ export default function CustomerPortal({
               <strong>{org?.email}</strong>
             </div>
           </div>
-          <div className="banner-note">
-            Переключение организаций демонстрирует интерфейс. Настоящие
-            клиентские учётные записи и права ещё не подключены.
-          </div>
         </Card>
       )}
       {checkout && <Checkout core={core} onClose={() => setCheckout(false)} />}
@@ -363,6 +353,7 @@ export default function CustomerPortal({
         <OrderDetail order={order} core={core} onClose={() => setOrder(null)} />
       )}
 
+      {form && forms.some(d => d.id === form.id) && <DocumentDetail doc={form} core={core} onClose={() => setForm(null)} />}
       {newTicket && (
         <TicketCreate
           core={core}

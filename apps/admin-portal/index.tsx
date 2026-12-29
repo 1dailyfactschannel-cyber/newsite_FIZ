@@ -1,6 +1,7 @@
 "use client";
 import "./crm/admin.css";
 import "./operations/operations.css";
+import "./crm/compact.css";
 import { Tasks } from "./operations/tasks";
 import { Customers } from "./operations/customers";
 import { Devices } from "./operations/devices";
@@ -15,6 +16,7 @@ import { defaults } from "../../packages/contracts/crm";
 import { Deal } from "./crm/detail";
 import { Board, ServiceBoard, filters } from "./crm/board";
 import { Settings } from "./crm/settings";
+import { CreateAction } from "../../packages/ui/create-action";
 import {
   groups,
   Profile,
@@ -26,10 +28,10 @@ import {
 import { DocumentsWorkspace } from "./documents";
 import { BanksManager } from "./banks";
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Kanban, LayoutList, Plus, ArrowLeft } from "lucide-react";
+import { Kanban, LayoutList, ArrowLeft } from "lucide-react";
 import { useSection } from "../../packages/ui/use-section";
 import { useCore } from "../../packages/api-client";
-import { money, products, extras, type Ticket } from "../../packages/contracts";
+import { products, extras, type Ticket } from "../../packages/contracts";
 import {
   Badge,
   Button,
@@ -55,6 +57,7 @@ export default function Admin() {
     [view, setView] = useState("board"),
     [serviceView, setServiceView] = useState(false),
     [selected, setSelected] = useState("all"),
+    [operators, setOperators] = useState<string[]>([]),
     [center, setCenter] = useState(""),
     [time, tick] = useState(() => Date.now()),
     [newTicket, setNewTicket] = useState(false);
@@ -161,7 +164,6 @@ export default function Admin() {
   const second =
     group && !ticket && page !== "documents" ? (
       <nav className="crm-secondary">
-        <h3>{group.name}</h3>
         {group.links.map((k) => (
           <div key={k}>
             {["staff", "news", "prefs"].includes(k) && (
@@ -326,39 +328,16 @@ export default function Admin() {
           ) : null
         }
         title={detailTitle || pages[page]}
-        subtitle={
-          row
-            ? "Заявка · " + row.col.name
-            : ticket
-              ? ticket.id
-              : page === "deals"
-                ? "Воронка продаж"
-                : page === "dashboard"
-                  ? "Продажи, оборудование и сервис"
-                  : ""
-        }
+        subtitle=""
+        compactHeader
         recordLayout={!!detailTitle}
         core={core}
         identity="Главная админка"
-        actions={
-          detailTitle ? (
-            <Button variant="secondary" onClick={closeDetail}>
-              <ArrowLeft size={17} /> Назад к списку
-            </Button>
-          ) : page === "tasks" ? (
-            <Button onClick={() => navigate("tasks/new")}>
-              + Новая задача
-            </Button>
-          ) : ["dashboard", "deals", "orders"].includes(page) ? (
-            <Button onClick={() => navigate("deals/create")}>
-              <Plus size={17} /> Новая заявка
-            </Button>
-          ) : ["support", "repairs"].includes(page) ? (
-            <Button onClick={() => setNewTicket(true)}>
-              <Plus size={17} /> Обращение
-            </Button>
-          ) : undefined
-        }
+        actions={detailTitle ? (
+          <button type="button" className="icon-btn" title="Назад к списку" aria-label="Назад к списку" onClick={closeDetail}>
+            <ArrowLeft size={18}/>
+          </button>
+        ) : undefined}
       >
         {d && visibleTabs.length > 0 && (
           <nav className="op-tabs">
@@ -409,7 +388,7 @@ export default function Admin() {
             page
           />
         ) : page === "dashboard" ? (
-          <Dashboard key="dashboard" core={core} rows={rows} time={time} />
+          <Dashboard key="dashboard" core={core} rows={rows} time={time} onCreate={() => navigate("deals/create")} />
         ) : page === "tasks" ? (
           <Tasks
             key={route}
@@ -432,6 +411,8 @@ export default function Admin() {
             open={(id) => setPage("deals/" + id)}
             filter={currentFilter}
             setFilter={setSelected}
+            operators={operators}
+            setOperators={setOperators}
             go={navigate}
             search={search}
             setSearch={setSearch}
@@ -472,20 +453,16 @@ export default function Admin() {
                   <option key={s}>{s}</option>
                 ))}
               </select>
-            </div>
-            <div className="segmented">
-              <button
-                className={serviceView ? "active" : ""}
-                onClick={() => setServiceView(true)}
-              >
-                <Kanban size={16} /> Доска
-              </button>
-              <button
-                className={!serviceView ? "active" : ""}
-                onClick={() => setServiceView(false)}
-              >
-                <LayoutList size={16} /> Список
-              </button>
+              <CreateAction label={page === "repairs" ? "Новый ремонт" : "Новое обращение"} onClick={() => setNewTicket(true)}/>
+              <div className="grow"/>
+              <div className="segmented">
+                <button className={serviceView ? "active" : ""} onClick={() => setServiceView(true)}>
+                  <Kanban size={16} /> Доска
+                </button>
+                <button className={!serviceView ? "active" : ""} onClick={() => setServiceView(false)}>
+                  <LayoutList size={16} /> Список
+                </button>
+              </div>
             </div>
             {serviceView ? (
               <ServiceBoard
@@ -543,24 +520,16 @@ export default function Admin() {
         ) : page === "inbox" ? (
           <Inbox items={items} core={core} />
         ) : page === "engineers" ? (
-          <>
-            <select
-              aria-label="Центр"
-              value={center || d.partners[0]?.id || ""}
-              onChange={(e) => setCenter(e.target.value)}
-            >
-              {d.partners.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <Engineers
-              key={center}
-              core={core}
-              partner={center || d.partners[0]?.id || ""}
-            />
-          </>
+          <Engineers
+            key={center}
+            core={core}
+            partner={center || d.partners[0]?.id || ""}
+            toolbar={
+              <select aria-label="Центр" value={center || d.partners[0]?.id || ""} onChange={(e) => setCenter(e.target.value)}>
+                {d.partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+            }
+          />
         ) : page === "security" ? (
           <Card title="Дополнительный пароль">
             <PasswordPanel onSuccess={() => void core.refresh()} />
@@ -571,7 +540,7 @@ export default function Admin() {
               columns={["Наименование", "Стоимость"]}
               rows={(page === "catalog" ? products : extras).map((x) => [
                 x.name,
-                money(x.price),
+                <form key={x.id} className="row" onSubmit={e=>{e.preventDefault(); const value=new FormData(e.currentTarget).get("price"); if(value!==null && value!=="") void core.mutate({type:"savePrice",id:x.id,price:Number(value)});}}><input aria-label={"Стоимость "+x.name} name="price" type="number" min={0} max={10000000} required defaultValue={d.pricing?.[x.id] ?? ""} placeholder="Не задана"/><Button type="submit" disabled={core.busy}>Сохранить</Button></form>,
               ])}
             />
           </Card>

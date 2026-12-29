@@ -1,15 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed, fixtureDefaults } from "./fixtures/seed";
 import { applyCommand } from "../apps/core-api/application/commands";
 import { catalog } from "../apps/core-api/application/catalog";
 import { commandSchema } from "../apps/core-api/presentation/validation";
-import { defaults } from "../packages/contracts/crm";
 import { rowFor } from "../packages/contracts/crm-view";
 import type { Snapshot } from "../packages/contracts";
 function setup() {
   const s: Snapshot = structuredClone(seed);
-  const config = defaults();
+  const config = fixtureDefaults();
   config.rules.push({
     id: "a",
     name: "Вручную",
@@ -35,6 +34,7 @@ function setup() {
       bankVersion: 1,
       customer: "Тест",
       email: "crm@example.test",
+      phone: "+7 000 000-00-00",
       city: "Омск",
       productId: "pos3",
       planId: "start",
@@ -72,6 +72,7 @@ test("CRM payment gate cannot be bypassed by dragging within a stage", () => {
   assert.throws(() => move("s3"));
   for (const column of ["s1", "s2", "s3"]) move(column);
   assert.throws(() => move("bank0"), /оплат/);
+  applyCommand(s, { type: "invoice", id });
   applyCommand(s, { type: "updatePayment", id, payment: "Оплачено" });
   move("bank0");
   assert.equal(s.crm?.records[id].column, "bank0");

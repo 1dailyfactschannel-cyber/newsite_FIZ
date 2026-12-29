@@ -1,38 +1,112 @@
+x-app: &app
+  image: poscore/app:local
+  build:
+    context: .
+    dockerfile: Dockerfile
+  init: true
+  stop_grace_period: 30s
+
 services:
-  app:
-    build:
-      context: .
-      target: app
-    pull_policy: build
-    init: true
+  postgres:
+    build: ./infrastructure/postgres
     restart: unless-stopped
+    environment:
+      POSTGRES_DB: poscore
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set PostgreSQL superuser password}
+      DB_APP_PASSWORD: ${DB_APP_PASSWORD:?Set application DB password}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set migration DB password}
     volumes:
-      - app-data:/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/core?surface=website').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d poscore"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [database]
+
+  migrate:
+    <<: *app
+    command: ["node", "scripts/container-start.mjs", "migrate"]
+    restart: "no"
+    environment:
+      DB_USER: poscore_migrator
+      DB_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set migration DB password}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@poscore.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      CUSTOMER_EMAIL: ${CUSTOMER_EMAIL:-client@poscore.local}
+      CUSTOMER_PASSWORD: ${CUSTOMER_PASSWORD:-}
+      SERVICE_EMAIL: ${SERVICE_EMAIL:-service@poscore.local}
+      SERVICE_PASSWORD: ${SERVICE_PASSWORD:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+    networks: [database]
+
+  app:
+    <<: *app
+    restart: unless-stopped
+    environment:
+      DB_USER: poscore_app
+      DB_PASSWORD: ${DB_APP_PASSWORD:?Set application DB password}
+      APP_ORIGIN: https://${PUBLIC_HOST:?Set public host}
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: "3310"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      clamav: {condition: service_started}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
-      retries: 4
+      retries: 10
       start_period: 30s
+    networks: [database, scanner, proxy]
 
-  gateway:
-    build:
-      context: .
-      target: gateway
-    pull_policy: build
+  clamav:
+    build: ./infrastructure/clamav
     restart: unless-stopped
-    depends_on:
-      app:
-        condition: service_healthy
     environment:
-      NO_PROXY: "app,localhost,127.0.0.1"
-      POSCORE_SITE_ADDRESS: "${POSCORE_SITE_ADDRESS:-:8080}"
-      POSCORE_PASSWORD_HASH: "${POSCORE_PASSWORD_HASH:?Set the bcrypt password hash in Portainer}"
-    ports:
-      - "${POSCORE_BIND_IP:-127.0.0.1}:${POSCORE_PORT:-8080}:${POSCORE_CONTAINER_PORT:-8080}"
+      CLAMAV_NO_MILTERD: "true"
     volumes:
-      - gateway-data:/data
+      - clamav_data:/var/lib/clamav
+    networks: [scanner, av_egress]
+
+  nginx:
+    build: ./infrastructure/nginx
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set public host}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - certificates:/etc/letsencrypt:ro
+      - acme_webroot:/var/www/acme:ro
+    networks: [proxy, edge]
+
+  certbot:
+    build: ./infrastructure/certbot
+    restart: unless-stopped
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:?Set public host}
+      TLS_MODE: ${TLS_MODE:-ip}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME email}
+    volumes:
+      - certificates:/etc/letsencrypt
+      - acme_webroot:/var/www/acme
+    depends_on:
+      nginx: {condition: service_started}
+    networks: [edge]
+
+networks:
+  database: {internal: true}
+  scanner: {internal: true}
+  proxy: {internal: true}
+  edge: {}
+  av_egress: {}
 
 volumes:
-  app-data:
-  gateway-data:
+  postgres_data:
+  clamav_data:
+  certificates:
+  acme_webroot:

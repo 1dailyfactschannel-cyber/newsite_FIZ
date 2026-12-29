@@ -18,6 +18,7 @@ export function TemplateEditor({ initial, core, onClose }: { initial: BankTempla
       <div className="banner-note">Импортируйте готовый Word-документ, выделите в тексте фрагменты для замены и задайте названия полей. Клиент заполнит их по одному. Одинаковое поле заполняется один раз и подставляется во все места. Изменения действуют только для будущих заявок.</div>
       <div className="form-grid"><Field label="Название документа"><input required maxLength={200} value={template.title} onChange={e => setTemplate({ ...template, title: e.target.value })} /></Field>
         <Field label="Комплект"><select required value={template.setId || ""} onChange={e => setTemplate({ ...template, setId: e.target.value })}>{folders.map(f => <option key={f.id} value={f.id}>{f.name}</option>)}</select></Field></div>
+      <Field label="Назначение документа"><select value={template.purpose || "bank"} onChange={e => setTemplate({ ...template, purpose: e.target.value === "questionnaire" ? "questionnaire" : "bank" })}><option value="questionnaire">Анкета — заполнение и отправка</option><option value="bank">Банковский документ — с подтверждением ознакомления</option></select></Field>
       <div className="row between wrap">
         <Field label="Импорт готового DOCX / TXT"><input type="file" accept=".txt,.docx" disabled={loading} onChange={async e => {
           const input = e.currentTarget, file = input.files?.[0]; if (!file) return;

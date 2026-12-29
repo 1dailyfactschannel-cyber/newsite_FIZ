@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {seed} from "../apps/core-api/infrastructure/seed";
+import {seed} from "./fixtures/seed";
 import {defaults} from "../packages/contracts/crm";
 import {record,moveIssue} from "../packages/contracts/crm-view";
 import {compareDetails,mergeDetails} from "../apps/admin-portal/crm/draft";

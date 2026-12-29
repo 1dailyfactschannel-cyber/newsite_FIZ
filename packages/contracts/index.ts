@@ -29,6 +29,10 @@ export const ticketKinds = [
 ] as const;
 export type TicketKind = (typeof ticketKinds)[number];
 export type Order = {
+  customerId?: string;
+  contactName?: string;
+  requiresInvoice?: boolean;
+  applicationRequestId?: string;
   monthlyPrice?: number;
   nextBillingOn?: string;
   fiscalExpiresOn?: string;
@@ -64,6 +68,7 @@ export type Engineer = {
 export type ChatMessage = { id: string; text: string; created: string; author: string; attachment?: string };
 export type CustomerProfile = { fullName: string; birthDate: string; phone: string; email: string; telegram: string; max: string; company: string; notifyEmail: boolean; notifyReplies?: boolean; notifyFiscal?: boolean };
 export type Ticket = {
+  customerId?: string;
   messages?: ChatMessage[];
   customerReadCount?: number;
   rating?: number;
@@ -127,7 +132,7 @@ export type Device = {
   warranty: string;
 };
 export type Document = {
-  finalFile?: { url: string; name: string; kind: "receipt" | "contract" };
+  finalFile?: { url: string; name: string; kind: "receipt" | "contract" | "agreement" | "service" | "other" };
   form?: BankForm;
   id: string;
   orderId: string;
@@ -151,6 +156,7 @@ export type Customer = {
   city: string;
 };
 export type Snapshot = {
+  pricing?: Record<string, number>;
   ops?: import("./operations").Ops;
   crm?: import("./crm").CRM;
   fiscalReminderIds?: string[];
@@ -175,7 +181,6 @@ export const products = [
     name: "ПЭЙМОБ-Ф",
     title: "Онлайн-касса 3 в 1",
     photo: "/pos3.webp",
-    price: 34900,
     description: "Мобильная онлайн-касса на Android со встроенным терминалом для банковских карт.",
   },
   {
@@ -183,18 +188,17 @@ export const products = [
     name: "PayMob для Android",
     title: "Облачная касса",
     photo: "/softpos.webp",
-    price: 4900,
     description: "Приложение для приёма платежей на Android-смартфоне с фискализацией в облаке.",
   },
 ] as const;
 export const extras = [
-  { id: "fn", name: "ФН на 15 месяцев", price: 13900 },
-  { id: "fn36", name: "ФН на 36 месяцев", price: 19900 },
-  { id: "setup", name: "Подключение и настройка", price: 2000 },
-  { id: "registration", name: "Регистрация ККТ в ФНС", price: 2500 },
-  { id: "ofd", name: "Подключение ОФД", price: 3000 },
-  { id: "training", name: "Обучение кассиров", price: 1500 },
-  { id: "delivery", name: "Доставка", price: 900 },
+  { id: "fn", name: "ФН на 15 месяцев" },
+  { id: "fn36", name: "ФН на 36 месяцев" },
+  { id: "setup", name: "Подключение и настройка" },
+  { id: "registration", name: "Регистрация ККТ в ФНС" },
+  { id: "ofd", name: "Подключение ОФД" },
+  { id: "training", name: "Обучение кассиров" },
+  { id: "delivery", name: "Доставка" },
 ] as const;
 export const money = (n: number) =>
   new Intl.NumberFormat("ru-RU", {
@@ -211,6 +215,7 @@ export const shortDate = (s: string) =>
 export type Command =
  | import("./operations").Operation
   | import("./crm").CrmCommand
+  | { type: "savePrice"; id: string; price: number }
   | { type: "setOrderDates"; id: string; nextBillingOn: string; fiscalExpiresOn: string }
   | { type: "setFiscalReminder"; id: string; days: number }
   | { type: "dismissFiscalReminder"; id: string }
@@ -223,11 +228,13 @@ export type Command =
   | { type: "saveEngineer"; engineer: Engineer }
   | {
     type: "createOrder";
+    requestId?: string;
     source?: "CRM"; initialColumn?:string;
     bankId: string; bankVersion: number;
     customer: string;
     email: string;
-    city: string;
+    phone?: string;
+    city?: string;
     productId: string;
     planId: string;
     quantity: number;

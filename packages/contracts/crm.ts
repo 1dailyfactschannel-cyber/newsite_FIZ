@@ -350,12 +350,12 @@ export function defaults(): Config {
       },
       { id: "sales", name: "Менеджер", rights: ["Заявки"] },
     ],
-    people: ["Администратор", "Анна Волкова", "Иван Петров"].map((name, i) => ({
+    people: ["Администратор"].map((name, i) => ({
       id: i ? "u" + i : "me",
       name,
       department: "Продажи",
       role: i ? "Менеджер" : "Администратор",
-      schedule: "Пн–Пт 09:00–18:00",
+      schedule: "",
       active: true,
     })),
     card: [

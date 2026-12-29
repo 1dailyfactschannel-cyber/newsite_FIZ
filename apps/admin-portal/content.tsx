@@ -21,6 +21,7 @@ import {
   SearchBox,
 } from "../../packages/ui";
 import { RichEditor, CoverPicker } from "../../packages/ui/editor";
+import { CreateAction } from "../../packages/ui/create-action";
 export function ContentManager({
   core,
   kind,
@@ -62,8 +63,7 @@ export function ContentManager({
             <option value="published">Опубликованные</option>
             <option value="draft">Черновики</option>
           </select>
-          <div className="grow" />
-          <Button
+          <CreateAction label={kind === "docs" ? "Создать статью" : "Создать новость"}
             onClick={() =>
               open({
                 id: "",
@@ -78,9 +78,7 @@ export function ContentManager({
                 position: rows.length,
               })
             }
-          >
-            Создать {kind === "docs" ? "статью" : "новость"}
-          </Button>
+          />
         </div>
         {kind === "docs" && (
           <div className="banner-note">
@@ -250,6 +248,7 @@ export function PlansManager({ core }: { core: Core }) {
   const [edit, setEdit] = useState<Plan | null>(null);
   return (
     <>
+      <Button onClick={()=>setEdit({id:"",name:"",price:0,description:"",features:"",version:0})}>Новый тариф</Button>
       <div className="three-col">
         {core.data?.plans.map((p) => (
           <Card key={p.id} title={p.name}>
@@ -348,9 +347,8 @@ export function PartnersManager({ core }: { core: Core }) {
   return (
     <>
       <Card>
-        <div className="row between wrap" style={{ marginBottom: 15 }}>
-          <strong>Сеть сервисных центров</strong>
-          <Button onClick={() => setEdit(blank)}>Добавить центр</Button>
+        <div className="toolbar">
+          <CreateAction label="Добавить сервисный центр" onClick={() => setEdit(blank)}/>
         </div>
         <Table
           columns={["Партнёр", "Город", "Аккредитация", "Обращения", ""]}

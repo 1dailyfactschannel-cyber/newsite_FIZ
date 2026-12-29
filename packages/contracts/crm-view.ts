@@ -327,8 +327,13 @@ export function validateMove(s: Snapshot,o: Order,id: string) {
       ).length < to.limit,
       "Достигнут лимит столбца",
     );
+  if (o.requiresInvoice && to.id === "bank2") check(formsReviewed(s, o.id), "Сначала проверьте все анкеты и документы");
   validateFields(c, r, id);
   return to;
+}
+export function formsReviewed(s: Snapshot, orderId: string) {
+  const required = s.documents.filter(d => d.orderId === orderId && d.form);
+  return required.length > 0 && required.every(d => d.status === "Принят");
 }
 export function moveIssue(s:Snapshot,o:Order,column:string){
   try { validateMove(s,o,column);return ""; }

@@ -11,7 +11,6 @@
   margin: 0 0 4px;
 }
 .admin-crm .nav-label:empty,
-.admin-crm .page-heading p:empty,
 .admin-crm
   .collapsed
   :is(
@@ -337,10 +336,6 @@
 .crm-grid .wide {
   grid-column: 1/-1;
 }
-.admin-crm select[multiple] {
-  height: 96px;
-  background-image: none;
-}
 .admin-crm .save-config {
   position: sticky;
   bottom: 0;
@@ -358,12 +353,6 @@
 }
 .edit-line [draggable] {
   cursor: grab;
-}
-.admin-crm .record-layout .page-heading {
-  padding: 18px 26px;
-}
-.admin-crm .record-layout .page-heading h1 {
-  font-size: 25px;
 }
 .admin-crm .toolbar select {
   max-width: 220px;
@@ -414,9 +403,6 @@
   }
   .crm-lanes {
     height: 65dvh;
-  }
-  .admin-crm .record-layout .page-heading {
-    padding: 16px;
   }
   .admin-crm .toolbar select {
     max-width: 100%;

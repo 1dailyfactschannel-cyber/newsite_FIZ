@@ -19,9 +19,8 @@ import { TicketDetail } from "../../packages/ui/order-tools";
 export default function ServicePortal() {
   const core = useCore(),
     d = core.data;
-  const [center, setCenter] = useState("sc1"),
-    [ticket, setTicket] = useState<Ticket | null>(null);
-  const partner = d?.partners.find((p) => p.id === center) || d?.partners[0],
+  const [ticket, setTicket] = useState<Ticket | null>(null);
+  const partner = d?.partners[0],
     tickets = d?.tickets.filter((t) => t.partner === partner?.id) || [];
   const active = tickets.filter((t) => t.status !== "Закрыта");
   const nav: NavGroup[] = [
@@ -97,23 +96,10 @@ export default function ServicePortal() {
       subtitle={title[page][1]}
       core={core}
       identity="Портал сервиса"
-      actions={
-        <select
-          aria-label="Демонстрационный сервисный центр"
-          style={{ width: "auto" }}
-          value={partner?.id || center}
-          onChange={(e) => setCenter(e.target.value)}
-        >
-          {d?.partners.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
-      }
+      actions={partner?.name}
     >
       {!d ? null : !partner ? (
-        <Empty text="Нет зарегистрированных партнёров" />
+        <Empty text="Учётная запись не привязана к аккредитованному сервисному центру. Обратитесь к администратору." />
       ) : page === "dashboard" ? (
         <>
           <div className="dashboard-welcome">
@@ -282,9 +268,7 @@ export default function ServicePortal() {
               ))}
             </div>
             <div className="banner-note">
-              Информация управляется производителем в главной админке. Реальный
-              договор, выставление счёта и учётные записи партнёров подключаются
-              после демо-этапа.
+              Информация управляется производителем в главной админке.
             </div>
           </div>
         </Card>

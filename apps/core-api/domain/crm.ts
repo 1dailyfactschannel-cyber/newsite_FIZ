@@ -18,6 +18,7 @@ import {
   rowFor,
   split,
   closed,
+  formsReviewed,
   visible, validateFields, validateMove, ruleIssue,
 } from "../../../packages/contracts/crm-view";
 import { now, appendHistory } from "./rules";
@@ -248,6 +249,11 @@ export function applyCRM(s: Snapshot, cmd: CrmCommand) {
     for (const f of c.fields)
       if (f.readonly || !visible(f, d.values, c) || f.type === "Вычисление")
         d.values[f.id] = old.values[f.id] || "";
+    if (o.requiresInvoice && old.bankStatus !== d.bankStatus && ["На проверке","Одобрено","Отклонено","Подключено"].includes(d.bankStatus)) {
+      check(o.payment === "Оплачено" && formsReviewed(s, o.id), "Сначала оплатите заказ и примите все документы");
+      if (["Одобрено","Отклонено"].includes(d.bankStatus)) check(old.bankStatus === "На проверке", "Сначала отметьте отправку документов в банк");
+      if (d.bankStatus === "Подключено") check(old.bankStatus === "Одобрено", "Сначала отметьте одобрение банка");
+    }
     r.details = d;
     validateFields(c, r, columnFor(o, r, c).id);
     const labels: Record<string, string> = {

@@ -169,7 +169,7 @@ export function Finance({ core }: { core: Core }) {
         }
       >
         <p>
-          Демонстрационный счёт от {when(invoice.at)} · Без перевода средств
+          Счёт от {when(invoice.at)} · Ручное подтверждение оплаты
         </p>
         {!invoice.snapshot&&<small>Старый счёт · состав восстановлен из текущей заявки</small>}
         <h2>{bill.customer}</h2>
@@ -228,9 +228,9 @@ export function Finance({ core }: { core: Core }) {
           ),
         )}
       </div>
-      <Card title={tab + " · деморежим"}>
+      <Card title={tab}>
         {tab === "Операции оплаты" ? (
-          <div className="stack"><p>Ручной учёт тестовых поступлений и возвратов. Средства не переводятся.</p><div className="crm-grid">
+          <div className="stack"><p>Ручной учёт подтверждённых поступлений и возвратов. Онлайн-переводы не выполняются.</p><div className="crm-grid">
           <Input name="Заявка" v={paymentOrder} set={setPaymentOrder} list={s.orders.map(o=>({id:o.id,name:o.id+" · "+o.customer}))}/>
           <Input name="Операция" v={paymentKind} set={v=>setPaymentKind(v==="Возврат"?"Возврат":"Приход")} list={["Приход","Возврат"]}/>
           <Input name="Сумма, ₽" type="number" v={paymentAmount} set={setPaymentAmount}/>
@@ -245,7 +245,7 @@ export function Finance({ core }: { core: Core }) {
               const date = o.nextBillingOn;
               return [orderLink(o), o.plan, amount === undefined ? "—" : money(amount), date || "Не задано",
                 date && amount ? <Button disabled={core.busy} onClick={() => {
-                  if (confirm("Отметить оплату подписки за " + date + " · " + money(amount) + " (демо)?"))
+                  if (confirm("Отметить оплату подписки за " + date + " · " + money(amount) + "?"))
                     void core.mutate({type:"renew", id:o.id, date});
                 }}>Продлить</Button> : <a href={"#deals/" + o.id}>Настроить в заявке</a>];
             })}/>
@@ -307,7 +307,7 @@ export function Finance({ core }: { core: Core }) {
                               o.id +
                               " · " +
                               money(o.amount) +
-                              " (демо)?",
+                              "?",
                           )
                         )
                           void core.mutate({

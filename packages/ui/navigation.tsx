@@ -10,36 +10,13 @@ export function PageLink({
   return <a href={href} {...props} />;
 }
 
-const fronts = [
-  { href: "/", label: "Сайт" },
-  { href: "/lk", label: "Личный кабинет" },
-  { href: "/admin", label: "Главная админка" },
-  { href: "/service", label: "Сервисный центр" },
-] as const;
-
 export function Switcher({ active }: { active: string }) {
-  return (
-    <div className="switcher">
-      <span className="demo-label">
-        <span className="live-dot" /> Демостенд
-      </span>
-      <nav className="front-tabs" aria-label="Интерфейсы платформы">
-        {fronts.map((front) => (
-          <PageLink
-            key={front.href}
-            href={front.href}
-            aria-current={active === front.href ? "page" : undefined}
-          >
-            {front.label}
-          </PageLink>
-        ))}
-      </nav>
-      <div className="switcher-meta"><ViewportMode/><span className="demo-version">v0.5</span></div>
-    </div>
-  );
+  return <div className="switcher"><nav className="front-tabs" aria-label="Навигация">
+    <PageLink href="/" aria-current={active === "/" ? "page" : undefined}>Сайт</PageLink>
+    {active === "/" && <PageLink href="/lk">Личный кабинет</PageLink>}
+  </nav><div className="switcher-meta"><ViewportMode />{active !== "/" && <form method="post" action="/api/auth/logout"><button className="btn secondary" type="submit">Выйти</button></form>}</div></div>;
 }
-
-export function SignInLink({ next, children = "Войти через ChatGPT" }: {
+export function SignInLink({ next, children = "Войти" }: {
   next: string;
   children?: React.ReactNode;
 }) {

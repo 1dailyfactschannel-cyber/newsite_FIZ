@@ -45,7 +45,7 @@ export const widgets = [
   "Сервис",
 ] as const;
 export const deskSchema = z.object({
-  plan: z.number().positive().max(1e12),
+  plan: z.number().nonnegative().max(1e12),
   layout: z.array(z.enum(widgets)).max(8),
   wide: z.array(z.enum(widgets)).max(8),
   density: z.boolean(),
@@ -57,7 +57,7 @@ export const deskSchema = z.object({
 });
 export type Desk = z.infer<typeof deskSchema>;
 export const defaultDesk: Desk = {
-  plan: 500000,
+  plan: 0,
   layout: [...widgets],
   wide: ["Последние действия"],
   density: false,

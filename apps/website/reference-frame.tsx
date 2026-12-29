@@ -1,10 +1,12 @@
 "use client";
 import { useState, type MouseEvent, type ReactNode } from "react";
-import { Switcher } from "../../packages/ui/navigation";
+import { PageLink, Switcher } from "../../packages/ui/navigation";
 import { reference } from "./reference-markup";
 import "./reference.css";
 import "./partner-reference.css";
 import "./reference-bridge.css";
+import "./premium.css";
+import "./m4.css";
 
 export function Fragment({ html }: { html: string }) {
   // Constants are exclusively the reviewed source archive's presentation fragments.
@@ -25,7 +27,7 @@ export function ProcessDetail() {
     </div>
   </section>;
 }
-export function ReferenceFrame({ children }: { children: ReactNode }) {
+export function ReferenceFrame({ children, cloud = false }: { children: ReactNode; cloud?: boolean }) {
   const [light,setLight]=useState(false);
   function click(e: MouseEvent<HTMLDivElement>) {
     if (!(e.target instanceof Element)) return;
@@ -47,8 +49,13 @@ export function ReferenceFrame({ children }: { children: ReactNode }) {
     }
   }
   return <><Switcher active="/" /><div className={"paymob-reference"+(light?" light":"")} onClick={click}>
-    <Fragment html={reference.symbols}/><div className="grain" aria-hidden="true"/>
-    <Fragment html={reference.nav}/>
+    <Fragment html={reference.symbols}/>
+    <header className="premium-nav"><div className="premium-container premium-nav-inner">
+      <PageLink className="premium-brand" href="/" aria-label="PayMob — главная"><span>PayMob</span><sup>®</sup></PageLink>
+      <nav className="premium-links" aria-label="Основное меню"><PageLink href="/#products">Онлайн-касса</PageLink><PageLink href="/cloud">М4касса</PageLink><PageLink href={cloud?"/cloud#plans":"/#plans"}>Тарифы</PageLink><PageLink href="/catalog">Каталог</PageLink><PageLink href="/docs">Документация</PageLink><PageLink href={cloud?"/cloud#support":"/#support"}>Поддержка</PageLink></nav>
+      <div className="premium-nav-actions"><button className="premium-theme" data-act="theme" aria-label={light?"Включить тёмную тему":"Включить светлую тему"} title={light?"Тёмная тема":"Светлая тема"}>{light?"☾":"☼"}</button><PageLink className="premium-button outline" href="/lk">Личный кабинет</PageLink>
+      <details className="premium-menu"><summary>Меню</summary><nav aria-label="Мобильное меню"><PageLink href="/#products">Онлайн-касса</PageLink><PageLink href="/cloud">М4касса</PageLink><PageLink href={cloud?"/cloud#plans":"/#plans"}>Тарифы</PageLink><PageLink href="/catalog">Каталог</PageLink><PageLink href={cloud?"/cloud#support":"/#support"}>Поддержка</PageLink><PageLink href="/docs">Документация</PageLink><PageLink href="/partners">Партнёрам</PageLink></nav></details></div>
+    </div></header>
     <div id="top">{children}</div>
     <Fragment html={reference.footer}/>
   </div></>;

@@ -1,36 +1,24 @@
 "use client";
 import { type Core } from "../../packages/api-client";
-import { shortDate } from "../../packages/contracts";
-import { Checkout } from "../../packages/ui/order-tools";
-import { Feedback, Loading } from "../../packages/ui";
-import { Fragment, ProcessDetail, ReferenceFrame } from "./reference-frame";
-import { reference } from "./reference-markup";
+import { PageLink } from "../../packages/ui/navigation";
+import { ReferenceFrame } from "./reference-frame";
+import { ProductCarousel } from "./product-hero";
+import { ProductPurchase } from "./product-purchase";
+import { TerminalStory } from "./terminal-story";
+import { type Selection } from "./checkout-selection";
 import "./store.css";
 
-type Selection = { product: string; plan: string; quantity?: number; selected?: string[]; bankId?: string };
 export function Home({ core, initialCheckout }: { core: Core; initialCheckout: Selection | null }) {
-  const news=core.data?.articles.filter(a=>a.status==="published" && a.kind==="news").sort((a,b)=>b.updated.localeCompare(a.updated)).slice(0,6) || [];
   return <ReferenceFrame>
-    <Fragment html={reference.hero}/>
-    <Fragment html={reference.products}/>
-    <Fragment html={reference.audience}/>
-    <section className="sec th-paper" id="configure" style={{background:"var(--paper-2)"}}>
-      <div className="container"><div className="sec-head"><h2>Соберите комплект <em>ПЭЙМОБ-Ф</em></h2><p>Выберите устройство, срок ФН, тариф, банк и услуги. Цены демонстрационные.</p></div>
-        <div className="marketing reference-checkout">
-          <Feedback core={core}/>
-          <Checkout photoDirectory="/store" core={core} initialBank={initialCheckout?.bankId} initialProduct={initialCheckout?.product} initialPlan={initialCheckout?.plan} initialQuantity={initialCheckout?.quantity} initialExtras={initialCheckout?.selected}/>
-        </div>
-      </div>
-    </section>
-    <ProcessDetail/>
-    <Fragment html={reference.plans}/>
-    <Fragment html={reference.security}/>
-    <section className="sec th-paper" id="news" style={{background:"var(--paper-2)"}}><div className="container">
-      <div className="sec-head"><h2>Последние события <em>компании</em></h2><p>Пресс-центр PayMob: интеграции, сертификаты и выставки.</p></div>
-      <div className="news-grid">{news.map(a=><article className="news-card" key={a.id}><div className="news-top"><span className="news-date">{shortDate(a.updated)}</span><h3>{a.title}</h3></div><p className="news-x">{a.summary}</p><a className="btn btn-ghost btn-s" href={"/news?article="+encodeURIComponent(a.id)}>Читать</a></article>)}</div>
-      {!core.data && !core.error && <Loading/>}
-      <a className="btn btn-ghost" href="/news" style={{marginTop:20}}>Все новости</a>
-    </div></section>
-    <Fragment html={reference.support}/>
+    <main className="premium-home">
+      <ProductCarousel/>
+      <TerminalStory/>
+      <ProductPurchase core={core} product="pos3" initialCheckout={initialCheckout}/>
+      <section className="premium-section" id="support"><div className="premium-container premium-service"><div><h2>Есть вопросы?</h2><p>Подберём решение под ваши задачи и поможем с подключением.</p><PageLink className="premium-button primary" href="/lk#support">Связаться с поддержкой</PageLink></div><div className="premium-faq">
+        <details><summary>Что входит в устройство 3 в 1?</summary><p>Онлайн-касса, банковский терминал и кассовая программа объединены в одном корпусе.</p></details>
+        <details><summary>Входит ли фискальный накопитель в цену?</summary><p>Фискальный накопитель выбирается отдельно в конфигураторе.</p></details>
+        <details><summary>Можно ли выбрать банк?</summary><p>Да, в конфигураторе можно посмотреть доступные условия банков.</p></details>
+      </div></div></section>
+    </main>
   </ReferenceFrame>;
 }

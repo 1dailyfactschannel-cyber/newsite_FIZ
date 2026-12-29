@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { Core } from "../../packages/api-client";
 import type { Bank } from "../../packages/contracts/banking";
 import { Button, Field, Modal, Feedback } from "../../packages/ui";
+import { CreateAction } from "../../packages/ui/create-action";
 export function BanksManager({ core }: { core: Core }) {
   const banks = core.data?.banks || [];
   const [selected, setSelected] = useState(banks[0]?.id || ""),
@@ -12,14 +13,13 @@ export function BanksManager({ core }: { core: Core }) {
     <div className="stack">
       <Feedback core={core} />
       <div className="banner-note">
-        Демонстрационные банки. Не загружайте реальные персональные данные.
+        Настройте условия банков и комплекты документов.
         Изменения условий и шаблонов применяются только к будущим заявкам.
         Сначала сохраните банк без публикации, загрузите шаблоны, затем включите
         банк.
       </div>
-      <div className="row wrap">
-        <Field label="Банк">
-          <select
+      <div className="toolbar">
+          <select aria-label="Банк"
             value={selected}
             onChange={(e) => setSelected(e.target.value)}
           >
@@ -29,8 +29,7 @@ export function BanksManager({ core }: { core: Core }) {
               </option>
             ))}
           </select>
-        </Field>
-        <Button
+        <CreateAction label="Добавить банк"
           onClick={() =>
             setBank({
               id: "",
@@ -42,9 +41,7 @@ export function BanksManager({ core }: { core: Core }) {
               version: 0,
             })
           }
-        >
-          Добавить банк
-        </Button>
+        />
       </div>
       {current && (
         <>

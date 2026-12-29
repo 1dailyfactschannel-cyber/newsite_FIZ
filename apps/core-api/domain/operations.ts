@@ -110,6 +110,7 @@ export function operate(s: Snapshot, c: Operation) {
     }
     case "settleOrder": {
       const o=order(c.id);
+      check(c.kind === "Возврат" || !o.requiresInvoice || a.invoices.some(i => i.order === o.id), "Сначала выставьте счёт");
       check(!a.payments.some(p=>p.reference===c.reference),"Операция с таким номером уже существует");
       const initial=Math.round(paidAmount(s,o)*100), amount=Math.round(c.amount*100), total=Math.round(o.amount*100);
       check(amount>0&&Number.isSafeInteger(amount),"Введите сумму");

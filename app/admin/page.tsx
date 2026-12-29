@@ -1,4 +1,3 @@
 import Admin from "@/apps/admin-portal";
-export default function Page() {
-  return <Admin />;
-}
+import { requireRole } from "@/app/session";
+export default async function Page() { await requireRole("admin"); return <Admin />; }

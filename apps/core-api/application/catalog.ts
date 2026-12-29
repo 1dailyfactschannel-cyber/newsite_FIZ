@@ -7,7 +7,7 @@ export function catalog(s: Snapshot): Snapshot {
   return {
     documentSets: s.documentSets.filter(f => f.active && banks.some(b => b.id === f.bankId)),
     banks, bankTemplates: banks.flatMap(b => eligibleTemplates(s, b.id)).map(t => ({ ...t, body: "" })),
-    plans: s.plans,
+    plans: s.plans, pricing: s.pricing,
     articles: s.articles.filter((a) => a.status === "published"),
     partners: s.partners.filter((p) => p.status === "Аккредитован")
       .map(({ id, name, city, schedule, services, price, fieldService, status }) =>

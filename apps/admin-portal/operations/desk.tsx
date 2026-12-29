@@ -10,15 +10,18 @@ import { money } from "../../../packages/contracts";
 import { getCRM, type Row } from "../../../packages/contracts/crm-view";
 import { Button, LinkButton, Card } from "../../../packages/ui";
 import { Input } from "../crm/settings";
+import { CreateAction } from "../../../packages/ui/create-action";
 import { local, when } from "./tasks";
 export function Dashboard({
   core,
   rows,
   time,
+  onCreate,
 }: {
   core: Core;
   rows: Row[];
   time: number;
+  onCreate: () => void;
 }) {
   const s = core.data!,
     c = getCRM(s).config,
@@ -104,15 +107,17 @@ export function Dashboard({
   };
   return (
     <div className="stack">
-      <div className="row between wrap">
-        <h3>
+      <div className="toolbar">
+        <span className="small">
           {new Date(time).toLocaleDateString("ru-RU", {
             weekday: "long",
             day: "numeric",
             month: "long",
           })}{" "}
           · {c.name}
-        </h3>
+        </span>
+        <div className="grow"/>
+        <CreateAction label="Новая заявка" onClick={onCreate}/>
         <Button variant="secondary" onClick={() => set(draft ? null : desk)}>
           {draft ? "Отменить" : "Настроить рабочий стол"}
         </Button>

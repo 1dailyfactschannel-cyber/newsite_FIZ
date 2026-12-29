@@ -15,6 +15,7 @@ import {
   split,
   visible,
   moveIssue,
+  formsReviewed,
   closed,
 } from "../../../packages/contracts/crm-view";
 import { bankFormActivity } from "../../../packages/contracts/banking";
@@ -351,7 +352,7 @@ export function Deal({ row, c, core,active=true,onDirty }: { row: Row; c: Config
                   <small>Перед изменением оплаты сохраните параметры.</small>
                 ) : (
                   <Input
-                    name="Оплата (демо)"
+                    name="Подтверждение оплаты"
                     v={o.payment}
                     list={["Не оплачено", "Оплачено", "Возврат"]}
                     set={(payment) => {
@@ -540,6 +541,7 @@ export function Deal({ row, c, core,active=true,onDirty }: { row: Row; c: Config
     Клиент: (
       <Card title={o.customer}>
         {meta([
+          ["Имя", o.contactName || o.customer],
           ["ИНН", d.inn],
           ["Телефон", d.phone],
           ["Email", o.email],
@@ -572,9 +574,10 @@ export function Deal({ row, c, core,active=true,onDirty }: { row: Row; c: Config
         <Card title="Документы заявки">
           {!docs.length && (
             <p>
-              Пока нет документов. Банковский комплект выдаётся после оплаты.
+              Пока нет документов. Анкеты и банковский комплект выдаются после полной оплаты.
             </p>
           )}
+          {docs.some(x => x.form) && <p className="small muted">Принято {docs.filter(x => x.form && x.status === "Принят").length} из {docs.filter(x => x.form).length} документов.</p>}
           {docs.map((x) => (
             <div key={x.id} className="list-item">
               <LinkButton onClick={() => select(x.id)}>{x.title}</LinkButton>{" "}
@@ -601,6 +604,8 @@ export function Deal({ row, c, core,active=true,onDirty }: { row: Row; c: Config
           {o.bank?.rate} {o.bank?.settlement}
         </p>
         <Badge>{d.bankStatus || "Ожидание"}</Badge>
+        <p className="small muted">Передайте принятые документы в банк вручную. После отправки отметьте статус; после ответа банка выдайте итоговые файлы клиенту в разделе оплаты.</p>
+        <Button disabled={core.busy || !!draft || o.payment !== "Оплачено" || !formsReviewed(s,o.id) || !["","Ожидание","Отклонено"].includes(r.details.bankStatus)} onClick={() => void core.mutate({type:"editCRM", id:o.id, revision:r.revision, details:{...r.details,bankStatus:"На проверке"},reason:"Оператор подтвердил ручную отправку комплекта в банк"})}>Отметить отправку в банк</Button>
       </Card>
     ),
     Оплата: (

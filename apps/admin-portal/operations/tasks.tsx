@@ -15,6 +15,8 @@ import {
   SearchBox,
 } from "../../../packages/ui";
 import { Input } from "../crm/settings";
+import { CreateAction } from "../../../packages/ui/create-action";
+import { CompactSelect } from "../../../packages/ui/compact-select";
 import { Lanes } from "../crm/board";
 export const local = (v: string | number) => {
   if (!v) return "";
@@ -49,6 +51,7 @@ export function Tasks({
   const [q, search] = useState(""),
     [view, mode] = useState("Список"),
     [filter, pick] = useState("Все"),
+    [operators, setOperators] = useState<string[]>([]),
     [offset, shift] = useState(0);
   const links = [
     ...s.orders.map((x) => ({
@@ -69,6 +72,7 @@ export function Tasks({
     .filter(
       (t) =>
         (t.body + " " + t.link).toLowerCase().includes(q.toLowerCase()) &&
+        (!operators.length || operators.includes(t.who)) &&
         {
           Все: true,
           Мои: t.who === "me",
@@ -96,16 +100,7 @@ export function Tasks({
       });
   };
   const status = (t: Item) => (
-    <select
-      aria-label="Статус задачи"
-      disabled={core.busy || t.done}
-      value={state(t)}
-      onChange={(e) => void change(t, e.target.value)}
-    >
-      {taskStates.map((x) => (
-        <option key={x}>{x}</option>
-      ))}
-    </select>
+    <CompactSelect label="Статус задачи" disabled={core.busy || t.done} value={state(t)} options={taskStates} onChange={value=>void change(t,value)} allowEmpty={false}/>
   );
   const person = (t: Item) =>
     staff.find((p) => p.id === t.who)?.name || "Без исполнителя";
@@ -307,19 +302,10 @@ export function Tasks({
     <>
       <div className="toolbar">
         <SearchBox value={q} onChange={search} placeholder="Поиск задач" />
-        <select value={filter} onChange={(e) => pick(e.target.value)}>
-          {[
-            "Все",
-            "Открытые",
-            "Мои",
-            "Поставленные мной",
-            "Наблюдаю",
-            "Просроченные",
-            "Повторяющиеся",
-          ].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
-        </select>
+        <CompactSelect label="Фильтр задач" value={filter} onChange={pick} options={["Все","Открытые","Мои","Поставленные мной","Наблюдаю","Просроченные","Повторяющиеся"]} allowEmpty={false}/>
+        <CompactSelect label="Операторы" placeholder="Все операторы" options={getCRM(s).config.people} multiple value={operators} onChange={setOperators}/>
+        <CreateAction label="Новая задача" onClick={() => go("tasks/new")}/>
+        <div className="grow"/>
         {["Список", "Канбан", "Календарь"].map((x) => (
           <Button
             key={x}

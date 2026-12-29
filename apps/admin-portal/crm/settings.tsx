@@ -13,7 +13,7 @@ import { builtins, rowFor, split, ruleIssue } from "../../../packages/contracts/
 import type { Core } from "../../../packages/api-client";
 import { Button, Card, Field, Feedback } from "../../../packages/ui";
 import { Tile } from "./board";
-type Option = string | { id: string; name: string };
+import { CompactSelect, type SelectOption as Option } from "../../../packages/ui/compact-select";
 export function Input({
   name,
   v,
@@ -31,28 +31,10 @@ export function Input({
   hint?: string;
   multi?: boolean;
 }) {
+  if (list) return <div className="field"><span>{name}</span>{multi ? <CompactSelect label={name} options={list} multiple value={split(v)} onChange={values => set(values.join(","))}/> : <CompactSelect label={name} options={list} value={v} onChange={set}/>} {hint && <small>{hint}</small>}</div>;
   return (
     <Field label={name}>
-      {list ? (
-        <select
-          multiple={multi}
-          value={multi ? split(v) : v}
-          onChange={(e) =>
-            set(
-              multi
-                ? Array.from(e.target.selectedOptions, (x) => x.value).join(",")
-                : e.target.value,
-            )
-          }
-        >
-          {!multi && <option value="">Не выбрано</option>}
-          {list.map((x, i) => (
-            <option key={i} value={typeof x === "string" ? x : x.id}>
-              {typeof x === "string" ? x : x.name}
-            </option>
-          ))}
-        </select>
-      ) : type === "textarea" ? (
+      {type === "textarea" ? (
         <textarea value={v} onChange={(e) => set(e.target.value)} />
       ) : (
         <input type={type} value={v} onChange={(e) => set(e.target.value)} />
@@ -696,7 +678,7 @@ export function Settings({
         {page === "roles" && (
           <>
             <p className="banner-note">
-              Демо-матрица для планирования доступа. Сотрудники не получают
+              Внутренняя матрица CRM. Сотрудники пока не получают
               отдельные учётные записи.
             </p>
             <Editor
@@ -776,7 +758,7 @@ export function Settings({
         {reg && (
           <>
             <p>
-              Внутренний справочник. Записи доступны в этом демо-пространстве.
+              Внутренний справочник.
             </p>
             <Editor
               rows={c.registry.filter((x) => x.group === reg)}

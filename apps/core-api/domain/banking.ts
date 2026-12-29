@@ -14,14 +14,27 @@ export function issueForms(s: Snapshot, order: Order): Document[] {
   if (!order.bank || order.payment !== "Оплачено" || order.bankDocumentsIssued) return [];
   const previous = s.documents.filter(d => d.orderId === order.id && d.form);
   const templates = order.bankTemplates ?? (previous.length ? previous.map(d => d.form!.template) : eligibleTemplates(s, order.bank.id));
-  return templates.filter(t => !s.documents.some(d => d.orderId === order.id && d.form?.template.id === t.id)).map(t => ({
+  return templates.filter(t => !s.documents.some(d => d.orderId === order.id && d.form?.template.id === t.id)).map(t => newForm(order, t));
+}
+function newForm(order: Order, t: import("../../../packages/contracts/banking").BankTemplate): Document {
+  return {
     id: "DOC-" + crypto.randomUUID(), orderId: order.id, customer: order.customer, title: t.title, status: "Ожидает заполнения", notes: "", fileName: "", updated: now(),
-    form: { bank: structuredClone(order.bank!), template: structuredClone(t), fields: manualFields(t.body).map(label => ({ label, value: "" })), revision: 0, previous: [] },
-  }));
+    form: { bank: structuredClone(order.bank!), template: structuredClone(t), fields: manualFields(t.body, !!order.contactName).map(label => ({ label, value: "" })), revision: 0, previous: [] },
+  };
 }
 export function applyBankCommand(s: Snapshot, c: BankCommand) {
   let entity: string; let action: string = c.type;
   if (c.type === "saveDocumentSet") return saveDocumentSet(s, c.folder);
+  if (c.type === "assignBankTemplate") {
+    const order = requireValue(s.orders.find(o => o.id === c.orderId));
+    if (order.payment !== "Оплачено" || order.stage === "Отменён") throw new Error("Назначение документов доступно после оплаты активного заказа");
+    const template = requireValue(eligibleTemplates(s, order.bank?.id || "").find(t => t.id === c.templateId));
+    if (template.version !== c.version) throw new Error("Шаблон изменился. Обновите данные.");
+    if (s.documents.some(d => d.orderId === order.id && d.form?.template.id === template.id)) throw new Error("Этот документ уже назначен");
+    const doc = newForm(order, template);
+    s.documents.unshift(doc);
+    return { entity: doc.id, action: "Оператор назначил документ клиенту" };
+  }
   if (c.type === "saveBank") {
     const old = s.banks.find(b => b.id === c.bank.id);
     if (c.bank.id && !old) throw new Error("Банк не найден");
@@ -48,7 +61,8 @@ export function applyBankCommand(s: Snapshot, c: BankCommand) {
   } else {
     const doc = requireValue(s.documents.find(d => d.id === c.id)), f = requireValue(doc.form);
     const order = requireValue(s.orders.find(o => o.id === doc.orderId));
-    if (order.payment !== "Оплачено") throw new Error("Документы доступны для заполнения после подтверждения оплаты");
+    if (order.stage === "Отменён" || order.payment !== "Оплачено") throw new Error("Документы доступны для заполнения после подтверждения оплаты");
+    const requiresSignature = f.template.purpose !== "questionnaire";
     if (f.revision !== c.revision) throw new Error("Документ изменился. Обновите данные.");
     if (["openBankForm", "saveBankField", "setBankFormStep", "fillBankForm"].includes(c.type) && (f.signedAt || doc.status === "Принят" || doc.status === "На проверке"))
       throw new Error("Подписанный или отправленный документ нельзя изменять");
@@ -79,22 +93,22 @@ export function applyBankCommand(s: Snapshot, c: BankCommand) {
       delete f.generated;
       if (c.generate) {
         const order = requireValue(s.orders.find(o => o.id === doc.orderId));
-        const auto: Record<string, string> = { "Организация": order.customer, "Город": order.city, "Email": order.email, "Заказ": order.id, "Банк": f.bank.name };
+        const auto: Record<string, string> = { "Организация": order.contactName ? "" : order.customer, "Город": order.city, "Email": order.email, "Заказ": order.id, "Банк": f.bank.name };
         const values = { ...auto, ...Object.fromEntries(f.fields.map(x => [x.label, x.value])) };
         f.generated = [doc.title, doc.id, "Заказ: " + order.id, "Шаблон v" + f.template.version, "Условия v" + f.bank.version + ": " + f.bank.rate + "; " + f.bank.settlement + "; " + f.bank.terms, "", f.template.body.replace(/\{\{([^{}\r\n]{1,80})\}\}/gu, (_, key: string) => values[key.trim()] || "")].join("\n");
       }
       f.startedAt ??= now(); f.currentStep = f.fields.findIndex(field => !field.value.trim());
       if (f.currentStep < 0) f.currentStep = f.fields.length;
       doc.status = c.generate ? "Сформирован" : "Черновик";
-      action = c.generate ? "Документ сформирован, ожидает подписи" : "Черновик сохранён";
+      action = c.generate ? (requiresSignature ? "Документ сформирован, ожидает подписи" : "Анкета сформирована") : "Черновик сохранён";
     } else if (c.type === "signBankForm") {
-      if (!f.generated || f.signedAt || doc.status !== "Сформирован" || !c.confirmed || !c.signer.trim()) throw new Error("Сначала сформируйте документ и подтвердите подписание");
-      f.signedAt = now(); f.signer = c.signer.trim(); f.signatureId = "DEMO-" + crypto.randomUUID().toUpperCase(); doc.status = "Подписан (демо)"; action = "Документ успешно подписан (демо)";
+      if (!requiresSignature || !f.generated || f.signedAt || doc.status !== "Сформирован" || !c.confirmed || !c.signer.trim()) throw new Error("Сначала сформируйте документ и подтвердите подписание");
+      f.signedAt = now(); f.signer = c.signer.trim(); f.signatureId = "ACK-" + crypto.randomUUID().toUpperCase(); doc.status = "Подтверждён"; action = "Документ подтверждён";
     } else if (c.type === "submitBankForm") {
-      if (!f.signedAt || !f.generated || f.submittedAt || doc.status !== "Подписан (демо)") throw new Error("Сначала подпишите документ");
+      if (!f.generated || f.submittedAt || (requiresSignature ? !f.signedAt || doc.status !== "Подтверждён" : doc.status !== "Сформирован")) throw new Error(requiresSignature ? "Сначала подпишите документ" : "Сначала сформируйте анкету");
       f.submittedAt = now(); doc.status = "На проверке"; action = "Документ отправлен оператору на проверку";
     } else {
-      if (doc.status !== "На проверке" || !f.signedAt || !f.generated || !f.submittedAt) throw new Error("Документ не отправлен на проверку");
+      if (doc.status !== "На проверке" || (requiresSignature && !f.signedAt) || !f.generated || !f.submittedAt) throw new Error("Документ не отправлен на проверку");
       if (!c.accept && !c.comment.trim()) throw new Error("Укажите причину возврата");
       doc.notes = c.comment; doc.status = c.accept ? "Принят" : "На доработке"; action = c.accept ? "Оператор принял документ" : "Оператор вернул документ на доработку";
       if (!c.accept) {

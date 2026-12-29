@@ -1,0 +1,93 @@
+/* Density for CRM only: retain other frontends' original controls. */
+.admin-crm {
+  --crm-control-height: 34px;
+  --crm-control-gap: 8px;
+}
+.admin-crm :is(input:not([type=checkbox],[type=radio],[type=range],[type=hidden],[type=file]), select) {
+  height: var(--crm-control-height);
+  min-height: 0;
+  padding: 5px 9px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.admin-crm select:not([multiple]) {
+  padding-right: 28px;
+  background-position: right 8px center;
+  cursor: pointer;
+}
+.admin-crm :is(input:not([type=checkbox],[type=radio]),select,textarea):not(:disabled):hover {
+  border-color: #9ebbb4;
+}
+.admin-crm textarea { min-height: 56px; padding: 6px 9px; font-size: 14px; border-radius: 6px; }
+.admin-crm .record-content textarea { min-height: 72px; }
+.admin-crm .field { gap: 3px; }
+.admin-crm :is(.stack,.form-grid,.crm-grid,.toolbar,.row) { gap: var(--crm-control-gap); }
+.admin-crm .toolbar { margin-bottom: 12px; }
+.admin-crm .btn { min-height: var(--crm-control-height); padding: 5px 11px; gap: 6px; }
+.admin-crm .searchbox input { height: 32px; padding: 5px 0; }
+.admin-crm .card { padding: 14px; margin-bottom: 12px; }
+.admin-crm .card-header { margin-bottom: 10px; }
+.admin-crm .record-workspace :is(.record-content,.record-settings) { gap: 10px; padding: 14px; }
+.admin-crm .record-workspace :is(.record-content,.record-settings) > .card { margin: 0; }
+.admin-crm .crm-block { padding: 8px 0; }
+.admin-crm :is(.crm-block .stack,.edit-line .crm-grid) { padding-top: 8px; }
+.admin-crm .save-config { padding: 8px 0; }
+.admin-crm .compact-select-trigger {
+  width: 100%; height: var(--crm-control-height); min-width: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 7px;
+  padding: 4px 9px; border: 1px solid #cfdcda; border-radius: 6px;
+  background: #fff; color: var(--ink); font-size: 14px; font-weight: 400;
+  text-align: left; line-height: 1.4;
+}
+.admin-crm .compact-select-trigger:not(:disabled):hover,
+.admin-crm .compact-select-trigger[data-popup-open] { border-color: #6aa99b; }
+.admin-crm .compact-select-trigger[data-popup-open] { box-shadow: 0 0 0 2px #08756820; }
+.compact-select-value { display:flex; align-items:center; gap:5px; flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.compact-select-value > span:first-child { overflow:hidden; text-overflow:ellipsis; }
+.compact-select-placeholder,.compact-select-chevron { color:#718581; }
+.compact-select-chevron { flex-shrink:0; display:flex; }
+.compact-select-trigger[data-popup-open] .compact-select-chevron { transform:rotate(180deg); }
+.compact-select-chip,.compact-select-count { background:#e4f3ef; border-radius:4px; padding:1px 5px; color:#12675b; font-size:12px; font-weight:600; }
+.compact-select-count { flex-shrink:0; }
+.compact-select-positioner { z-index: 120; width: max-content; min-width: var(--anchor-width); max-width: min(360px, var(--available-width)); }
+.compact-select-popup { background:#fff; border:1px solid #cfdcda; border-radius:9px; padding:4px; box-shadow:0 10px 24px #172a2c25; color:#172a2c; font-size:14px; outline:none; }
+.compact-select-list { overflow:auto; max-height:min(280px,var(--available-height)); overscroll-behavior:contain; }
+.compact-select-item { display:flex; gap:8px; align-items:center; min-height:32px; padding:5px 8px; border-radius:5px; cursor:pointer; outline:none; }
+.compact-select-item[data-highlighted] { background:#edf6f3; }
+.compact-select-item[data-selected] { color:#096959; font-weight:600; }
+.compact-select-item-label { flex:1; min-width:0; overflow-wrap:anywhere; }
+.compact-select-check { display:grid; place-items:center; width:16px; height:16px; border:1px solid #b5c8c3; border-radius:4px; flex-shrink:0; }
+.compact-select-item[data-selected] .compact-select-check { background:#087568; color:white; border-color:#087568; }
+.compact-select-indicator { display:flex; }
+.compact-select-empty { padding:8px; color:#718581; }
+body:has(.admin-crm.crm-dark) .compact-select-popup { filter:invert(.91) hue-rotate(175deg); }
+@media (pointer:coarse) {
+  .admin-crm { --crm-control-height: 38px; }
+  .compact-select-item { min-height: 40px; }
+}
+.admin-crm .toolbar > .compact-select-trigger { width: auto; min-width: 136px; max-width: 220px; }
+@media (max-width:760px) {
+  .admin-crm .toolbar > .compact-select-trigger { flex: 1 1 136px; max-width: 100%; }
+}
+.admin-crm input[type=color] { padding: 3px 5px; }
+.admin-crm input[type=file] { min-height: var(--crm-control-height); padding: 4px 8px; }
+
+/* Section identity lives in the existing navigation bar, not a second heading. */
+.admin-crm .compact-header .breadcrumb { min-width: 0; }
+.admin-crm .compact-header .breadcrumb strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-crm .compact-header .top-actions { flex-shrink: 0; }
+.admin-crm .crm-create-action {
+  width: var(--crm-control-height);
+  height: var(--crm-control-height);
+  min-width: var(--crm-control-height);
+  padding: 0;
+  flex: 0 0 var(--crm-control-height);
+}
+.admin-crm .toolbar > .searchbox { flex: 1 1 200px; min-width: min(200px,100%); }
+.admin-crm .toolbar > .segmented { flex-shrink: 0; }
+.admin-crm .workspace-main:not(.record-layout) { padding-top: 12px; }
+@media (min-width: 761px) {
+  .admin-crm .crm-lanes { height: max(420px, calc(100dvh - 258px)); }
+  .admin-crm .record-workspace { min-height: calc(100dvh - 112px); }
+}

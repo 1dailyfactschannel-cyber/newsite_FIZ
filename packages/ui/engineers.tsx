@@ -1,36 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { CreateAction } from "./create-action";
 import type { Core } from "../api-client";
 import type { Engineer } from "../contracts";
 import { Badge, Button, Card, Field, Feedback, Modal, Table } from "./index";
 
-export function Engineers({ core, partner }: { core: Core; partner: string }) {
+export function Engineers({ core, partner, toolbar }: { core: Core; partner: string; toolbar?: ReactNode }) {
   const [edit, setEdit] = useState<Engineer | null>(null);
   const team = core.data?.engineers.filter((e) => e.partner === partner) || [];
   const open =
     core.data?.tickets.filter(
       (t) => t.partner === partner && t.status !== "Закрыта",
     ) || [];
+  const create = () => setEdit({
+    id: "", name: "", specialty: "", schedule: "", active: true, partner,
+  });
   return (
-    <Card
-      title="Команда центра"
-      extra={
-        <Button
-          onClick={() =>
-            setEdit({
-              id: "",
-              name: "",
-              specialty: "",
-              schedule: "",
-              active: true,
-              partner,
-            })
-          }
-        >
-          Добавить инженера
-        </Button>
-      }
-    >
+    <Card title={toolbar ? undefined : "Команда центра"} extra={toolbar ? undefined : <Button onClick={create}>Добавить инженера</Button>}>
+      {toolbar && <div className="toolbar">{toolbar}<CreateAction label="Добавить инженера" onClick={create}/></div>}
       <Table
         columns={[
           "Инженер",

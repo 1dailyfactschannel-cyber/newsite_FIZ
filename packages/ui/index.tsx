@@ -175,6 +175,7 @@ export function Shell({
   notificationPage,
   accountItems,
   recordLayout = false,
+  compactHeader = false,
   sidebarFooter,
   subnav,
   secondMenu,
@@ -195,6 +196,7 @@ export function Shell({
   notificationPage?: string;
   accountItems?: NavGroup["items"];
   recordLayout?: boolean;
+  compactHeader?: boolean;
   sidebarFooter?: ReactNode;
   subnav?: ReactNode;
   secondMenu?: ReactNode;
@@ -264,13 +266,13 @@ export function Shell({
                 <div className="avatar">ПК</div>
                 <div>
                   <strong>{identity}</strong>
-                  <small>Демо-профиль</small>
+                  <small>Учётная запись</small>
                 </div>
               </div>
             ))}
         </aside>
         <div className="workspace">
-          <header className="topbar">
+          <header className={"topbar" + (compactHeader ? " compact-header" : "")}>
             <div className="breadcrumb">
               <button
                 className="icon-btn mobile-only"
@@ -279,9 +281,9 @@ export function Shell({
               >
                 <Menu />
               </button>
-              <span>Рабочее пространство</span>
-              <ChevronRight size={15} />
-              <strong>{item?.label || title}</strong>
+              {!compactHeader && <><span>Рабочее пространство</span><ChevronRight size={15} /></>}
+              {compactHeader && core.data && actions}
+              <strong title={compactHeader ? title : undefined}>{compactHeader ? title : item?.label || title}</strong>
             </div>
             {topSearch}
             <div className="top-actions">
@@ -329,17 +331,18 @@ export function Shell({
           <div className={secondMenu && core.data ? "crm-columns" : ""}>
             {core.data && secondMenu}
             <main
+              aria-label={compactHeader ? title : undefined}
               className={
                 "workspace-main" + (recordLayout ? " record-layout" : "")
               }
             >
-              <div className="page-heading">
+              {!compactHeader && <div className="page-heading">
                 <div>
                   <h1>{title}</h1>
                   <p>{subtitle}</p>
                 </div>
                 {core.data && <div className="heading-actions">{actions}</div>}
-              </div>
+              </div>}
               <Feedback core={core} />
               {core.locked ? (
                 <section className="access-panel card">
@@ -355,8 +358,7 @@ export function Shell({
                     Войдите, чтобы открыть раздел «{item?.label || title}»
                   </h2>
                   <p>
-                    В личном демо-пространстве можно проверить весь путь заявки:
-                    от заказа до ремонта. Используйте только тестовые данные.
+                    Войдите с учётной записью для этого кабинета.
                   </p>
                   <SignInLink next={active + "#" + page} />
                   <PageLink className="text-button" href="/docs">

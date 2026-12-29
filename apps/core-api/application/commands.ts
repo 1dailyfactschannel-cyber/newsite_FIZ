@@ -6,7 +6,7 @@ import { eligibleTemplates } from "../domain/document-sets";
 import { applyBankCommand, selectedBank, issueForms } from "../domain/banking";
 import { quote, ticketTransition, now, appendHistory } from "../domain/rules";
 import { sanitizeHtml } from "../domain/content";
-import type { Command, Snapshot } from "../../../packages/contracts";
+import { products, extras, type Command, type Snapshot } from "../../../packages/contracts";
 
 const uid = () => crypto.randomUUID();
 const ref = (prefix: string) => prefix + "-" + uid().slice(0, 8).toUpperCase();
@@ -46,6 +46,10 @@ export function applyCommand(s: Snapshot, c: Command) {
     case "replyCRM":
       ({ entity, action } = applyCRM(s, c));
       break;
+    case "savePrice": {
+      if (![...products, ...extras].some(x => x.id === c.id)) throw new Error("Позиция не найдена");
+      (s.pricing ??= {})[c.id] = c.price; entity = c.id; action = "Обновлена цена"; break;
+    }
     case "setOrderDates": {
       const o = find(s.orders, c.id);
       o.nextBillingOn = c.nextBillingOn;
@@ -73,6 +77,7 @@ export function applyCommand(s: Snapshot, c: Command) {
     }
     case "publishFinalDocument": {
       const o = find(s.orders, c.orderId);
+      if (o.requiresInvoice && o.payment !== "Оплачено") throw new Error("Итоговые документы выдаются после оплаты");
       entity = ref("DOC");
       s.documents.unshift({
         id: entity,
@@ -127,6 +132,7 @@ export function applyCommand(s: Snapshot, c: Command) {
       action = "Оценено обращение";
       break;
     }
+    case "assignBankTemplate":
     case "openBankForm":
     case "saveBankField":
     case "setBankFormStep":
@@ -141,22 +147,28 @@ export function applyCommand(s: Snapshot, c: Command) {
       break;
 
     case "createOrder": {
+      const existing = c.requestId && s.orders.find(o => o.applicationRequestId === c.requestId && o.email === c.email.trim().toLowerCase());
+      if (existing) return { id: existing.id };
       const bank = selectedBank(s, c.bankId, c.bankVersion);
       const plan = find(s.plans, c.planId);
-      const q = quote(c.productId, c.quantity, c.extras);
+      const q = quote(c.productId, c.quantity, c.extras, s.pricing);
       const email = c.email.trim().toLowerCase();
       const found = s.customers.find((x) => x.email === email);
-      if (!found)
-        s.customers.push({ id: uid(), name: c.customer, email, city: c.city });
+      const customerId = found?.id || uid();
+      if (!found) s.customers.push({ id: customerId, name: c.customer, email, city: c.city || "" });
       entity = ref("POS");
       action = "Создан заказ";
       s.orders.unshift({
         bank,
+        requiresInvoice: true,
+        applicationRequestId: c.requestId,
         bankTemplates: structuredClone(eligibleTemplates(s, bank.id)),
         id: entity,
         customer: found?.name || c.customer,
+        customerId,
         email,
-        city: c.city,
+        city: c.city || "",
+        ...(c.phone ? { contactName: c.customer } : {}),
         ...q,
         quantity: c.quantity,
         monthlyPrice: plan.price,
@@ -186,6 +198,8 @@ export function applyCommand(s: Snapshot, c: Command) {
     case "updatePayment": {
       const order = find(s.orders, c.id);
       entity = order.id;
+      if (c.payment === "Оплачено" && order.payment !== "Оплачено" && order.requiresInvoice && !s.ops?.invoices.some(i => i.order === order.id)) throw new Error("Сначала выставьте счёт");
+      if (c.payment === "Оплачено" && order.stage === "Отменён") throw new Error("Заявка отменена");
       if (s.ops?.settlements?.[order.id] !== undefined && order.payment !== c.payment) throw new Error("Используйте операции оплаты в разделе Финансы");
       action = "Оплата: " + c.payment;
       if (order.payment !== c.payment) {
@@ -325,7 +339,8 @@ export function applyCommand(s: Snapshot, c: Command) {
       s.articles = s.articles.filter((a) => a.id !== entity);
       break;
     case "savePlan": {
-      const p = find(s.plans, c.id);
+      const p = c.id ? find(s.plans, c.id) : {id:uid(), name:c.name, price:c.price, description:c.description, features:c.features, version:0};
+      if (!c.id) s.plans.push(p);
       entity = p.id;
       action = "Новая версия тарифа";
       Object.assign(p, {
@@ -346,6 +361,7 @@ export function applyCommand(s: Snapshot, c: Command) {
     }
     case "createDocument": {
       const order = find(s.orders, c.orderId);
+      if (order.requiresInvoice && order.payment !== "Оплачено") throw new Error("Документы доступны после оплаты");
       entity = ref("DOC");
       action = "Документ направлен клиенту";
       s.documents.unshift({
@@ -383,6 +399,7 @@ export function applyCommand(s: Snapshot, c: Command) {
       ...record(s.orders[0], crm.config),
       source: c.source || "Сайт",
     };
+    if (c.phone) crm.records[entity].details.phone = c.phone;
     if (c.initialColumn) {
       const col = crm.config.columns.find((x) => x.id === c.initialColumn);
       if (

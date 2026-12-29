@@ -10,6 +10,7 @@ import { WordExport } from "../../packages/ui/word-export";
 import {
   manualFields,
   bankFormActivity,
+  formedDocumentText,
 } from "../../packages/contracts/banking";
 import {
   Button,
@@ -174,8 +175,7 @@ export function DocumentsWorkspace({
         <Feedback core={core} />
         {selection.kind === "clients" ? (
           <>
-            <div className="row between wrap">
-              <h2>Документы клиентов</h2>
+            <div className="row wrap">
               <Badge>
                 {d.documents.filter((x) => x.status === "На проверке").length}{" "}
                 на проверке
@@ -214,15 +214,7 @@ export function DocumentsWorkspace({
                   x.form?.generated ? (
                     <WordExport
                       key="export"
-                      body={
-                        x.form.generated +
-                        (x.form.signedAt
-                          ? "\n\nДЕМО-ПОДПИСЬ: " +
-                            (x.form.signatureId || x.form.signer) +
-                            " · " +
-                            x.form.signedAt
-                          : "")
-                      }
+                      body={formedDocumentText(x.form)}
                       name={x.id}
                       label="Готовый DOCX"
                     />
@@ -235,13 +227,12 @@ export function DocumentsWorkspace({
           </>
         ) : bank ? (
           <div className="stack">
-            <div className="small muted">
-              {bank.name}
-              {selectedSet ? " / " + selectedSet.name : ""}
-              {template ? " / " + template.title : ""}
-            </div>
             <div className="row between wrap">
-              <h2>{template?.title || selectedSet?.name || bank.name}</h2>
+              <span className="small muted">
+                {bank.name}
+                {selectedSet ? " / " + selectedSet.name : ""}
+                {template ? " / " + template.title : ""}
+              </span>
               <div className="row wrap">
                 {template ? (
                   <>

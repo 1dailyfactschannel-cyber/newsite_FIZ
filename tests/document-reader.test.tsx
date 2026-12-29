@@ -4,12 +4,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DocumentReader } from "../packages/ui/document-reader";
 import { BankDocument } from "../packages/ui/bank-document";
 import { DocumentsWorkspace } from "../apps/admin-portal/documents";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed } from "./fixtures/seed";
 import { applyCommand } from "../apps/core-api/application/commands";
 import type { Core } from "../packages/api-client";
 const state = () => {
   const data = structuredClone(seed);
   const order = applyCommand(data, { type: "createOrder", bankId: "north", bankVersion: 1, productId: "pos3", planId: "start", customer: "Тест", email: "test@example.test", city: "Омск", quantity: 1, extras: [] });
+  applyCommand(data, { type: "invoice", id: order.id });
   applyCommand(data, { type: "updatePayment", id: order.id, payment: "Оплачено" });
   const core: Core = { data, busy: false, error: "", notice: "", locked: false, signedIn: true, refresh: async () => { }, mutate: async () => null };
   return { core, doc: data.documents[0] };
@@ -27,6 +28,10 @@ test("read-only paper shows the whole document, placeholders and escaped values"
 });
 test("customer can edit only server-defined inputs, without downloading a template", () => {
   const { core, doc } = state();
+  const initial = renderToStaticMarkup(<BankDocument core={core} doc={doc} onClose={() => { }} />);
+  assert.match(initial, />Заполнить</);
+  assert.equal((initial.match(/<input/g) || []).length, 0);
+  applyCommand(core.data!, {type:"openBankForm", id:doc.id, revision:0});
   const html = renderToStaticMarkup(<BankDocument core={core} doc={doc} onClose={() => { }} />);
   for (const field of doc.form!.fields) assert.ok(html.includes(field.label));
   assert.ok(html.includes("Текст только для чтения"));

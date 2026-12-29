@@ -1,0 +1,45 @@
+.paymob-reference .terminal-benefits-grid{display:grid;grid-template-columns:1.13fr .87fr;gap:clamp(28px,5vw,72px);align-items:stretch}
+.paymob-reference .terminal-benefits-copy{padding-block:10px;min-width:0}
+.paymob-reference .terminal-benefits-copy h2{max-width:740px}
+.paymob-reference .terminal-intro{font-size:clamp(16px,1.3vw,18px);max-width:630px;margin-top:18px}
+.paymob-reference .terminal-capabilities{display:grid;gap:0;margin:25px 0 26px}
+.paymob-reference .terminal-capabilities article{display:grid;grid-template-columns:32px minmax(0,1fr);gap:15px;padding:17px 0;border-top:1px solid var(--premium-line)}
+.paymob-reference .terminal-capabilities article:last-child{border-bottom:1px solid var(--premium-line)}
+.paymob-reference .terminal-capabilities svg{color:var(--premium-accent);margin-top:2px}
+.paymob-reference .terminal-capabilities h3{font-size:19px}
+.paymob-reference .terminal-capabilities p{font-size:15px;margin-top:5px;max-width:540px}
+.paymob-reference .terminal-product-shot{position:relative;min-width:0;min-height:400px;background:#182c44;border:1px solid var(--premium-line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:35px 20px 76px}
+.paymob-reference .terminal-product-shot img{width:min(100%,390px);height:auto;max-height:430px;object-fit:contain;display:block}
+.paymob-reference .terminal-shot-caption{position:absolute;bottom:0;left:0;right:0;background:#142236;color:#f2f5f7;display:flex;gap:10px;justify-content:space-between;align-items:center;padding:17px 22px;font-size:14px}
+.paymob-reference .terminal-shot-caption span{color:#c3d0de}
+.paymob-reference .terminal-usecases{display:flex;align-items:baseline;gap:16px 35px;flex-wrap:wrap;border-top:1px solid var(--premium-line);margin-top:34px;padding-top:22px}
+.paymob-reference .terminal-usecases h3{font-size:16px;letter-spacing:0}
+.paymob-reference .terminal-usecases p{font-size:15px}
+.paymob-reference .terminal-usecases p span{margin-inline:8px;color:var(--premium-accent)}
+.paymob-reference .terminal-onboarding{background:var(--premium-panel)}
+.paymob-reference .terminal-onboarding-heading{max-width:850px}
+.paymob-reference .terminal-onboarding-heading p{font-size:17px;max-width:680px;margin-top:15px}
+.paymob-reference .terminal-steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,2.4vw,36px);list-style:none;padding:0;margin:38px 0 32px}
+.paymob-reference .terminal-steps::before{content:"";position:absolute;left:0;right:0;top:24px;height:1px;background:var(--premium-line)}
+.paymob-reference .terminal-steps li{position:relative;min-width:0}
+.paymob-reference .terminal-step-marker{position:relative;display:inline-flex;align-items:center;gap:11px;background:var(--premium-panel);padding-right:14px;color:var(--premium-accent);font-size:14px;font-weight:600}
+.paymob-reference .terminal-step-marker svg{box-sizing:content-box;padding:11px;border:1px solid var(--premium-line);border-radius:50%;background:var(--premium-raised)}
+.paymob-reference .terminal-steps h3{font-size:20px;margin-top:20px}
+.paymob-reference .terminal-steps p{font-size:15px;margin-top:9px}
+.paymob-reference .terminal-onboarding-actions{display:flex;align-items:center;flex-wrap:wrap;gap:17px 27px;border-top:1px solid var(--premium-line);padding-top:25px}
+@media(max-width:980px){
+  .paymob-reference .terminal-benefits-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:24px}
+  .paymob-reference .terminal-desktop-break{display:none}
+  .paymob-reference .terminal-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+  .paymob-reference .terminal-steps::before{display:none}
+  .paymob-reference .terminal-steps li{border-top:1px solid var(--premium-line);padding-top:14px}
+}
+@media(max-width:700px){
+  .paymob-reference .terminal-benefits-grid{grid-template-columns:minmax(0,1fr)}
+  .paymob-reference .terminal-product-shot{min-height:0;padding:16px 20px 64px}
+  .paymob-reference .terminal-product-shot img{width:min(100%,280px);max-height:300px}
+  .paymob-reference .terminal-usecases{margin-top:24px;gap:6px}
+  .paymob-reference .terminal-steps{grid-template-columns:minmax(0,1fr);gap:20px;margin-block:26px}
+  .paymob-reference .terminal-steps h3{margin-top:12px}
+  .paymob-reference .terminal-shot-caption{padding:14px}
+}

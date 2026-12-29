@@ -1,16 +1,18 @@
 "use client";
 import { RecordWorkspace } from "./record-workspace";
+import { InvoiceSummary } from "./invoice-summary";
 import { OrderFinanceEditor } from "./order-finance";
 import {
   configure,
   available,
   isDrive,
-  linePrice,
   quote,
 } from "../contracts/configuration";
 import { ProductLink } from "./product-link";
 import { BankDocument } from "./bank-document";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { readApplicationDraft, saveApplicationDraft, clearApplicationDraft } from "./application-draft";
+import type { ApplicationDraft } from "./application-draft";
 import {
   extras,
   products,
@@ -42,11 +44,13 @@ export function Checkout({
   onCreated,
   initialColumn,
   initialProduct = "pos3",
-  initialPlan = "business",
+  initialPlan = "",
   initialQuantity = 1,
   initialExtras,
   initialBank = "",
   photoDirectory = "",
+  fixedProduct,
+  resumePath = "/",
 }: {
   core: Core;
   onClose?: () => void;
@@ -59,32 +63,61 @@ export function Checkout({
   initialExtras?: string[];
   initialBank?: string;
   photoDirectory?: string;
+  fixedProduct?: typeof products[number]["id"];
+  resumePath?: string;
 }) {
   const [bankId, setBank] = useState(initialBank);
   const bank = core.data?.banks.find((b) => b.id === bankId && b.active);
-  const [productId, setProduct] = useState(initialProduct),
+  const [productId, setProduct] = useState(fixedProduct ?? initialProduct),
     [planId, setPlan] = useState(initialPlan),
     [quantity, setQuantity] = useState(initialQuantity),
     [selected, setSelected] = useState<string[]>(
-      configure(initialProduct, initialExtras),
+      configure(fixedProduct ?? initialProduct, initialExtras),
     ),
     [customer, setCustomer] = useState(""),
     [email, setEmail] = useState(""),
-    [city, setCity] = useState(""),
-    [id, setId] = useState("");
+    [phone, setPhone] = useState(""),
+    [id, setId] = useState(""), [loginPrompt, setLoginPrompt] = useState(false), [successOpen, setSuccessOpen] = useState(false);
   const product = products.find((x) => x.id === productId) || products[0];
   const plan = core.data?.plans.find((x) => x.id === planId);
-  const resume =
-    "/?" +
-    new URLSearchParams({
+  const resumeQuery = new URLSearchParams({
       product: productId,
       plan: planId,
       qty: String(quantity),
       extras: selected.join(","),
       bank: bankId,
     });
+  const resume = resumePath + "?" + resumeQuery;
+  const resumed = useRef(false), requestId = useRef("");
+  const draftForSubmit = (): ApplicationDraft => ({
+    resume, bankVersion: bank!.version, requestId: requestId.current || (requestId.current = crypto.randomUUID()),
+    customer, email, phone, created: Date.now(),
+  });
+  // An explicit pre-login submit is resumed only in this tab, for the exact selected configuration.
+  useEffect(() => {
+    if (core.signedIn !== true || operator || onClose || resumed.current || !bank || !plan) return;
+    const draft = readApplicationDraft();
+    if (!draft || draft.resume !== resume) return;
+    resumed.current = true;
+    requestId.current = draft.requestId;
+    void (async () => {
+      if (draft.bankVersion === bank.version) {
+        const result = await core.mutate({type:"createOrder",requestId:draft.requestId,bankId:bank.id,bankVersion:bank.version,customer:draft.customer,email:draft.email,phone:draft.phone,productId,planId,quantity,extras:selected});
+        if (result) {
+          clearApplicationDraft();
+          window.location.replace(new URL("/lk?order=" + encodeURIComponent(result.id) + "#orders", window.location.origin).href);
+          return;
+        }
+      }
+      clearApplicationDraft();
+      setCustomer(draft.customer); setEmail(draft.email); setPhone(draft.phone);
+    })();
+  }, [core, operator, onClose, bank, plan, resume, productId, planId, quantity, selected]);
   const valid = Number.isInteger(quantity) && quantity >= 1 && quantity <= 100;
-  const total = valid ? quote(productId, quantity, selected).amount : 0;
+  const pricing = core.data?.pricing || {};
+  const priced = [productId,...selected].every(id => Number.isSafeInteger(pricing[id]));
+  const total = valid && priced ? quote(productId, quantity, selected, pricing).amount : 0;
+  const showPrice = (id:string, multiplier=1) => Number.isSafeInteger(pricing[id]) ? money(pricing[id]*multiplier) : "Цена не задана";
   const content = (
     <>
       {id ? (
@@ -93,8 +126,7 @@ export function Checkout({
             Заказ {id} создан и передан в CRM
           </div>
           <p>
-            В личном кабинете можно следить за статусом заказа. Комплект
-            выбранного банка появится после подтверждения оплаты.
+            Отслеживайте статус заявки в личном кабинете. Оператор свяжется с вами, уточнит заказ и выставит счёт. Анкеты и документы появятся после подтверждения оплаты.
           </p>
           <a
             className="btn primary"
@@ -108,24 +140,33 @@ export function Checkout({
           className="stack"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (!bank) return;
-            if (!core.signedIn || !plan) return;
+            if (!bank || !priced) return;
+            if (!plan) return;
+            if (core.signedIn === false) {
+              saveApplicationDraft(draftForSubmit());
+              setLoginPrompt(true);
+              return;
+            }
+            if (!core.signedIn) return;
             const r = await core.mutate({
               type: "createOrder",
+              requestId: requestId.current || (requestId.current = crypto.randomUUID()),
               source: operator ? "CRM" : undefined,
               initialColumn,
               bankId: bank!.id,
               bankVersion: bank!.version,
               customer,
               email,
-              city,
+              phone,
               productId,
               planId,
               quantity,
               extras: selected,
             });
             if (r) {
+              clearApplicationDraft();
               setId(r.id);
+              setSuccessOpen(true);
               onCreated?.(r.id);
             }
           }}
@@ -133,7 +174,7 @@ export function Checkout({
           <div className="kit">
             <div className="stack">
               <div className="solution-grid">
-                {products.map((p) => (
+                {products.filter(p=>!fixedProduct || p.id===fixedProduct).map((p) => (
                   <div key={p.id} className="solution">
                     <label>
                       <input
@@ -163,9 +204,9 @@ export function Checkout({
                       />
                       <strong>{p.title}</strong>
                       <span>{p.name}</span>
-                      <b>{money(p.price)}</b>
+                      <b>{showPrice(p.id)}</b>
                     </label>
-                    <ProductLink product={p} query={resume.slice(1)} />
+                    <ProductLink product={p} query={"?"+resumeQuery} />
                   </div>
                 ))}
               </div>
@@ -201,7 +242,7 @@ export function Checkout({
                           }
                         />
                         {x.name}
-                        <small>{money(x.price)}</small>
+                        <small>{showPrice(x.id)}</small>
                       </label>
                     ))}
                   </div>
@@ -226,12 +267,13 @@ export function Checkout({
                         }
                       />
                       <span>{x.name}</span>
-                      <b>{money(x.price)}</b>
+                      <b>{showPrice(x.id)}</b>
                     </label>
                   ))}
               </div>
               <strong>Тариф</strong>
               <div>
+                {core.data && core.data.plans.length === 0 && <p className="muted">Тарифы пока не опубликованы.</p>}
                 {core.data?.plans.map((p) => (
                   <label key={p.id} className="check-row">
                     <input
@@ -256,7 +298,7 @@ export function Checkout({
                     setBank(e.target.value);
                   }}
                 >
-                  <option value="">Выберите банк</option>
+                  <option value="">{core.data && !core.data.banks.some(b=>b.active) ? "Банки пока не подключены" : "Выберите банк"}</option>
                   {core.data?.banks
                     .filter((b) => b.active)
                     .map((b) => (
@@ -281,8 +323,7 @@ export function Checkout({
               )}
             </div>
             <a className="mobile-cart" href="#order">
-              Ваш заказ · {valid ? money(total) : "Проверьте количество"} +{" "}
-              {money(plan?.price ?? 0)}/мес.
+              Ваш заказ · {valid && priced ? money(total) : "Цена не задана"}{plan ? " + " + money(plan.price) + "/мес." : ""}
             </a>
             <aside
               id="order"
@@ -296,7 +337,7 @@ export function Checkout({
                   <span>
                     {product.name} × {quantity}
                   </span>
-                  <b>{money(product.price * quantity)}</b>
+                  <b>{showPrice(product.id, quantity)}</b>
                 </div>
                 {extras
                   .filter((x) => selected.includes(x.id))
@@ -306,7 +347,7 @@ export function Checkout({
                         {x.name}
                         {isDrive(x.id) && quantity > 1 ? " × " + quantity : ""}
                       </span>
-                      <b>{money(linePrice(x, quantity))}</b>
+                      <b>{showPrice(x.id, isDrive(x.id) ? quantity : 1)}</b>
                     </div>
                   ))}
                 {productId === "pos3" && !selected.some(isDrive) && (
@@ -318,36 +359,38 @@ export function Checkout({
                 </div>
                 <div className="row between">
                   <span>Разово</span>
-                  <strong>{money(total)}</strong>
+                  <strong>{priced ? money(total) : "Цена не задана"}</strong>
                 </div>
                 <div className="row between">
-                  <span>Тариф «{plan?.name}»</span>
-                  <b>{money(plan?.price || 0)} / мес.</b>
+                  <span>{plan ? "Тариф «" + plan.name + "»" : "Тариф"}</span>
+                  <b>{plan ? money(plan.price) + " / мес." : "Не выбран"}</b>
                 </div>
               </div>
-              <small>Демо-цены. Услуги оплачиваются один раз за заказ.</small>
-              {core.signedIn === false ? (
-                <div className="banner-note">
-                  Войдите, чтобы оформить демо-заказ и отслеживать его в
-                  кабинете. Выбранная комплектация сохранится.
-                </div>
-              ) : (
-                <>
-                  <Field label="Организация или ИП">
+              <small>Услуги оплачиваются один раз за заказ.</small>
+              {core.signedIn === false && <div className="banner-note">Для отправки заявки потребуется вход. Выбранная комплектация сохранится.</div>}
+              <>
+                  <Field label="Имя">
                     <input
                       required
                       value={customer}
                       onChange={(e) => setCustomer(e.target.value)}
-                      placeholder="ООО «Мой бизнес»"
+                      autoComplete="given-name"
+                      maxLength={200}
                     />
                   </Field>
-                  <Field label="Email (только тестовый адрес)">
+                  <Field label="Номер телефона">
+                    <input type="tel" required autoComplete="tel" maxLength={32}
+                      value={phone} onChange={(e) => setPhone(e.target.value)}
+                       />
+                  </Field>
+                  <Field label="Электронная почта">
                     <input
                       type="email"
+                      autoComplete="email"
+                      maxLength={254}
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="demo@example.test"
                     />
                   </Field>
                   {operator &&
@@ -361,47 +404,26 @@ export function Checkout({
                         перед созданием.
                       </p>
                     )}
-                  <Field label="Город">
-                    <input
-                      required
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="Москва"
-                    />
-                  </Field>
                   <div className="banner-note">
-                    Демонстрационная заявка. Реальная отправка кода на email,
-                    оплата и доставка не подключены. Используйте вымышленные
-                    данные.
+                    Оплату подтверждает оператор после получения средств.
                   </div>
                 </>
-              )}
-              {core.signedIn === false ? (
-                <SignInLink next={resume + "#configure"}>
-                  Войти и отправить заявку
-                </SignInLink>
-              ) : (
-                <Button
-                  type="submit"
-                  disabled={core.busy || !plan || !bank || !core.signedIn}
-                >
-                  Отправить заявку
-                </Button>
-              )}
+              <Button type="submit" disabled={core.busy || !valid || !priced || !plan || !bank || core.signedIn === null}>Отправить заявку</Button>
             </aside>
           </div>
         </form>
       )}
     </>
   );
-  if (!onClose) return content;
+  const signIn = loginPrompt && <Modal title="Отслеживайте статус заявки в личном кабинете" onClose={() => { clearApplicationDraft(); setLoginPrompt(false); }}><div className="stack"><p>Войдите, чтобы завершить отправку заявки и отслеживать её статус. При недоступности черновика браузера потребуется повторно ввести контактные данные.</p><SignInLink next={resume + "#configure"}>Войти в личный кабинет</SignInLink></div></Modal>;
+  if (!onClose) return <>{content}{signIn}{successOpen && id && <Modal title="Отслеживайте статус заявки в личном кабинете" onClose={() => setSuccessOpen(false)}>{content}</Modal>}</>;
   return (
     <Modal
       wide={!id}
       title={id ? "Заявка оформлена" : "Конфигуратор"}
       onClose={onClose}
     >
-      {content}
+      {content}{signIn}
     </Modal>
   );
 }
@@ -446,6 +468,7 @@ export function OrderDetail({
           </div>
         ))}
       </div>
+      {!admin && <InvoiceSummary order={current} core={core} />}
       {current.bank && (
         <p className="banner-note">
           {current.payment === "Оплачено"
@@ -458,7 +481,7 @@ export function OrderDetail({
           className="btn secondary"
           href={
             (admin ? "/admin" : "/lk?order=" + encodeURIComponent(current.id)) +
-            "#documents"
+            (admin ? "#documents" : "#forms")
           }
         >
           Документы банка {current.bank.name}
@@ -476,7 +499,7 @@ export function OrderDetail({
       <Field label="Менеджер">
         <strong>{current.manager}</strong>
       </Field>
-      <Field label="Статус оплаты (демо)">
+      <Field label="Статус оплаты">
         <select
           value={current.payment}
           onChange={(e) =>
@@ -939,8 +962,7 @@ function LegacyDocumentDetail({
           </Field>
         )}
         <div className="banner-note">
-          На демостенде передаются текстовые сведения. Подписание и загрузка
-          юридических файлов будут подключены отдельно.
+          Этот раздел хранит текстовые сведения. Итоговые файлы добавляет оператор.
         </div>
         <div className="form-actions">
           <Button type="submit" disabled={core.busy}>
@@ -974,43 +996,20 @@ export function SendDocument({
   current: Order;
   core: Core;
 }) {
-  const [docTitle, setDocTitle] = useState(""),
-    [docNotes, setDocNotes] = useState("");
-  return (
-    <form
-      className="stack"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        if (
-          await core.mutate({
-            type: "createDocument",
-            orderId: current.id,
-            title: docTitle,
-            notes: docNotes,
-          })
-        ) {
-          setDocTitle("");
-          setDocNotes("");
-        }
-      }}
-    >
-      <strong>Направить документ клиенту</strong>
-      <input
-        aria-label="Название документа"
-        required
-        value={docTitle}
-        onChange={(e) => setDocTitle(e.target.value)}
-        placeholder="Название документа"
-      />
-      <textarea
-        aria-label="Инструкция"
-        value={docNotes}
-        onChange={(e) => setDocNotes(e.target.value)}
-        placeholder="Что необходимо заполнить"
-      />
-      <Button type="submit" disabled={core.busy}>
-        Отправить
-      </Button>
-    </form>
-  );
+  const [templateId, setTemplateId] = useState("");
+  const data = core.data;
+  const templates = data?.bankTemplates.filter(t => t.active && t.bankId === current.bank?.id &&
+    data.documentSets.some(f => f.id === t.setId && f.active) &&
+    !data.documents.some(d => d.orderId === current.id && d.form?.template.id === t.id)) || [];
+  const selected = templates.find(t => t.id === templateId);
+  return <form className="stack" onSubmit={async e => {
+    e.preventDefault();
+    if (selected && await core.mutate({type:"assignBankTemplate", orderId:current.id, templateId:selected.id, version:selected.version})) setTemplateId("");
+  }}>
+    <strong>Назначить дополнительный шаблон</strong>
+    {current.payment !== "Оплачено" ? <p className="small muted">Документы доступны после подтверждения оплаты.</p> :
+    <><Field label="Шаблон из библиотеки"><select value={templateId} onChange={e => setTemplateId(e.target.value)}><option value="">Выберите документ</option>{templates.map(t => <option key={t.id} value={t.id}>{t.title}</option>)}</select></Field>
+    {!templates.length && <p className="small muted">Все доступные шаблоны уже назначены. Добавьте новый шаблон в библиотеке.</p>}
+    <Button type="submit" disabled={core.busy || !selected || current.stage === "Отменён"}>Направить клиенту</Button></>}
+  </form>;
 }

@@ -1,4 +1,3 @@
 import ServicePortal from "@/apps/service-portal";
-export default function Page() {
-  return <ServicePortal />;
-}
+import { requireRole } from "@/app/session";
+export default async function Page() { await requireRole("service"); return <ServicePortal />; }

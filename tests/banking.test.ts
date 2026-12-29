@@ -1,11 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { seed } from "../apps/core-api/infrastructure/seed";
+import { seed } from "./fixtures/seed";
 import { applyCommand } from "../apps/core-api/application/commands";
 import { catalog } from "../apps/core-api/application/catalog";
 import { commandSchema } from "../apps/core-api/presentation/validation";
 const order = { type: "createOrder", bankId: "north", bankVersion: 1, customer: "Тест", email: "bank@example.test", city: "Омск", productId: "pos3", planId: "start", quantity: 1, extras: [] } as const;
-const create = (s = structuredClone(seed), bankId = "north") => { const result = applyCommand(s, { ...order, extras: [], bankId }); applyCommand(s, { type: "updatePayment", id: result.id, payment: "Оплачено" }); return s; };
+const create = (s = structuredClone(seed), bankId = "north") => { const result = applyCommand(s, { ...order, extras: [], bankId }); applyCommand(s, { type: "invoice", id: result.id }); applyCommand(s, { type: "updatePayment", id: result.id, payment: "Оплачено" }); return s; };
 test("bank selection is required and versioned", () => {
   const s = structuredClone(seed);
   assert.equal(commandSchema.safeParse({ ...order, bankId: undefined }).success, false);
@@ -61,6 +61,7 @@ test("documents are released once after payment with the template frozen at orde
   const s = structuredClone(seed);
   const result = applyCommand(s, { ...order, extras: [] });
   assert.equal(s.documents.filter(d => d.orderId === result.id).length, 0);
+  applyCommand(s, { type: "invoice", id: result.id });
   const snapshot = structuredClone(s.orders[0].bankTemplates);
   applyCommand(s, { type: "saveTemplate", template: { ...s.bankTemplates[0], body: "Изменённый текст {{Новое поле}}" } });
   applyCommand(s, { type: "updatePayment", id: result.id, payment: "Оплачено" });
@@ -78,6 +79,7 @@ test("documents are released once after payment with the template frozen at orde
 test("folder visibility controls new orders; frozen packages survive folder changes", () => {
   const s = structuredClone(seed);
   const result = applyCommand(s, { ...order, extras: [] });
+  applyCommand(s, { type: "invoice", id: result.id });
   const folder = s.documentSets.find(f => f.bankId === "north")!;
   applyCommand(s, { type: "saveDocumentSet", folder: { ...folder, active: false } });
   assert.equal(s.banks.find(b => b.id === "north")!.active, false);
@@ -111,7 +113,7 @@ test("only values are accepted from the customer; body and fields are server-own
 test("full configuration reaches CRM with all five extras and selected plan", () => {
   const snapshot = structuredClone(seed);
   const request = { ...order, planId: "pro", extras: ["fn", "ofd", "registration", "training", "delivery"] };
-  commandSchema.parse(request);
+  commandSchema.parse({ ...request, phone: "+7 000 000-00-00" });
   applyCommand(snapshot, request);
   const saved = snapshot.orders[0];
   assert.equal(saved.amount, 56700);
