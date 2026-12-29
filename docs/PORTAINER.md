@@ -3,29 +3,43 @@
 Основана на архиве PostgreSQL от 24.12.2026; изменения DEV-ветки
 Cloudflare Workers/D1 после этой даты ещё не перенесены.
 
-## Развёртывание
+## Развёртывание через GHCR (без сборки на сервере)
 
-1. Docker Standalone → Stacks → Add stack → Repository.
-2. URL: https://github.com/1dailyfactschannel-cyber/newsite_FIZ
-3. Reference: refs/heads/portainer-postgresql. Compose path: docker-compose.yml.
-4. В Environment variables внесите значения из .env.example. Сгенерируйте
-   отдельные сильные пароли для PostgreSQL, миграций, Redis, RabbitMQ,
-   MinIO root и отдельного ограниченного S3-пользователя, а также три разных
-   начальных пароля (12–128 символов). Укажите настоящий ACME email.
-   Не помещайте секреты в Git. После создания учётных записей их начальные
-   пароли можно удалить из переменных стека; пароли инфраструктуры сохраняются.
+1. Откройте **Actions → POSCORE Portainer images** в GitHub:
+   https://github.com/1dailyfactschannel-cyber/newsite_FIZ/actions.
+   Дождитесь зелёного полного запуска, включая smoke job.
+   Скопируйте полное значение IMAGE_TAG из Summary (SHA коммита).
+   Сейчас образы собираются для linux/amd64; ARM требует отдельной сборки.
+2. Если GHCR-пакеты приватны, создайте GitHub PAT **classic** только с
+   read:packages (и доступом к пакетам). В Portainer → Registries → Add
+   registry → GitHub: username владельца/пользователя с доступом и PAT.
+   Предоставьте registry access нужному Docker environment. Публичный
+   репозиторий не делает GHCR-пакеты автоматически публичными.
+   Не помещайте PAT в .env, Git, Compose или переписку.
+3. Docker Standalone → Stacks → Add stack → Repository.
+   URL: https://github.com/1dailyfactschannel-cyber/newsite_FIZ,
+   Reference: refs/heads/portainer-postgresql, Compose path: docker-compose.yml.
+   Выберите GHCR registry для стека, если требуется.
+4. Environment variables: перенесите значения из .env.example;
+   добавьте IMAGE_TAG из успешного CI. Сгенерируйте отдельные сильные
+   пароли для PostgreSQL, миграций, Redis, RabbitMQ, MinIO root и
+   S3-пользователя, а также три разных начальных пароля (12–128 символов).
+   Укажите настоящий ACME email. Для существующего стека сохраняйте пароли.
 5. Для IP используйте PUBLIC_HOST=<публичный-IP>, TLS_MODE=ip.
    Для домена установите PUBLIC_HOST (без протокола/порта), TLS_MODE=domain,
    предварительно направьте DNS на сервер. Порты TCP 80/443 должны быть
    свободны и доступны из Интернета. Portainer 9443 не изменяется.
-6. Deploy the stack (при обновлении проверьте пересборку всех четырёх frontend/backend образов). Дождитесь migrate (exited 0), core-api и четырёх
+6. Deploy the stack. Portainer скачивает готовые образы, не запускает
+   компиляцию. Дождитесь migrate (exited 0), core-api и четырёх
    фронтендов (healthy), загрузки сигнатур ClamAV и выдачи TLS Certbot.
-   При переходе со старого шестисервисного Compose включите удаление
-   orphan-контейнеров (старый app), НЕ удаляйте тома. Перед обновлением
-   сделайте резервную копию БД. Portainer должен поддерживать современные
-   compose build/pull_policy и depends_on service_completed_successfully.
+   При обновлении дождитесь нового успешного CI, замените IMAGE_TAG,
+   нажмите Pull and redeploy. Резервная копия до миграции; не удаляйте volumes.
 7. Откройте https://PUBLIC_HOST; /lk, /admin, /service. Смените начальные
    пароли после входа. Для первого теста используйте только демоданные.
+
+Для локальной Docker-сборки (не Portainer): `IMAGE_TAG=local docker compose
+-f docker-compose.yml -f docker-compose.build.yml up --build -d`.
+Требуется заполнить остальные env variables как обычно.
 
 ## Сервисы и потоки
 
@@ -57,7 +71,7 @@ MinIO создаёт пользователя с ограниченной пол
 проект архивирован и не поддерживается (https://github.com/minio/minio).
 Из-за прекращения раздачи прежних официальных образов Dockerfile собирает
 архивный Community сервер и mc из фиксированных Git-тегов Go (первая
-сборка требует доступа к публичным Go-модулям и достаточного RAM/диска).
+сборка выполняется в CI, не на сервере Portainer).
 Сборка предназначена для тестового стека;
 для production требуется выбрать поддерживаемый S3-сервер и проверить
 лицензию, обновления, доступность контейнерного образа.

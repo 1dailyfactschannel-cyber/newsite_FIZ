@@ -24,3 +24,11 @@ PostgreSQL/Drizzle и инфраструктура из ADR 0015 неизмен�
 контейнеров + migrate. Единый origin, вход/смена пароля через website,
 роль проверяет Core API. Прочие бизнес-job, production IAM, интеграции,
 поддерживаемая замена MinIO и интеграционные проверки Docker остаются задачами.
+
+## 29.12.2026 — Pull-only Portainer, ADR 0017
+
+GitHub Actions проверяет проект, собирает девять образов в GHCR и
+запускает временный smoke-стек. Portainer использует IMAGE_TAG (полный
+SHA успешной CI-сборки); docker-compose.yml без build. Все 15 сервисов,
+сети, persistent volumes, Drizzle и TLS остаются без изменений.
+GHCR может требовать отдельной регистрации в Portainer.

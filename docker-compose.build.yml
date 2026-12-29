@@ -1,0 +1,65 @@
+# Local development only. Set IMAGE_TAG=local before merging.
+x-backend: &backend
+  image: poscore/backend:local
+  pull_policy: build
+  build:
+    context: .
+    dockerfile: Dockerfile
+services:
+  core-api:
+    <<: *backend
+  worker:
+    <<: *backend
+  scheduler:
+    <<: *backend
+  migrate:
+    <<: *backend
+  website:
+    image: poscore/website:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/website.Dockerfile
+  customer-portal:
+    image: poscore/customer-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: customer-portal
+        PORTAL_PATH: lk
+  admin-portal:
+    image: poscore/admin-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: admin-portal
+        PORTAL_PATH: admin
+  service-portal:
+    image: poscore/service-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: service-portal
+        PORTAL_PATH: service
+  postgres:
+    image: poscore/postgres:local
+    pull_policy: build
+    build: ./infrastructure/postgres
+  minio:
+    image: poscore/minio:local
+    pull_policy: build
+    build: ./infrastructure/minio
+  nginx:
+    image: poscore/nginx:local
+    pull_policy: build
+    build: ./infrastructure/nginx
+  certbot:
+    image: poscore/certbot:local
+    pull_policy: build
+    build: ./infrastructure/certbot

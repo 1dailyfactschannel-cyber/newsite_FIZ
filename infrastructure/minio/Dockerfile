@@ -1,7 +1,7 @@
 # The upstream Community container registry no longer reliably serves releases.
 # Build the archived AGPL source at explicit release tags, not an unofficial mirror.
 FROM golang:1.25-bookworm AS build
-ENV CGO_ENABLED=0 GOBIN=/out
+ENV CGO_ENABLED=0 GOBIN=/out GOFLAGS=-p=2 GOMAXPROCS=2
 RUN go install github.com/minio/minio@RELEASE.2025-09-07T16-13-09Z \
  && go install github.com/minio/mc@RELEASE.2025-08-13T08-35-41Z
 FROM debian:bookworm-slim

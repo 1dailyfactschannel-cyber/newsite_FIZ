@@ -1,15 +1,13 @@
 x-app: &app
-  image: poscore/backend:local
-  pull_policy: build
-  build:
-    context: .
-    dockerfile: Dockerfile
+  image: ghcr.io/1dailyfactschannel-cyber/poscore-backend:${IMAGE_TAG:?Set successful CI commit SHA}
+  pull_policy: always
   init: true
   stop_grace_period: 30s
 
 services:
   postgres:
-    build: ./infrastructure/postgres
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-postgres:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     environment:
       POSTGRES_DB: poscore
@@ -44,11 +42,8 @@ services:
     networks: [database]
 
   website:
-    image: poscore/website:local
-    pull_policy: build
-    build:
-      context: .
-      dockerfile: infrastructure/website.Dockerfile
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-website:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     init: true
     restart: unless-stopped
     environment:
@@ -63,14 +58,8 @@ services:
     networks: [frontend]
 
   customer-portal:
-    image: poscore/customer-portal:local
-    pull_policy: build
-    build:
-      context: .
-      dockerfile: infrastructure/portal.Dockerfile
-      args:
-        PORTAL: customer-portal
-        PORTAL_PATH: lk
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-customer-portal:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
@@ -80,14 +69,8 @@ services:
     networks: [frontend]
 
   admin-portal:
-    image: poscore/admin-portal:local
-    pull_policy: build
-    build:
-      context: .
-      dockerfile: infrastructure/portal.Dockerfile
-      args:
-        PORTAL: admin-portal
-        PORTAL_PATH: admin
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-admin-portal:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
@@ -97,14 +80,8 @@ services:
     networks: [frontend]
 
   service-portal:
-    image: poscore/service-portal:local
-    pull_policy: build
-    build:
-      context: .
-      dockerfile: infrastructure/portal.Dockerfile
-      args:
-        PORTAL: service-portal
-        PORTAL_PATH: service
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-service-portal:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
@@ -197,7 +174,8 @@ services:
     networks: [queue]
 
   minio:
-    build: ./infrastructure/minio
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-minio:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-poscore-root}
@@ -214,7 +192,7 @@ services:
     networks: [storage]
 
   clamav:
-    build: ./infrastructure/clamav
+    image: clamav/clamav:1.4
     restart: unless-stopped
     environment:
       CLAMAV_NO_MILTERD: "true"
@@ -223,7 +201,8 @@ services:
     networks: [scanner, av_egress]
 
   nginx:
-    build: ./infrastructure/nginx
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-nginx:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     environment:
       PUBLIC_HOST: ${PUBLIC_HOST:?Set public host}
@@ -236,7 +215,8 @@ services:
     networks: [frontend, edge]
 
   certbot:
-    build: ./infrastructure/certbot
+    image: ghcr.io/1dailyfactschannel-cyber/poscore-certbot:${IMAGE_TAG:?Set successful CI commit SHA}
+    pull_policy: always
     restart: unless-stopped
     environment:
       PUBLIC_HOST: ${PUBLIC_HOST:?Set public host}
