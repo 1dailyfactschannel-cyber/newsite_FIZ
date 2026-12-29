@@ -18,7 +18,7 @@ Cloudflare Workers/D1 после этой даты ещё не перенесе�
    Для домена установите PUBLIC_HOST (без протокола/порта), TLS_MODE=domain,
    предварительно направьте DNS на сервер. Порты TCP 80/443 должны быть
    свободны и доступны из Интернета. Portainer 9443 не изменяется.
-6. Deploy the stack. Дождитесь migrate (exited 0), core-api и четырёх
+6. Deploy the stack (при обновлении проверьте пересборку всех четырёх frontend/backend образов). Дождитесь migrate (exited 0), core-api и четырёх
    фронтендов (healthy), загрузки сигнатур ClamAV и выдачи TLS Certbot.
    При переходе со старого шестисервисного Compose включите удаление
    orphan-контейнеров (старый app), НЕ удаляйте тома. Перед обновлением
@@ -32,13 +32,19 @@ Cloudflare Workers/D1 после этой даты ещё не перенесе�
 14 постоянно работающих: website, customer-portal, admin-portal,
 service-portal, core-api, worker, scheduler, postgres, redis, rabbitmq,
 minio, clamav, nginx, certbot. migrate выполняется один раз на развёртывание.
-Общий Next.js образ обеспечивает одинаковые build ID/статические ресурсы.
-Каждый фронтенд запускает свой экземпляр с ограничением путей и доступом
-только к внутренней сети frontend. SSR получает идентичность по HTTP из Core API;
-фронтендам не передаются пароли БД. Nginx маршрутизирует пути по сервисам;
-единый публичный origin выбран для совместимости существующих сессий и ссылок.
-Доступ к API контролируется серверной авторизацией. Отдельные домены и
-полностью отдельные сборки фронтендов — следующий этап.
+Публичный website — единственный Next.js SSR-процесс (standalone image).
+customer-portal, admin-portal, service-portal — три независимые Vite/React
+сборки; каждый контейнер раздаёт только статический HTML/CSS/JS через Nginx
+на внутреннем порту 3000. У них нет Node.js рантайма и паролей БД.
+Core API — самостоятельный NestJS/Fastify процесс, модули Identity,
+Workspace, Media, Health; сохраняется единая бизнес-логика и прежние API URL.
+OpenAPI JSON: /api/openapi.json. Worker, Scheduler и migrate используют
+тот же backend-образ с отдельными командами; backend runtime имеет
+собственный package-lock без зависимостей Next/Vite.
+Единый публичный origin: /lk, /admin, /service, /api и остальные маршруты
+разводятся внутренним Nginx. Кабинеты проверяют роль по /api/auth/session
+перед показом UI, Core API контролирует полномочия во всех операциях.
+Первая смена пароля и вход обслуживаются общими страницами website.
 
 Core API использует PostgreSQL (Drizzle), Redis (атомарный лимит входа 20/мин
 на адрес, при отказе Redis вход недоступен), ClamAV и S3. Файл до 5 МБ:
@@ -74,3 +80,15 @@ challenge, остальные запросы 503. Проверка обновл�
 DLQ, свежесть сигнатур, TLS и использование диска. Не удаляйте тома.
 Нужны интеграционные проверки на реальном Docker (в среде сборки Docker
 отсутствует), настройка бэкапов, мониторинг, production IAM/RBAC и аудит.
+
+## Локальная разработка
+
+`npm ci`, затем `npm run dev` поднимает Next на localhost:3000, Nest на
+3001, Vite на 5173/5174/5175; Next dev проксирует API и кабинеты. Укажите
+DATABASE_URL и при использовании своего адреса APP_ORIGIN. Для отдельных
+сборок: build:website, build:customer-portal, build:admin-portal,
+build:service-portal, build:core. `npm run build` собирает всё.
+В тестах проверены реальные HTTP-маршруты Nest, лимит тела, Origin, cookie,
+изолированный backend runtime; Docker-проверка остаётся отдельной задачей.
+Админка выдаёт предупреждение Vite о размере основного чанка (~577 КБ до gzip);
+оптимизация по модулям — следующая задача.

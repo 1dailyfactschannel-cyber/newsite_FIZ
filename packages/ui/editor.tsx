@@ -1,6 +1,5 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
-import Image from "next/image";
 import {
   Bold,
   Italic,
@@ -161,7 +160,7 @@ export function CoverPicker({
   return (
     <div className="cover-picker">
       {value && (
-        <Image unoptimized width={100} height={65} src={value} alt="Обложка" />
+        <img width={100} height={65} src={value} alt="Обложка" />
       )}
       <label className="file-btn">
         <ImagePlus size={17} /> {state || "Загрузить обложку"}

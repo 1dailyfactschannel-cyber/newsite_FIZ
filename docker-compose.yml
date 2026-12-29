@@ -1,5 +1,5 @@
 x-app: &app
-  image: poscore/runtime:local
+  image: poscore/backend:local
   pull_policy: build
   build:
     context: .
@@ -43,54 +43,74 @@ services:
       postgres: {condition: service_healthy}
     networks: [database]
 
-  # All web processes share one immutable build for matching Next.js assets.
   website:
-    <<: *app
-    command: ["node", "scripts/container-start.mjs", "website"]
+    image: poscore/website:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/website.Dockerfile
+    init: true
     restart: unless-stopped
     environment:
       CORE_API_INTERNAL_URL: http://core-api:3000
     depends_on:
       core-api: {condition: service_healthy}
-    healthcheck: &frontend-health
+    healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
       retries: 10
-      start_period: 30s
     networks: [frontend]
 
   customer-portal:
-    <<: *app
-    command: ["node", "scripts/container-start.mjs", "customer-portal"]
+    image: poscore/customer-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: customer-portal
+        PORTAL_PATH: lk
     restart: unless-stopped
-    environment:
-      CORE_API_INTERNAL_URL: http://core-api:3000
-    depends_on:
-      core-api: {condition: service_healthy}
-    healthcheck: *frontend-health
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     networks: [frontend]
 
   admin-portal:
-    <<: *app
-    command: ["node", "scripts/container-start.mjs", "admin-portal"]
+    image: poscore/admin-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: admin-portal
+        PORTAL_PATH: admin
     restart: unless-stopped
-    environment:
-      CORE_API_INTERNAL_URL: http://core-api:3000
-    depends_on:
-      core-api: {condition: service_healthy}
-    healthcheck: *frontend-health
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     networks: [frontend]
 
   service-portal:
-    <<: *app
-    command: ["node", "scripts/container-start.mjs", "service-portal"]
+    image: poscore/service-portal:local
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: infrastructure/portal.Dockerfile
+      args:
+        PORTAL: service-portal
+        PORTAL_PATH: service
     restart: unless-stopped
-    environment:
-      CORE_API_INTERNAL_URL: http://core-api:3000
-    depends_on:
-      core-api: {condition: service_healthy}
-    healthcheck: *frontend-health
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
     networks: [frontend]
 
   core-api:

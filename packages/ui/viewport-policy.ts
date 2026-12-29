@@ -1,4 +1,4 @@
-import type { Viewport } from "next";
+type Viewport = { width: number | "device-width"; initialScale: number | undefined };
 export type LayoutMode = "desktop" | "mobile";
 export const DESKTOP_WIDTH = 1440;
 export const VIEWPORT_CONTENT = {

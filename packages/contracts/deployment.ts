@@ -8,10 +8,3 @@ export function surfaceForPath(path: string): Surface {
   if (hasPrefix("/service")) return "service-portal";
   return "website";
 }
-
-export function acceptsPath(surface: string | undefined, path: string): boolean {
-  if (!surface) return true; // Local, combined development process.
-  if (path === "/healthz") return true;
-  if (path.startsWith("/_next/") || path.startsWith("/store/")) return surface !== "core-api";
-  return surfaceForPath(path) === surface;
-}

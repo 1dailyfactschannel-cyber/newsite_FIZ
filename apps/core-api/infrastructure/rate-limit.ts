@@ -32,7 +32,7 @@ async function redis() {
 /** Fixed window is atomic; only trusted Nginx sets the client-IP header. */
 export async function allowLogin(ip: string): Promise<boolean> {
   if (!process.env.REDIS_PASSWORD) {
-    if (process.env.APP_SURFACE === "core-api") throw new Error("Redis not configured");
+    if (process.env.NODE_ENV === "production") throw new Error("Redis not configured");
     return true; // Local development only; PostgreSQL account lock remains active.
   }
   const key = "login:" + createHash("sha256").update(ip).digest("hex");

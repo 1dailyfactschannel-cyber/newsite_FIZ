@@ -37,3 +37,15 @@ Drizzle ORM + postgres.js, пять таблиц: accounts, sessions, metadata, 
 Развёртывание с PostgreSQL, ClamAV и Nginx/TLS: [docs/PORTAINER.md](docs/PORTAINER.md).
 
 Обновление 29.12: 14 постоянных сервисов и одноразовый мигратор, общая сборка Next.js с раздельными runtime. Файлы в MinIO, Redis rate limit, RabbitMQ фоновые задания. Ограничения и порядок запуска — в docs/PORTAINER.md.
+
+## 29.12.2026 — Независимые фронтенды и NestJS (ADR 0016)
+
+Next.js только website; customer/admin/service — Vite/React SPA в отдельных
+статических Nginx-образах. Core API NestJS/Fastify, отдельный backend runtime
+с модулями Identity/Workspace/Media/Health; API и бизнес-правила сохранены.
+PostgreSQL/Drizzle и инфраструктура из ADR 0015 неизменны; 14 постоянных
+контейнеров + migrate. Единый origin, вход/смена пароля через website,
+роль проверяет Core API. Прочие бизнес-job, production IAM, интеграции,
+поддерживаемая замена MinIO и интеграционные проверки Docker остаются задачами.
+
+[Развёртывание Portainer](docs/PORTAINER.md).

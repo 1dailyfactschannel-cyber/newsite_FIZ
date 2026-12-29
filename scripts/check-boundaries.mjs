@@ -23,6 +23,10 @@ for (const f of files) {
     ts.ScriptTarget.Latest,
     true,
   );
+  const isBrowserLayer = /^(apps\/(customer-portal|admin-portal|service-portal)\/|packages\/)/.test(f);
+  if (isBrowserLayer && ast.statements.some(statement => ts.isImportDeclaration(statement) && ts.isStringLiteral(statement.moduleSpecifier) && /^(next|next\/)/.test(statement.moduleSpecifier.text))) {
+    throw new Error("Next.js import in Vite/shared layer: " + f);
+  }
   const edges = ast.statements
     .filter((s) => ts.isImportDeclaration(s) || ts.isExportDeclaration(s))
     .map((s) => s.moduleSpecifier)
@@ -51,7 +55,7 @@ for (const f of files) {
   for (const e of edges) {
     const front = fronts.find((x) => f.startsWith("apps/" + x + "/"));
     if (
-      (front || f.startsWith("packages/")) &&
+      (front || f.startsWith("packages/") || f.startsWith("app/")) &&
       (e.startsWith("db") || e.startsWith("apps/core-api"))
     )
       throw new Error("Forbidden UI/core import: " + f + " -> " + e);

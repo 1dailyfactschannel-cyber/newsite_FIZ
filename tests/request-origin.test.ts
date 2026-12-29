@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sameOrigin, secureCookie } from "../app/request-origin";
+import { sameOrigin, secureCookie } from "../apps/core-api/presentation/http/request-origin";
 
 test("local Next rewritten URL does not block the genuine browser origin", () => {
   const original = process.env.APP_ORIGIN;

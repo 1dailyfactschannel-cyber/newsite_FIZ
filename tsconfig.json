@@ -29,7 +29,8 @@
     },
     "types": [
       "node"
-    ]
+    ],
+    "experimentalDecorators": true
   },
   "include": [
     "next-env.d.ts",

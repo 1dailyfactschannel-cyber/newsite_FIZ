@@ -12,3 +12,13 @@ ClamAV вложений, Nginx + Certbot, одноразовые миграци�
 См. [инструкцию](../PORTAINER.md) и ADR 0015. Это тестовый стек; отдельные
 фронтенд-сборки, бизнес-outbox, интеграции, production IAM/RBAC,
 поддерживаемая замена MinIO Community и Docker-интеграция остаются задачами.
+
+## 29.12.2026 — Независимые фронтенды и NestJS (ADR 0016)
+
+Next.js только website; customer/admin/service — Vite/React SPA в отдельных
+статических Nginx-образах. Core API NestJS/Fastify, отдельный backend runtime
+с модулями Identity/Workspace/Media/Health; API и бизнес-правила сохранены.
+PostgreSQL/Drizzle и инфраструктура из ADR 0015 неизменны; 14 постоянных
+контейнеров + migrate. Единый origin, вход/смена пароля через website,
+роль проверяет Core API. Прочие бизнес-job, production IAM, интеграции,
+поддерживаемая замена MinIO и интеграционные проверки Docker остаются задачами.

@@ -24,11 +24,10 @@ function run(args) {
   });
 }
 if (mode === "migrate") {
-  await run(["--import", "tsx", "scripts/container-migrate.ts"]);
-  await run(["--import", "tsx", "scripts/bootstrap.ts", "--if-empty"]);
+  await run(["dist/runtime/scripts/container-migrate.mjs"]);
+  await run(["dist/runtime/scripts/bootstrap.mjs", "--if-empty"]);
 } else if (mode === "worker" || mode === "scheduler") {
-  await run(["--import", "tsx", "scripts/" + mode + ".ts"]);
-} else if (["website", "customer-portal", "admin-portal", "service-portal", "core-api"].includes(mode)) {
-  process.env.APP_SURFACE = mode;
-  await run(["node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]);
-} else throw new Error("Unknown container command");
+  await run(["dist/runtime/scripts/" + mode + ".mjs"]);
+} else if (mode === "core-api") {
+  await run(["dist/runtime/apps/core-api/start.mjs"]);
+} else throw new Error("Unknown backend command");

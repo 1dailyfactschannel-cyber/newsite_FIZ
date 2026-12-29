@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Image from "next/image";
 import { type Core } from "../../packages/api-client";
 import {
   type Article,
@@ -140,8 +139,7 @@ export function ContentManager({
                 <h1>{edit.title || "Без заголовка"}</h1>
                 <p className="subtitle">{edit.summary}</p>
                 {edit.cover && (
-                  <Image
-                    unoptimized
+                  <img
                     width={1000}
                     height={650}
                     src={edit.cover}
