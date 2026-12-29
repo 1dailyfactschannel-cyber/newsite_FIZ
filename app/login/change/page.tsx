@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-import { getSessionUser } from "@/app/session";
-import { safeNext, home } from "@/apps/core-api/infrastructure/auth";
+import { getSessionUser } from "@/packages/api-client/server-session";
+import { safeNext, home } from "@/packages/contracts/identity";
 export default async function Page({searchParams}: {searchParams:Promise<{next?:string;error?:string}>}) {
   const user = await getSessionUser();
   if (!user) redirect("/login");

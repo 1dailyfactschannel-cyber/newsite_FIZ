@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { home, safeNext, type Role } from "@/apps/core-api/infrastructure/auth";
+import { home, safeNext, type Role } from "@/packages/contracts/identity";
 export default async function Login({searchParams}: {searchParams: Promise<{ role?: string; next?: string; error?: string }>}) {
   const p = await searchParams;
   const role: Role = p.role === "admin" || p.role === "service" ? p.role : "customer";

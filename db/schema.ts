@@ -31,4 +31,5 @@ export const media = pgTable("media", {
   owner: text("owner").notNull().references(() => accounts.id),
   mime: text("mime").notNull(),
   content: text("content").notNull(),
+  objectKey: text("object_key"),
 });

@@ -35,3 +35,5 @@ Drizzle ORM + postgres.js, пять таблиц: accounts, sessions, metadata, 
 ## Portainer
 
 Развёртывание с PostgreSQL, ClamAV и Nginx/TLS: [docs/PORTAINER.md](docs/PORTAINER.md).
+
+Обновление 29.12: 14 постоянных сервисов и одноразовый мигратор, общая сборка Next.js с раздельными runtime. Файлы в MinIO, Redis rate limit, RabbitMQ фоновые задания. Ограничения и порядок запуска — в docs/PORTAINER.md.

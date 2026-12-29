@@ -18,15 +18,7 @@ export function verifyPassword(password: string, stored: string) {
   const expected = Buffer.from(hash, "hex"), actual = scryptSync(password, salt, 64);
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
-export function home(role: Role) { return role === "customer" ? "/lk" : "/" + role; }
-export function safeNext(role: Role, value: string) {
-  try {
-    const url = new URL(value, "https://local.invalid");
-    if (url.origin !== "https://local.invalid" || !value.startsWith("/") || value.startsWith("//")) return home(role);
-    const valid = role === "customer" ? ["/", "/lk", "/cloud", "/catalog"].includes(url.pathname) || url.pathname.startsWith("/catalog/") : url.pathname === home(role);
-    return valid ? url.pathname + url.search + url.hash : home(role);
-  } catch { return home(role); }
-}
+export { home, safeNext } from "../../../packages/contracts/identity";
 export async function authenticate(email: string, password: string, role: Role) {
   const db = getDb();
   const [account] = await db.select().from(accounts).where(eq(accounts.email, email.trim().toLowerCase())).limit(1);

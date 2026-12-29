@@ -2,6 +2,7 @@ import { sameOrigin } from "@/app/request-origin";
 import { unlockedUser } from "@/app/session";
 import { getDb } from "@/db";
 import { scanUpload } from "@/apps/core-api/infrastructure/antivirus";
+import { storeObject, deleteObject } from "@/apps/core-api/infrastructure/object-storage";
 import { media } from "@/db/schema";
 export async function POST(req: Request) {
   if(!sameOrigin(req))return new Response("Forbidden",{status:403});
@@ -14,6 +15,15 @@ export async function POST(req: Request) {
   if(scan==="infected")return Response.json({error:"Файл не прошёл проверку безопасности"},{status:422});
   if(scan!=="clean")return Response.json({error:"Проверка безопасности временно недоступна"},{status:503});
   const id=crypto.randomUUID();
-  await getDb().insert(media).values({id,owner:u.id,mime:file.type,content:bytes.toString("base64")});
+  const objectKey = "uploads/" + id;
+  try {
+    await storeObject(objectKey, bytes, file.type);
+  } catch { return Response.json({error:"Файловое хранилище недоступно"},{status:503}); }
+  try {
+    await getDb().insert(media).values({id,owner:u.id,mime:file.type,content:"",objectKey});
+  } catch {
+    await deleteObject(objectKey).catch(()=>console.error("Orphaned media object", id));
+    return Response.json({error:"Не удалось сохранить файл"},{status:503});
+  }
   return Response.json({url:"/api/media/"+id});
 }

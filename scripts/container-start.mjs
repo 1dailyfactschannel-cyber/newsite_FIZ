@@ -1,8 +1,11 @@
 import { spawn } from "node:child_process";
-const { DB_USER, DB_PASSWORD } = process.env;
-if (!DB_USER || !DB_PASSWORD) throw new Error("Missing database configuration");
-process.env.DATABASE_URL = `postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@postgres:5432/poscore`;
-delete process.env.DB_PASSWORD;
+const mode = process.argv[2];
+if (["migrate", "core-api", "worker"].includes(mode)) {
+  const { DB_USER, DB_PASSWORD } = process.env;
+  if (!DB_USER || !DB_PASSWORD) throw new Error("Missing database configuration");
+  process.env.DATABASE_URL = `postgresql://${encodeURIComponent(DB_USER)}:${encodeURIComponent(DB_PASSWORD)}@postgres:5432/poscore`;
+  delete process.env.DB_PASSWORD;
+}
 function run(args) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, args, { stdio: "inherit" });
@@ -20,9 +23,12 @@ function run(args) {
     });
   });
 }
-if (process.argv[2] === "migrate") {
+if (mode === "migrate") {
   await run(["--import", "tsx", "scripts/container-migrate.ts"]);
   await run(["--import", "tsx", "scripts/bootstrap.ts", "--if-empty"]);
-} else if (process.argv[2] === "app") {
+} else if (mode === "worker" || mode === "scheduler") {
+  await run(["--import", "tsx", "scripts/" + mode + ".ts"]);
+} else if (["website", "customer-portal", "admin-portal", "service-portal", "core-api"].includes(mode)) {
+  process.env.APP_SURFACE = mode;
   await run(["node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0", "-p", "3000"]);
 } else throw new Error("Unknown container command");

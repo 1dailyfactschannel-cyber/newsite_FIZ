@@ -1,0 +1,1 @@
+ALTER TABLE "media" ADD COLUMN "object_key" text;

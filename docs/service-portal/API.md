@@ -5,3 +5,13 @@
 Использует контракты ../API_CONTRACTS.md.
 
 0.2: GET /api/core — {data, signedIn}; 401 инициирует предложение входа. POST /api/core в личном контексте.
+
+## 29.12.2026 — Portainer: 15 сервисов (ADR 0015)
+
+Четыре HTTP-процесса фронтендов + Core API с общим образом, SSR через HTTP,
+PostgreSQL/Drizzle, Redis для лимита входа, RabbitMQ с worker/scheduler
+(очистка истёкших сессий, retry/DLQ), MinIO для приватных проверенных
+ClamAV вложений, Nginx + Certbot, одноразовые миграции. Единый origin.
+См. [инструкцию](../PORTAINER.md) и ADR 0015. Это тестовый стек; отдельные
+фронтенд-сборки, бизнес-outbox, интеграции, production IAM/RBAC,
+поддерживаемая замена MinIO Community и Docker-интеграция остаются задачами.

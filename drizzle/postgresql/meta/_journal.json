@@ -8,6 +8,13 @@
       "when": 1798061023916,
       "tag": "0000_cultured_killraven",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798543459925,
+      "tag": "0001_media_object_storage",
+      "breakpoints": true
     }
   ]
 }

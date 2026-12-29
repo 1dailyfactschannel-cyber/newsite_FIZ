@@ -1,4 +1,4 @@
-import { safeNext } from "@/apps/core-api/infrastructure/auth";
+import { safeNext } from "@/packages/contracts/identity";
 export function GET(req: Request) {
   const next = new URL(req.url).searchParams.get("next") || "/";
   const role = next.startsWith("/admin") ? "admin" : next.startsWith("/service") ? "service" : "customer";
